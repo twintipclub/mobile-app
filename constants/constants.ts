@@ -1,0 +1,12 @@
+export const colors = {
+  primary: {
+    300: "#A5D4EF",
+    500: "#0471af",
+  },
+  error: {
+    500: "#DD3322",
+  },
+  success: {
+    500: "#00CD00",
+  },
+};

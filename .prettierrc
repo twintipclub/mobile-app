@@ -1,0 +1,24 @@
+{
+  "plugins": [
+    "prettier-plugin-tailwindcss",
+    "@trivago/prettier-plugin-sort-imports"
+  ],
+  "tailwindFunctions": ["tva", "cn"],
+  "tailwindPreserveDuplicates": true,
+  "endOfLine": "auto",
+  "importOrder": [
+    "^(.*).css$",
+    "^react$",
+    "^expo-router$",
+    "^react-native$",
+    "^react-native-paper$",
+    "<THIRD_PARTY_MODULES>",
+    "^@/components/(.*)$",
+    "^[./]",
+    "^@/hooks/(.*)$",
+    "^@/store/(.*)$",
+    "^@/constants/(.*)$",
+    "^@/assets/(.*)$"
+  ],
+  "importOrderSortSpecifiers": true
+}

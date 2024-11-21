@@ -1,0 +1,56 @@
+import { ForwardedRef, forwardRef } from "react";
+import { Text, View } from "react-native";
+import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
+import { CalendarIcon, ShareAccountIcon } from "@/constants/icons";
+import QRCodeImage from "@/assets/images/qrcode.svg";
+
+interface Props {
+  firstName: string;
+}
+
+export default forwardRef(function QRSheet(
+  { firstName }: Props,
+  ref: ForwardedRef<BottomSheetModalMethods>,
+) {
+  return (
+    <ActionSheet BottomSheetModalRef={ref} handleSheetChanges={() => {}}>
+      <View className="mb-6 mt-10 items-center">
+        <QRCodeImage />
+      </View>
+
+      <Text className="mb-8 text-center text-[32px] font-roboto-700 font-bold leading-[37.5px]">
+        Scan the QR code
+      </Text>
+
+      <View className="gap-4 px-9 py-4">
+        <Text className="text-base font-roboto-400 leading-[18.75px]">
+          {firstName} should scan the QR code with their phone camera, to be
+          able to login to their supervised account
+        </Text>
+        <View className="flex-row gap-2">
+          <CalendarIcon />
+          <View className="flex-1 gap-1">
+            <Text className="text-base font-roboto-700 font-bold leading-[18.75px]">
+              Keep track of their schedule
+            </Text>
+            <Text className="text-base font-roboto-400 leading-[18.75px]">
+              {firstName} will be able to keep track of their next ski sessions
+            </Text>
+          </View>
+        </View>
+        <View className="flex-row gap-2">
+          <ShareAccountIcon />
+          <View className="flex-1 gap-1">
+            <Text className="text-base font-roboto-700 font-bold leading-[18.75px]">
+              Keep track of their progress
+            </Text>
+            <Text className="text-base font-roboto-400 leading-[18.75px]">
+              {firstName} will be able to keep track of their progress and level
+            </Text>
+          </View>
+        </View>
+      </View>
+    </ActionSheet>
+  );
+});
