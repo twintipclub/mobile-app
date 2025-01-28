@@ -19,7 +19,6 @@ export default function ContactInfo({
         label="Phone number"
         name="phone"
         Icon={<MaterialIcons name="local-phone" size={24} color="#C4C4C4" />}
-        inputClassName="w-[90px]"
         type="phone"
         inputMode="numeric"
         validateOnMount={validatePhoneOnMount}

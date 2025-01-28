@@ -1,26 +1,30 @@
-import { useState } from "react";
+import { NotificationsSettings } from "@/lib/mappers/notifications/NotificationsSettings";
+import { useFormikContext } from "formik";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
 import Switch from "@/components/common/Switch";
 import SectionContainer from "../SectionContainer";
 
-interface Props {}
-
-export default function Reminders({}: Props) {
-  const [sms, setSms] = useState(true);
-  const [email, setEmail] = useState(true);
-  const [pushNotification, setPushNotification] = useState(true);
+export default function Reminders() {
+  const { values, setFieldValue, handleSubmit } =
+    useFormikContext<NotificationsSettings>();
 
   const handleSmsChange = () => {
-    setSms((prev) => !prev);
+    setFieldValue("smsReminders", !values.smsReminders);
+    handleSubmit();
   };
 
   const handleEmailChange = () => {
-    setEmail((prev) => !prev);
+    setFieldValue("emailReminders", !values.emailReminders);
+    handleSubmit();
   };
 
   const handlePushNotificationChange = () => {
-    setPushNotification((prev) => !prev);
+    setFieldValue(
+      "pushNotificationReminders",
+      !values.pushNotificationReminders,
+    );
+    handleSubmit();
   };
 
   return (
@@ -28,11 +32,7 @@ export default function Reminders({}: Props) {
       <ArrowPressable
         text="SMS Notifications"
         RightComponent={
-          <Switch
-            value={sms}
-            onValueChange={handleSmsChange}
-            className="-translate-x-full"
-          />
+          <Switch value={values.smsReminders} onValueChange={handleSmsChange} />
         }
         onPress={handleSmsChange}
       />
@@ -43,9 +43,8 @@ export default function Reminders({}: Props) {
         text="Email Notifications"
         RightComponent={
           <Switch
-            value={email}
+            value={values.emailReminders}
             onValueChange={handleEmailChange}
-            className="-translate-x-full"
           />
         }
         onPress={handleEmailChange}
@@ -57,9 +56,8 @@ export default function Reminders({}: Props) {
         text="Push Notifications"
         RightComponent={
           <Switch
-            value={pushNotification}
+            value={values.pushNotificationReminders}
             onValueChange={handlePushNotificationChange}
-            className="-translate-x-full"
           />
         }
         onPress={handlePushNotificationChange}

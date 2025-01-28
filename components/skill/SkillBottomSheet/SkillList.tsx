@@ -1,14 +1,9 @@
 import React from "react";
 import { FlatList, ListRenderItem } from "react-native";
 import { cn } from "@/lib/cn";
+import { Skill } from "@/lib/mappers/user/mapLevelsSkillsResponseToLevelsSkills";
 import Divider from "@/components/common/Divider";
 import SkillItem from "@/components/skill/SkillBottomSheet/SkillItem";
-
-export interface Skill {
-  id: string | number;
-  title: string;
-  value: number;
-}
 
 interface SkillsProps {
   data: Skill[];
@@ -17,7 +12,7 @@ interface SkillsProps {
 
 export const SkillList: React.FC<SkillsProps> = ({ data, className = "" }) => {
   const renderItem: ListRenderItem<Skill> = ({ item }) => (
-    <SkillItem title={item.title} value={item.value} />
+    <SkillItem name={item.name} progress={item.progress} />
   );
 
   const ItemSeparator = () => <Divider size={16} />;

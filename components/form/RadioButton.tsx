@@ -28,7 +28,7 @@ export default function RadioButton<FormValues>({
   radioStyle,
   radioCircleStyle,
 }: Props) {
-  const { handleChange, values } = useFormikContext<FormValues>();
+  const { handleChange } = useFormikContext<FormValues>();
 
   const handleSelect = () => {
     handleChange(name)(value);

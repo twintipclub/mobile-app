@@ -1,9 +1,9 @@
 import React from "react";
-import { ImageBackground, Text } from "react-native";
+import { ImageBackground, ImageBackgroundProps, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 interface ClassCardProps {
-  image: string;
+  image: ImageBackgroundProps;
   title: string;
   subtitle: string;
 }
@@ -13,7 +13,7 @@ const ClassCard: React.FC<ClassCardProps> = ({ image, title, subtitle }) => {
     <ImageBackground
       className="overflow-hidden rounded-xl"
       style={{ width: 260, minHeight: 360 }}
-      source={{ uri: image }}
+      source={image}
     >
       <LinearGradient
         colors={["transparent", "#1c1a21"]}

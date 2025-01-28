@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Button } from "react-native-paper";
+import Button from "@/components/ui/Button";
 
 interface Props {
   onPress?: () => void;
@@ -9,20 +9,15 @@ interface Props {
 
 export default function OtherOptionButton({ onPress, Icon, text }: Props) {
   return (
-    <View className="relative">
-      <Button
-        mode="outlined"
-        contentStyle={{ height: 56 }}
-        theme={{ roundness: 100 }}
-        onPress={onPress}
-        textColor="#000"
-      >
-        {text}
-      </Button>
-
-      <View className="absolute left-9 top-1/2 -translate-y-1/2">
-        <Icon />
-      </View>
-    </View>
+    <Button
+      mode="outlined"
+      onPress={onPress}
+      textColor="#000"
+      Icon={<Icon />}
+      iconPosition="left"
+      containerClassName="bg-transparent"
+    >
+      {text}
+    </Button>
   );
 }

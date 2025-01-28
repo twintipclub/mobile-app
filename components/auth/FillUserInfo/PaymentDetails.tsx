@@ -3,9 +3,7 @@ import { FormValues } from "@/app/fill-user-info";
 import SectionContainerWithTitle from "@/components/common/SectionContainerWithTitle";
 import InputField from "@/components/form/InputField";
 
-interface Props {}
-
-export default function PaymentDetails({}: Props) {
+export default function PaymentDetails() {
   return (
     <SectionContainerWithTitle title="Payment Details">
       <View>
@@ -19,12 +17,14 @@ export default function PaymentDetails({}: Props) {
           name="iban"
           className="-my-0.5 rounded-none"
           inputMode="numeric"
+          type="number"
         />
         <InputField<FormValues>
           label="Account Number"
           name="bankAccountNumber"
           className="rounded-t-none"
           inputMode="numeric"
+          type="number"
         />
       </View>
     </SectionContainerWithTitle>

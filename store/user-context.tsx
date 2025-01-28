@@ -1,25 +1,173 @@
-import React, { createContext, useContext, useState } from "react";
+import {
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getProfile } from "@/services/profile/getProfile";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
-// Types
+// Types remain the same
 export type UserRoleProp = "parent" | "child" | "teacher";
-export type UserStatusProp = "booked" | "unbooked";
+export type UserStatusProp = "booked" | "unbooked" | "review";
+export type CreditCardProp = string | null;
 
 export type UserContextProps = {
   userRole: UserRoleProp;
   userStatus: UserStatusProp;
-  setUserRole: React.Dispatch<React.SetStateAction<UserRoleProp>>;
-  setUserStatus: React.Dispatch<React.SetStateAction<UserStatusProp>>;
+  creditCard: CreditCardProp;
+  setCreditCard: React.Dispatch<React.SetStateAction<CreditCardProp>>;
+  setUserRole: Dispatch<SetStateAction<UserRoleProp>>;
+  setUserStatus: Dispatch<SetStateAction<UserStatusProp>>;
+  user: User | null;
+  patchUser: (updatedUserProps: Partial<User>) => void;
+  resetUser: () => void;
 };
 
 const UserContext = createContext<UserContextProps | null>(null);
 
-export const UserProvider = ({ children }: { children: React.ReactNode }) => {
+// Add these type guard functions at the top level
+function isParentUser(user: User): user is ParentUser {
+  return user.role === "user";
+}
+
+function isTeacherUser(user: User): user is TeacherUser {
+  return user.role === "coach";
+}
+
+function isChildUser(user: User): user is ChildUser {
+  return user.role === "athlete";
+}
+
+export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [userRole, setUserRole] = useState<UserRoleProp>("teacher");
   const [userStatus, setUserStatus] = useState<UserStatusProp>("booked");
+  const [creditCard, setCreditCard] = useState<CreditCardProp>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const { mutate } = useApiMutation({
+    mutationKey: ["current-user"],
+    mutationFn: getProfile,
+  });
+
+  const resetUser = () => {
+    setUser(null);
+    AsyncStorage.multiRemove(["token", "id"]);
+  };
+
+  // Load user token from AsyncStorage on mount
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const [storedToken, storedId] = (
+          await AsyncStorage.multiGet(["token", "id"])
+        ).map((item) => item[1]);
+
+        if (storedToken && storedId) {
+          router.replace("/loading");
+          mutate(
+            { id: JSON.parse(storedId) },
+            {
+              onSuccess: (data) => {
+                patchUser({
+                  id: JSON.parse(storedId),
+                  token: JSON.parse(storedToken),
+                  firstName: data.firstName,
+                  lastName: data.lastName,
+                  email: data.email,
+                  phone: data.phone,
+                  role: data.role as UserRole,
+                  avatar: data.avatar,
+                  nationality: data.nationality,
+                  homeDistrict: data.homeDistrict,
+                  homeCity: data.homeCity,
+                  homeAddress: data.homeAddress,
+                });
+                router.replace("/home");
+              },
+              onError: (error) => {
+                console.error("Failed to load user:", error);
+                resetUser();
+                router.replace("/");
+              },
+            },
+          );
+        }
+      } catch (error) {
+        console.error("Failed to load user token:", error);
+      }
+    };
+
+    loadUser();
+  }, [mutate]);
+
+  // Save user token to AsyncStorage when user state changes
+  useEffect(() => {
+    const saveUserToken = async () => {
+      try {
+        if (user?.token) {
+          await AsyncStorage.setItem("token", JSON.stringify(user?.token));
+        }
+      } catch (error) {
+        console.error("Failed to save user token:", error);
+      }
+    };
+
+    saveUserToken();
+  }, [user?.token]);
+
+  // Save user id to AsyncStorage when user state changes
+  useEffect(() => {
+    const saveUserId = async () => {
+      try {
+        if (user?.id) {
+          await AsyncStorage.setItem("id", JSON.stringify(user?.id));
+        }
+      } catch (error) {
+        console.error("Failed to save user id:", error);
+      }
+    };
+
+    saveUserId();
+  }, [user?.id]);
+
+  const patchUser = (updatedUserProps: Partial<User>) => {
+    setUser((prevUser) => {
+      if (!prevUser || Object.keys(prevUser)[0] === "token")
+        return { ...(prevUser || {}), ...updatedUserProps } as User;
+
+      // Using type guards to ensure type safety
+      if (isParentUser(prevUser)) {
+        return { ...prevUser, ...(updatedUserProps as Partial<ParentUser>) };
+      }
+      if (isTeacherUser(prevUser)) {
+        return { ...prevUser, ...(updatedUserProps as Partial<TeacherUser>) };
+      }
+      if (isChildUser(prevUser)) {
+        return { ...prevUser, ...(updatedUserProps as Partial<ChildUser>) };
+      }
+
+      return prevUser;
+    });
+  };
 
   return (
     <UserContext.Provider
-      value={{ userRole, userStatus, setUserRole, setUserStatus }}
+      value={{
+        userRole,
+        userStatus,
+        setUserRole,
+        setUserStatus,
+        creditCard,
+        setCreditCard,
+        user,
+        patchUser,
+        resetUser,
+      }}
     >
       {children}
     </UserContext.Provider>
@@ -29,7 +177,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
 export const useUser = () => {
   const context = useContext(UserContext);
   if (!context) {
-    throw new Error("user is not exist");
+    throw new Error("User context is not available");
   }
   return context;
 };

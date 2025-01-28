@@ -4,9 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import SectionContainerWithTitle from "@/components/common/SectionContainerWithTitle";
 import InputField from "@/components/form/InputField";
 
-interface Props {}
-
-export default function EmergencyContact({}: Props) {
+export default function EmergencyContact() {
   return (
     <SectionContainerWithTitle title="Emergency contact">
       <View>
@@ -22,13 +20,15 @@ export default function EmergencyContact({}: Props) {
             name="emergencyCountryCode"
             className="rounded-none rounded-bl-xl w-5/12 -mr-0.5"
             inputMode="numeric"
+            type="number"
           />
           <InputField<FormValues>
             label="Phone Number"
             name="emergencyPhone"
-            className="rounded-none rounded-br-xl w-7/12"
+            className="rounded-none rounded-br-xl grow"
             inputClassName="w-[68px]"
             inputMode="numeric"
+            type="number"
             Icon={
               <MaterialIcons name="local-phone" size={24} color="#C4C4C4" />
             }

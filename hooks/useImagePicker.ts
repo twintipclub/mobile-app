@@ -1,9 +1,9 @@
 import { Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { ImageItem } from "@/components/gallery/types";
 
 interface UseImagePickerResult {
-  pickImage: () => Promise<ImageItem | null>;
+  pickImage: () => Promise<ImagePicker.ImagePickerAsset | undefined>;
+  pickMultipleImages: () => Promise<ImagePicker.ImagePickerAsset[] | undefined>;
   requestPermission: () => Promise<boolean>;
 }
 
@@ -23,28 +23,55 @@ export const useImagePicker = (): UseImagePickerResult => {
     return true;
   };
 
-  const pickImage = async (): Promise<ImageItem | null> => {
+  const pickImage = async (): Promise<
+    ImagePicker.ImagePickerAsset | undefined
+  > => {
     const hasPermission = await requestPermission();
-    if (!hasPermission) return null;
+    if (!hasPermission) return undefined;
 
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ["images", "videos"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 1,
       });
 
       if (!result.canceled && result.assets[0]) {
-        return result.assets[0].uri;
+        return result.assets[0];
       }
     } catch (error) {
       Alert.alert("Error", "Failed to pick image from gallery" + error, [
         { text: "OK" },
       ]);
     }
-    return null;
+    return undefined;
   };
 
-  return { pickImage, requestPermission };
+  const pickMultipleImages = async (): Promise<
+    ImagePicker.ImagePickerAsset[]
+  > => {
+    const hasPermission = await requestPermission();
+    if (!hasPermission) return [];
+
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: true,
+        allowsEditing: false,
+        quality: 1,
+      });
+
+      if (!result.canceled && result.assets) {
+        return result.assets;
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to pick images from gallery" + error, [
+        { text: "OK" },
+      ]);
+    }
+    return [];
+  };
+
+  return { pickImage, pickMultipleImages, requestPermission };
 };

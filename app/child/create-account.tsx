@@ -1,12 +1,15 @@
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
-import { Button } from "react-native-paper";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import AdditionalInfo from "@/components/child/AdditionalInfo";
 import PersonalInfo from "@/components/child/PersonalInfo";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
+import Button from "@/components/ui/Button";
+import { createChild } from "@/services/child/createChild";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { useUser } from "@/store/user-context";
 import { ArrowRightIcon } from "@/constants/icons";
 
 export interface FormValues {
@@ -17,8 +20,6 @@ export interface FormValues {
   school: string;
   isValidationTriggered: boolean;
 }
-
-interface Props {}
 
 const validationSchema = Yup.object().shape({
   firstName: Yup.string()
@@ -40,15 +41,43 @@ const validationSchema = Yup.object().shape({
   school: Yup.string().required("School is required"),
 });
 
-export default function CreateAccount({}: Props) {
-  const handleSubmit = (values: FormValues) => {
-    // TODO: handle api call and take the real child id from the response
-    const childId = "1";
+export default function CreateAccount() {
+  const { user } = useUser();
+  const { mutate } = useApiMutation({
+    mutationKey: ["create-child"],
+    mutationFn: createChild,
+  });
 
-    router.push({
-      pathname: "/child/assessment",
-      params: { childId, firstName: values.firstName },
-    });
+  if (user?.role !== "user") return null;
+
+  const handleSubmit = (values: FormValues) => {
+    mutate(
+      {
+        parentId: user?.id,
+        child: {
+          firstname: values.firstName,
+          lastname: values.lastName,
+          gender: values.gender,
+          spokenLanguages: values.spokenLanguages,
+          school: values.school,
+        },
+      },
+      {
+        onSuccess: (data) => {
+          console.log(data);
+          router.push({
+            pathname: "/child/assessment/[id]",
+            params: {
+              id: data.data.id,
+              firstName: data.data.attributes.firstname,
+            },
+          });
+        },
+        onError: (error) => {
+          console.log(error);
+        },
+      },
+    );
   };
 
   return (
@@ -73,35 +102,24 @@ export default function CreateAccount({}: Props) {
           onSubmit={handleSubmit}
           validationSchema={validationSchema}
         >
-          {({ handleSubmit, setFieldValue, values }) => (
+          {({ handleSubmit, setFieldValue, values, isValid }) => (
             <View className="grow justify-between">
               <View className="gap-8">
                 <PersonalInfo />
                 <AdditionalInfo />
               </View>
 
-              <View className="gap-4">
+              <View className="gap-4 mt-10">
                 <View className="-mx-4 h-px w-[calc(100%+32px)] bg-[#C4C4C4]" />
                 <View className="relative">
                   <Button
                     mode="contained"
-                    contentStyle={{ height: 56 }}
                     textColor="#fff"
-                    theme={{
-                      roundness: 100,
-                      colors: {
-                        disabled: "#C4C4C4",
-                        primary: "#000",
-                        onSurfaceDisabled: "#fff",
-                      },
-                    }}
                     onPress={() => {
                       handleSubmit();
                       setFieldValue("isValidationTriggered", true);
                     }}
-                    disabled={Object.values(values).every(
-                      (value) => value === "" || typeof value === "boolean",
-                    )}
+                    disabled={!isValid}
                   >
                     Proceed
                   </Button>

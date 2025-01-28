@@ -20,6 +20,7 @@ const QrCodeSheet: React.FC<QrCodeSheetProps> = ({
     <ActionSheet
       BottomSheetModalRef={BottomSheetModalRef}
       handleSheetChanges={handleSheetChanges}
+      snapPoints={["60%"]}
     >
       <SheetHeader onClose={handleClose} />
       <View className={`mb-6 items-center`}>

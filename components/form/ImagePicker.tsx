@@ -47,7 +47,7 @@ export default function ImagePicker<FormValues>({
   return !selectedMedia ? (
     <TouchableOpacity
       onPress={pickMedia}
-      className={`border ${errors[name] ? "border-error-500" : "border-primary-500"} p-8 items-center justify-center transition-colors gap-2 rounded-xl`}
+      className={`border ${errors[name] && values.isValidationTriggered ? "border-error-500" : "border-primary-500"} p-8 items-center justify-center transition-colors gap-2 rounded-xl`}
     >
       <UploadIcon width={48} height={48} />
       <Text className="text-center font-roboto-400 text-base leading-normal">

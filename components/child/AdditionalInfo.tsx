@@ -10,9 +10,7 @@ import SectionContainerWithTitle from "@/components/common/SectionContainerWithT
 import InputField from "@/components/form/InputField";
 import { ArrowDownIcon } from "@/constants/icons";
 
-interface Props {}
-
-export default function AdditionalInfo({}: Props) {
+export default function AdditionalInfo() {
   const schoolSheetRef = useRef<BottomSheetModalMethods>(null);
   const { values, handleChange } = useFormikContext<FormValues>();
 
@@ -55,26 +53,26 @@ export default function AdditionalInfo({}: Props) {
           <ActionSheetTitle title="School" handleSheetClose={handleClose} />
           <Pressable
             className="flex-row justify-between border-b border-[##D1D1D6] py-6"
-            onPress={handleSchoolChange("international-college")}
+            onPress={handleSchoolChange("International College")}
           >
             <Text className="text-base font-roboto-400 capitalize leading-[18.75px]">
               International College
             </Text>
             <View
-              className={`${"international-college" === values.gender ? "opacity-100" : "opacity-0"} transition-opacity`}
+              className={`${"International College" === values.gender ? "opacity-100" : "opacity-0"} transition-opacity`}
             >
               <Ionicons name="checkmark" size={24} />
             </View>
           </Pressable>
           <Pressable
             className="flex-row justify-between border-b border-[##D1D1D6] py-6"
-            onPress={handleSchoolChange("national-college")}
+            onPress={handleSchoolChange("National College")}
           >
             <Text className="text-base font-roboto-400 capitalize leading-[18.75px]">
               National College
             </Text>
             <View
-              className={`${"national-college" === values.gender ? "opacity-100" : "opacity-0"} transition-opacity`}
+              className={`${"National College" === values.gender ? "opacity-100" : "opacity-0"} transition-opacity`}
             >
               <Ionicons name="checkmark" size={24} />
             </View>

@@ -1,29 +1,28 @@
 import { router } from "expo-router";
-import { Image, ImageSourcePropType, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
 import SectionContainer from "@/components/profile/SectionContainer";
+import { getChildren } from "@/services/child/getChildren";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { useUser } from "@/store/user-context";
 import { PlusIcon } from "@/constants/icons";
 
-interface Props {
-  children: {
-    name: string;
-    level: number;
-    image: ImageSourcePropType;
-  }[];
-}
+export default function ChildrenProfilesSection() {
+  const { user } = useUser();
+  const { data } = useApiQuery(["children"], getChildren(user?.id as number));
 
-export default function ChildrenProfilesSection({ children }: Props) {
   return (
     <SectionContainer title="Child Profile">
-      {children.map((child, index) => (
-        <View key={`child-${child.name}-${index}`}>
+      {data?.map((child, index) => (
+        <View key={`child-${child.id}`}>
           <ArrowPressable
-            title={child.name}
-            text={`Level ${child.level}`}
+            title={child.firstName}
+            text={`Level ${child?.level || 5}`}
             Icon={
               <Image
-                source={child.image}
+                source={getAvatarImage(child.avatar)}
                 className="h-12 w-12 rounded-full aspect-square object-cover"
                 alt="Child Profile Image"
                 width={48}
@@ -31,7 +30,10 @@ export default function ChildrenProfilesSection({ children }: Props) {
               />
             }
             onPress={() => {
-              router.push("/user");
+              router.push({
+                pathname: "/user/[id]",
+                params: { id: child.id },
+              });
             }}
           />
           <Divider className="mx-4" />

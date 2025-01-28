@@ -21,7 +21,7 @@ export default function ChangeEmail({}: Props) {
   };
 
   return (
-    <>
+    <View>
       <View className="gap-4">
         <Text className="text-lg font-bold font-roboto-700 leading-[21px]">
           Email address
@@ -43,6 +43,6 @@ export default function ChangeEmail({}: Props) {
       </View>
 
       <ChangeEmailFormSheet ref={changeEmailRef} handleClose={handleClose} />
-    </>
+    </View>
   );
 }

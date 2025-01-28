@@ -1,19 +1,22 @@
 import React from "react";
 import { Text, View } from "react-native";
+import { cn } from "@/lib/cn";
 
 interface HomeSectionProps {
   title: string;
   subtitle: string;
+  className?: string;
   children: React.ReactNode;
 }
 
 const HomeSection: React.FC<HomeSectionProps> = ({
   title,
   subtitle,
+  className,
   children,
 }) => {
   return (
-    <View className={`p-4`}>
+    <View className={cn(`p-4`, className)}>
       <Text
         className={`mb-1 text-2xl font-roboto-700 font-bold tracking-tight text-black`}
       >

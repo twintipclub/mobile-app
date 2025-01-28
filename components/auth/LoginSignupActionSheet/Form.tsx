@@ -1,15 +1,18 @@
 import { useMemo, useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
-import { Button } from "react-native-paper";
-import { getEmailValidationSchema } from "@/lib/getEmailValidationSchema";
-import { getPhoneValidationSchema } from "@/lib/getPhoneNumberValidationSchema";
+import { getEmailValidationSchema } from "@/lib/validation-schemas/getEmailValidationSchema";
+import { getPhoneValidationSchema } from "@/lib/validation-schemas/getPhoneNumberValidationSchema";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { Formik } from "formik";
+import { Formik, FormikHelpers } from "formik";
 import * as Yup from "yup";
 import OrDivider from "@/components/common/OrDivider";
 import InputField from "@/components/form/InputField";
+import Button from "@/components/ui/Button";
 import OtherOptionButton from "./OtherOptionButton";
+import { loginWithEmail } from "@/services/auth/loginWithEmail";
+import { loginWithPhoneNumber } from "@/services/auth/loginWithPhoneNumber";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 interface Props {
   closeActionSheet: () => void;
@@ -34,39 +37,53 @@ const getValidationSchema = (loginMethod: "email" | "phone") =>
   });
 
 export default function Form({ closeActionSheet }: Props) {
-  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("phone");
   const validationSchema = useMemo(
     () => getValidationSchema(loginMethod),
     [loginMethod],
   );
+  const { mutate } = useApiMutation({
+    mutationKey: ["login"],
+    mutationFn: loginMethod === "email" ? loginWithEmail : loginWithPhoneNumber,
+  });
 
   const handleChangeFirstPartyLoginMethod = () => {
     setLoginMethod((prev) => (prev === "email" ? "phone" : "email"));
   };
 
-  const handleFormSubmit = (values: FormValues) => {
+  const handleFormSubmit = async (
+    values: FormValues,
+    { setErrors }: FormikHelpers<FormValues>,
+  ) => {
     console.log(values);
 
-    // TODO: handle login/signup API call
-
-    closeActionSheet();
-    // FIXME: fix this type issue
-    if (loginMethod === "email")
-      router.push({
-        pathname: "/otp/email",
-        params: {
-          successPath: "/fill-user-info",
-          email: values.email.trim().toLowerCase(),
-        },
-      });
-    else if (loginMethod === "phone")
-      router.push({
-        pathname: "/otp/phone",
-        params: {
-          successPath: "/fill-user-info",
-          phone: values.phone.trim(),
-        },
-      });
+    mutate(loginMethod === "email" ? values.email : values.phone, {
+      onSuccess: (data) => {
+        closeActionSheet();
+        if (loginMethod === "email") {
+          router.push({
+            pathname: "/otp/auth/email",
+            params: {
+              successPath: "/fill-user-info",
+              email: values.email.trim().toLowerCase(),
+            },
+          });
+        } else if (loginMethod === "phone")
+          router.push({
+            pathname: "/otp/auth/phone",
+            params: {
+              successPath: "/fill-user-info",
+              phone: values.phone.trim(),
+            },
+          });
+      },
+      onError: (error) => {
+        setErrors({
+          [loginMethod === "email" ? "email" : "phone"]: "incorrect",
+        });
+        console.error("Failed to login:", error);
+      },
+    });
   };
 
   return (
@@ -83,7 +100,6 @@ export default function Form({ closeActionSheet }: Props) {
               Icon={<Ionicons name="mail" size={24} color="#C4C4C4" />}
               name="email"
               label="Email"
-              inputClassName="w-[200px]"
             />
           ) : (
             <InputField<FormValues>
@@ -94,7 +110,6 @@ export default function Form({ closeActionSheet }: Props) {
               type="phone"
               label="Phone Number"
               inputMode="numeric"
-              inputClassName="w-[85px]"
             />
           )}
 
@@ -105,8 +120,7 @@ export default function Form({ closeActionSheet }: Props) {
 
           <Button
             mode="contained"
-            contentStyle={{ height: 56 }}
-            theme={{ roundness: 100 }}
+            containerClassName="bg-primary-500"
             onPress={() => handleSubmit()}
           >
             Continue

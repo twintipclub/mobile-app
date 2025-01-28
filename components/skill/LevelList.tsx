@@ -1,40 +1,38 @@
 import React from "react";
 import { FlatList, ListRenderItem, View } from "react-native";
+import { Level } from "@/lib/mappers/user/mapLevelsSkillsResponseToLevelsSkills";
 import Divider from "@/components/common/Divider";
 import LevelItem from "@/components/skill/LevelItem";
-import { useLevelProgress } from "@/store/level-progress-context";
 
-interface Level {
-  id: string | number;
-  level: number;
-  progress: number;
+interface LevelListProps {
+  levels: Level[];
+  onCurrentLevelIndexChange: (level: number) => void;
 }
-const LevelList = () => {
-  const { levels, setCurrentLevel } = useLevelProgress();
 
-  const handleSwitchPress = (levelId: string | number) => {
-    setCurrentLevel(levelId);
+const LevelList = ({ levels, onCurrentLevelIndexChange }: LevelListProps) => {
+  const handleSwitchPress = (levelIndex: number) => () => {
+    onCurrentLevelIndexChange(levelIndex);
   };
 
-  const renderItem: ListRenderItem<Level> = ({ item }) => (
+  const renderItem: ListRenderItem<Level> = ({ item, index }) => (
     <LevelItem
-      level={item.level}
-      progress={item.progress}
-      onSwitchPress={() => handleSwitchPress(item.id)}
+      level={item.rank}
+      progress={item.levelProgress}
+      onSwitchPress={handleSwitchPress(index)}
     />
   );
 
-  const ItemSeparator = () => <Divider size={16} />;
+  const ItemSeparator = () => <Divider className="mx-4" />;
 
   return (
-    <View className={`mx-4 mb-28 mt-8 flex-1 rounded-xl bg-white p-4`}>
+    <View className={`mx-4 mb-28 mt-8 flex-1 rounded-xl bg-white`}>
       <FlatList
         data={levels}
         renderItem={renderItem}
         ItemSeparatorComponent={ItemSeparator}
-        className={`flex-1`}
+        className="flex-1"
         showsVerticalScrollIndicator={false}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => `${item.id}`}
       />
     </View>
   );

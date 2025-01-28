@@ -1,14 +1,22 @@
 import React from "react";
 import { Image, ImageSourcePropType, ImageStyle } from "react-native";
+import { cn } from "@/lib/cn";
 
 interface AvatarProps {
   uri?: string;
   source?: ImageSourcePropType;
   size?: number;
   style?: ImageStyle;
+  className?: string;
 }
 
-const Avatar: React.FC<AvatarProps> = ({ uri, source, size = 50, style }) => {
+const Avatar: React.FC<AvatarProps> = ({
+  uri,
+  source,
+  size = 50,
+  style,
+  className,
+}) => {
   return (
     <Image
       width={size}
@@ -23,6 +31,7 @@ const Avatar: React.FC<AvatarProps> = ({ uri, source, size = 50, style }) => {
         },
         style,
       ]}
+      className={cn("bg-white", className)}
     />
   );
 };

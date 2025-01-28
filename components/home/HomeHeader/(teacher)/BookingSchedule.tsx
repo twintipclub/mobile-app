@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { ClassIcon, InstructorIcon, MeetingPointIcon } from "@/constants/icons";
+import { BadgeIcon, ClassIcon, MeetingPointIcon } from "@/constants/icons";
 
 const BookingSchedule = () => {
   return (
@@ -35,14 +35,12 @@ const BookingSchedule = () => {
 
         <View className={`h-8 w-px bg-[#cccccc]`} />
 
-        <View className="flex items-center px-4">
-          <InstructorIcon />
-          <Text className="text-xs font-roboto-400 tracking-tight text-black">
-            Instructor
+        <View className="flex items-center">
+          <BadgeIcon />
+          <Text className="text-xs tracking-wide font-roboto-400">
+            No. Students
           </Text>
-          <Text className="text-lg font-roboto-700 font-bold tracking-tight text-black">
-            Charbel
-          </Text>
+          <Text className="text-lg font-bold font-roboto-700 ">5</Text>
         </View>
 
         <View className={`h-8 w-px bg-[#cccccc]`} />

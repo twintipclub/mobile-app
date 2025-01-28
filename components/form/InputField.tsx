@@ -12,17 +12,11 @@ import { useFormikContext } from "formik";
 import { colors } from "@/constants/constants";
 import { LebanonIcon } from "@/constants/icons";
 
-type NestedKeyOf<T> = {
-  [K in keyof T & string]: T[K] extends object
-    ? `${K}` | `${K}.${NestedKeyOf<T[K]>}`
-    : `${K}`;
-}[keyof T & string];
-
 interface Props<FormValues> {
   Icon?: ReactNode;
   label: string;
   name: NestedKeyOf<FormValues>;
-  type?: "text" | "phone";
+  type?: "text" | "phone" | "number";
   inputMode?: InputModeOptions;
   className?: string;
   inputClassName?: string;
@@ -103,6 +97,7 @@ export default function InputField<FormValues>({
             "flex h-full w-[90px] items-center gap-2 border-r-2 py-4 pr-6",
             isFocused ? "border-neutral-500" : "border-[#C4C4C4]",
             isInValid ? "border-error-500" : "",
+            isValid ? "border-success-500" : "",
             codeClassName,
           )}
         >
@@ -124,7 +119,8 @@ export default function InputField<FormValues>({
           value={`${values[name as keyof FormValues]}`}
           onChangeText={handleInputChange}
           className={cn(
-            "h-16 border-2 border-none border-transparent bg-transparent text-base font-roboto-500 font-medium text-black outline-none",
+            "h-16 border-2 border-none border-transparent bg-transparent text-base font-roboto-500 w-full font-medium text-black outline-none max-w-60",
+            type === "phone" ? "max-w-32" : "",
             inputClassName,
           )}
           inputMode={inputMode}
@@ -147,14 +143,14 @@ export default function InputField<FormValues>({
         </Text>
       </View>
 
-      <View className="flex flex-row items-center gap-4">
+      <View className="flex flex-row items-center justify-end gap-4 w-240">
         <Text
           className={`text-xs font-roboto-500 font-medium text-error-500 ${isInValid ? "opacity-100" : "opacity-0"}`}
         >
           {(errors[name] as string) || "Format"}
         </Text>
         {Icon && (
-          <View>
+          <View className=" w-6 h-6 justify-center items-center">
             <FeedbackIcon />
           </View>
         )}

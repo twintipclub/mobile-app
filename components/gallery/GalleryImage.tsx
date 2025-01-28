@@ -1,9 +1,8 @@
 import React from "react";
 import { Image, TouchableOpacity } from "react-native";
-import { ImageItem } from "@/components/gallery/types";
 
 interface GalleryImageProps {
-  uri: ImageItem;
+  uri: string;
   width: number;
   onPress: () => void;
 }

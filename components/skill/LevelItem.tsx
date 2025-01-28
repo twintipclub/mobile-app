@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { StarIcon } from "@/constants/icons";
+import { StarIcon, StarOutlineIcon } from "@/constants/icons";
 
 interface LevelItemProps {
   level: number;
@@ -16,12 +16,25 @@ const LevelItem: React.FC<LevelItemProps> = ({
   starColor = "#0471AF",
 }) => {
   return (
-    <View className={`flex-row items-center justify-between`}>
+    <View className={`flex-row items-center justify-between p-4`}>
       {/* Left Section */}
       <View className="flex-row items-start gap-2">
         {/* Star Icon Container */}
-        <View className="h-8 w-8">
-          <StarIcon color={starColor} />
+        <View className="size-5 relative flex justify-center items-center">
+          <StarOutlineIcon className="size-5" stroke={starColor} />
+
+          <View
+            style={{
+              position: "absolute",
+              top: -2,
+              left: -1,
+              width: `${progress}%`,
+              overflow: "hidden",
+              height: 20,
+            }}
+          >
+            <StarIcon fill={starColor} className="size-5" />
+          </View>
         </View>
 
         {/* Level Info */}

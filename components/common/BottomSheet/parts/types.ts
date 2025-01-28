@@ -6,4 +6,5 @@ export interface ActionSheetProps {
   contentClassName?: string;
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
+  snapPoints?: any;
 }

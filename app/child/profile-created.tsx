@@ -1,22 +1,21 @@
 import { useRef } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { Share, Text, View } from "react-native";
-import { Button, IconButton } from "react-native-paper";
+import { IconButton } from "react-native-paper";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import QRSheet from "@/components/child/QRSheet";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
 import ScreenContainer from "@/components/common/ScreenContainer";
+import Button from "@/components/ui/Button";
 import {
   CloseIcon,
-  ProfilePrimaryIcon,
+  IosShareIcon,
   ReservationIcon,
   TaskCompletedIcon,
 } from "@/constants/icons";
 
-interface Props {}
-
-export default function profileCreated({}: Props) {
+export default function ProfileCreated() {
   const { childId, firstName } = useLocalSearchParams<{
     childId: string;
     firstName: string;
@@ -83,7 +82,7 @@ export default function profileCreated({}: Props) {
 
             <ArrowPressable
               onPress={shareAccountLink}
-              Icon={<ProfilePrimaryIcon />}
+              Icon={<IosShareIcon />}
               text="Share account link"
               className="bg-[#f5f5f5]"
             />
@@ -91,25 +90,24 @@ export default function profileCreated({}: Props) {
         </View>
 
         <View className="gap-4">
+          <QRSheet ref={qrCodeRef} firstName={firstName} />
           <Button
             mode="contained"
-            contentStyle={{ height: 56 }}
-            theme={{ roundness: 100 }}
+            containerClassName="bg-primary-500"
             onPress={handleGoHome}
           >
             Go to home page
           </Button>
           <Button
             mode="outlined"
-            contentStyle={{ height: 56 }}
-            theme={{ roundness: 100 }}
+            textColor="#000"
+            containerClassName="bg-transparent"
             onPress={handleCreateAntherChild}
           >
             Add another child
           </Button>
         </View>
       </ScreenContainer>
-      <QRSheet ref={qrCodeRef} firstName={firstName} />
     </>
   );
 }

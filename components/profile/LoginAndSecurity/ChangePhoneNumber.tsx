@@ -15,13 +15,12 @@ export default function ChangePhoneNumber({}: Props) {
   const handleOpen = () => {
     changePhoneRef.current?.present();
   };
-
   const handleClose = () => {
     changePhoneRef.current?.dismiss();
   };
 
   return (
-    <>
+    <View>
       <View className="gap-4">
         <Text className="text-lg font-bold font-roboto-700 leading-[21px]">
           Phone number
@@ -40,11 +39,10 @@ export default function ChangePhoneNumber({}: Props) {
           onPress={handleOpen}
         />
       </View>
-
       <ChangePhoneNumberFormSheet
         ref={changePhoneRef}
         handleClose={handleClose}
       />
-    </>
+    </View>
   );
 }

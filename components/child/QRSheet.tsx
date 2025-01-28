@@ -2,6 +2,7 @@ import { ForwardedRef, forwardRef } from "react";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
+import Button from "../ui/Button";
 import { CalendarIcon, ShareAccountIcon } from "@/constants/icons";
 import QRCodeImage from "@/assets/images/qrcode.svg";
 
@@ -14,7 +15,11 @@ export default forwardRef(function QRSheet(
   ref: ForwardedRef<BottomSheetModalMethods>,
 ) {
   return (
-    <ActionSheet BottomSheetModalRef={ref} handleSheetChanges={() => {}}>
+    <ActionSheet
+      BottomSheetModalRef={ref}
+      handleSheetChanges={() => {}}
+      snapPoints={["88%", "100%"]}
+    >
       <View className="mb-6 mt-10 items-center">
         <QRCodeImage />
       </View>
@@ -23,7 +28,7 @@ export default forwardRef(function QRSheet(
         Scan the QR code
       </Text>
 
-      <View className="gap-4 px-9 py-4">
+      <View className="gap-4 px-9 py-4 mb-8">
         <Text className="text-base font-roboto-400 leading-[18.75px]">
           {firstName} should scan the QR code with their phone camera, to be
           able to login to their supervised account
@@ -51,6 +56,14 @@ export default forwardRef(function QRSheet(
           </View>
         </View>
       </View>
+
+      <Button
+        onPress={() => ref?.current?.dismiss()}
+        mode="text"
+        containerClassName="bg-transparent"
+      >
+        Not now
+      </Button>
     </ActionSheet>
   );
 });

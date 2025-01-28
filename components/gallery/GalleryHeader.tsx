@@ -17,7 +17,7 @@ export const GalleryHeader: React.FC<GalleryHeaderProps> = ({
     source={{ uri: backgroundImage }}
     resizeMode="cover"
   >
-    <ScreenHeader href={"/user"} title={"Gallery"} />
+    <ScreenHeader href={".."} title={"Gallery"} />
     <TouchableOpacity
       onPress={onAddPress}
       className="absolute right-4 top-6 rounded-full bg-white p-2"

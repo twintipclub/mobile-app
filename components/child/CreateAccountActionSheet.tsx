@@ -1,9 +1,9 @@
 import { ForwardedRef, forwardRef } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
-import { Button } from "react-native-paper";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
+import Button from "@/components/ui/Button";
 import {
   CalendarIcon,
   ChildAccountIcon,
@@ -27,7 +27,11 @@ export default forwardRef(function CreateAccountActionSheet(
   };
 
   return (
-    <ActionSheet BottomSheetModalRef={ref} handleSheetChanges={() => {}}>
+    <ActionSheet
+      BottomSheetModalRef={ref}
+      handleSheetChanges={() => {}}
+      snapPoints={["70%"]}
+    >
       <View className="gap-8">
         <View className="items-center gap-6">
           <ChildAccountIcon width={54} height={54} />
@@ -82,13 +86,16 @@ export default forwardRef(function CreateAccountActionSheet(
         <View className="gap-2">
           <Button
             mode="contained"
-            contentStyle={{ height: 56 }}
-            theme={{ roundness: 200 }}
+            containerClassName="bg-primary-500"
             onPress={handleGetStarted}
           >
             Get Started
           </Button>
-          <Button mode="text" onPress={handleClose}>
+          <Button
+            mode="text"
+            containerClassName="bg-transparent"
+            onPress={handleClose}
+          >
             Not now
           </Button>
         </View>

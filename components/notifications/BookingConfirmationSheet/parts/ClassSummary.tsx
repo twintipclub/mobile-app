@@ -9,7 +9,7 @@ import {
   ScheduleIcon,
 } from "@/constants/icons";
 
-const InfoRow: React.FC<{
+export const InfoRow: React.FC<{
   icon: React.ReactNode;
   title: string;
   subtitle: string;

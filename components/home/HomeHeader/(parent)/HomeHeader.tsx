@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from "react";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { Pressable, View, useWindowDimensions } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import BookingSchedule from "@/components/home/HomeHeader/(parent)/BookingSchedule";
 import GradientBackground from "@/components/home/HomeHeader/(parent)/GradientBackground";
@@ -9,7 +10,8 @@ import SessionCard from "@/components/home/HomeHeader/(parent)/SessionCard";
 import LinkItem from "@/components/home/LinkItem";
 import ProfileProgress from "@/components/home/ProfileProgress/ProfileProgress";
 import HeaderSection from "@/components/home/ProfileProgress/parts/HeaderSection";
-import { profileImage } from "@/constants/assets";
+import { useBooking } from "@/store/booking-context";
+import { useUser } from "@/store/user-context";
 import {
   CalendarIcon,
   GroupSessionIcon,
@@ -23,8 +25,10 @@ interface HomeHeaderProps {
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
+  const { user } = useUser();
   const { width } = useWindowDimensions();
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { setBookingType, setIsModifying } = useBooking();
 
   // Function to handle sheet change events
   const handleSheetChanges = useCallback((index: number) => {
@@ -48,11 +52,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           <PebbleIcon />
         </Pressable>
         <ProfileProgress
-          name="John Doe"
-          pointsLeft={500}
-          level={9}
-          profileImage={profileImage}
-          progress={0.9}
+          name={`${user?.firstName} ${user?.lastName}`}
+          pointsLeft={user?.level?.pointsToNextLevel || 500}
+          level={user?.level?.rank || 9}
+          profileImage={getAvatarImage(user?.avatar)}
+          progress={user?.level?.progress || 0.9}
         />
       </GradientBackground>
       <View
@@ -63,13 +67,19 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           icon={<GroupSessionIcon />}
           title="Group Session"
           description="Book your next group session"
-          onPress={() => console.log("Booking now")}
+          onPress={() => {
+            router.push("/booking");
+            setBookingType("Group");
+          }}
         />
         <SessionCard
           icon={<PrivateSessionIcon />}
           title="Private Session"
           description="Book your next private session"
-          onPress={() => console.log("Booking now")}
+          onPress={() => {
+            router.push("/booking");
+            setBookingType("Private");
+          }}
         />
       </View>
     </>
@@ -81,8 +91,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
         <View className="flex flex-row items-center justify-between p-4">
           <View className="flex-1">
             <HeaderSection
-              name="John Doe"
-              profileImage={profileImage}
+              name={`${user?.firstName} ${user?.lastName}`}
+              profileImage={getAvatarImage(user?.avatar)}
               color="#000"
             />
           </View>
@@ -101,7 +111,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
         className="mx-4 rounded-xl bg-white p-4"
         style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
       >
-        <LinkItem title="Modify Booking" icon={<CalendarIcon />} />
+        <LinkItem
+          title="Modify Booking"
+          icon={<CalendarIcon />}
+          onPress={() => {
+            setIsModifying(true);
+            router.push("/booking");
+          }}
+        />
         <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
         <LinkItem
           title="Check-in with instructor"

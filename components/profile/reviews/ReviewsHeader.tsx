@@ -7,10 +7,7 @@ interface Props {}
 
 export default function ReviewsHeader({}: Props) {
   const handleGoBack = () => {
-    router.push({
-      pathname: "/user",
-      params: { isMe: "true" },
-    });
+    router.back();
   };
 
   return (

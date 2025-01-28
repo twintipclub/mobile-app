@@ -1,34 +1,42 @@
 import { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { cn } from "@/lib/cn";
-import { FontAwesome } from "@expo/vector-icons";
+import { ArrowRightBlackIcon } from "@/constants/icons";
 
 interface Props {
   onPress: () => void;
+  disabled?: boolean;
   Icon?: ReactNode;
   title?: string;
   text: string;
   className?: string;
+  textClassName?: string;
   RightComponent?: ReactNode;
 }
 
 export default function ArrowPressable({
   onPress,
+  disabled,
   Icon,
   title,
   text,
   className,
+  textClassName,
   RightComponent,
 }: Props) {
   return (
     <Pressable
       className={cn(
         "flex-row items-center justify-between bg-white p-4 rounded-xl",
+
         className,
       )}
       onPress={onPress}
+      disabled={disabled}
     >
-      <View className="flex-row items-center gap-2">
+      <View
+        className={`flex-row items-center gap-2 ${disabled ? "opacity-40" : ""}`}
+      >
         {Icon}
         <View className="gap-1 justify-center">
           {!!title && (
@@ -36,17 +44,20 @@ export default function ArrowPressable({
               {title}
             </Text>
           )}
-          <Text className="text-sm font-roboto-500 font-medium leading-4 tracking-wide">
+          <Text
+            className={cn(
+              "text-sm font-roboto-500 font-medium leading-4 tracking-wide",
+              textClassName,
+            )}
+          >
             {text}
           </Text>
         </View>
       </View>
-      <View className="h-6 w-6 justify-center">
-        {RightComponent ? (
-          RightComponent
-        ) : (
-          <FontAwesome name={"chevron-right"} />
-        )}
+      <View
+        className={`justify-center ${RightComponent ? "" : "pr-2"} ${disabled ? "opacity-40" : ""}`}
+      >
+        {RightComponent ? RightComponent : <ArrowRightBlackIcon />}
       </View>
     </Pressable>
   );

@@ -41,6 +41,8 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
         <View className={`flex-1`}>
           <Text
             className={`mb-1 text-lg font-roboto-700 font-bold leading-5 tracking-tight text-black`}
+            numberOfLines={2}
+            ellipsizeMode="tail"
           >
             {title}
           </Text>

@@ -10,6 +10,7 @@ import {
   onlineManager,
 } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { RootSiblingParent } from "react-native-root-siblings";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ContextProviders from "@/components/Providers/ContextProviders";
 import PaperThemeProvider from "./PaperThemeProvider";
@@ -47,7 +48,9 @@ export default function Providers({ children }: Props) {
         <BottomSheetModalProvider>
           <PaperThemeProvider>
             <ContextProviders>
-              <SafeAreaView className="flex-1">{children}</SafeAreaView>
+              <RootSiblingParent>
+                <SafeAreaView className="flex-1">{children}</SafeAreaView>
+              </RootSiblingParent>
             </ContextProviders>
           </PaperThemeProvider>
         </BottomSheetModalProvider>

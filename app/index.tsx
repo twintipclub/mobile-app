@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
-import { Link } from "expo-router";
 import { Dimensions, Image, Pressable, View } from "react-native";
-import { Button } from "react-native-paper";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel";
 import Tab from "@/components/WelcomeTabs/Tab";
 import LoginSignupActionSheet from "@/components/auth/LoginSignupActionSheet";
+import Button from "@/components/ui/Button";
 import BookYourSessions from "@/assets/images/book-your-session.jpg";
 import Logo from "@/assets/images/logo.png";
 import StayOnTrack from "@/assets/images/stay-on-track.jpg";
@@ -38,7 +37,9 @@ export default function Index() {
     <View className="relative flex h-full items-center justify-center">
       <Image
         source={Logo}
-        className="absolute left-4 top-[55px] z-10 h-12"
+        className="absolute left-4 top-[55px] z-10 h-12 w-[85.671px]"
+        width={85.671}
+        height={48}
         alt="logo"
       />
 
@@ -55,11 +56,6 @@ export default function Index() {
           className={`h-1 grow rounded-[9px] bg-white ${tab !== 2 && "opacity-50"} transition-opacity`}
           onPress={onPressPagination(2)}
         />
-      </View>
-
-      {/*FIXME:  Temporarily Pressable for navigating to home page*/}
-      <View className="absolute right-4 top-[55px] z-10 flex flex-row items-center gap-2 rounded-full bg-white px-4 py-2">
-        <Link href={"/home"}>Home Page</Link>
       </View>
 
       <Carousel
@@ -82,18 +78,9 @@ export default function Index() {
       />
 
       <Button
-        // action="secondary"
-        mode="contained-tonal"
         onPress={handleAuthOpen}
-        buttonColor="#fff"
-        contentStyle={{ height: 56 }}
-        style={{
-          position: "absolute",
-          insetInline: 16,
-          bottom: 34,
-          justifyContent: "center",
-        }}
-        theme={{ roundness: 100 }}
+        labelStyle={{ color: "#000" }}
+        containerClassName="absolute bottom-8 inset-x-4 bg-white"
       >
         Get Started
       </Button>

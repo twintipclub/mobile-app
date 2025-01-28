@@ -10,7 +10,7 @@ const SheetHeader = ({ onClose }: { onClose: () => void }) => {
           <Text
             className={`text-center text-lg font-roboto-700 font-bold text-black`}
           >
-            Check-in students
+            Change Account
           </Text>
         </View>
         <Pressable onPress={onClose}>

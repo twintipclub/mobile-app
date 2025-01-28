@@ -39,6 +39,7 @@ export const StudentsSheet: React.FC<ChangeAccountSheetProps> = ({
     <ActionSheet
       BottomSheetModalRef={BottomSheetModalRef}
       handleSheetChanges={handleSheetChanges}
+      snapPoints={["68%"]}
     >
       <SheetHeader onClose={handleClose} />
       <View className={`mt-4 p-4`}>

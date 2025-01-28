@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { cn } from "@/lib/cn";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,15 +10,23 @@ import Animated, {
 interface Props {
   value: boolean;
   onValueChange: () => void;
+  label?: string;
   className?: string;
+  labelClassName?: string;
 }
 
-const Switch: React.FC<Props> = ({ value, onValueChange, className }) => {
+const Switch: React.FC<Props> = ({
+  value,
+  onValueChange,
+  label,
+  className,
+  labelClassName,
+}) => {
   const position = useSharedValue(value ? 1 : 0);
 
   useEffect(() => {
     position.value = withTiming(value ? 1 : 0, { duration: 200 });
-  }, [value]);
+  }, [position, value]);
 
   const toggleSwitch = () => {
     position.value = withTiming(value ? 0 : 1, { duration: 200 });
@@ -29,7 +38,20 @@ const Switch: React.FC<Props> = ({ value, onValueChange, className }) => {
   }));
 
   return (
-    <Pressable onPress={toggleSwitch} className={className}>
+    <Pressable
+      onPress={toggleSwitch}
+      className={cn("flex-row items-center gap-2", className)}
+    >
+      {label && (
+        <Text
+          className={cn(
+            "text-sm font-medium font-roboto-500 tracking-wide",
+            labelClassName,
+          )}
+        >
+          {label}
+        </Text>
+      )}
       <View
         className={`h-[26px] w-12 rounded-full justify-center ${value ? "bg-primary-500" : "bg-[#C4C4C4]"} transition-colors`}
       >

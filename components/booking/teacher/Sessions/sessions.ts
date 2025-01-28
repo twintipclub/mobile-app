@@ -1,0 +1,78 @@
+import { Session } from "./SessionCard";
+
+export const SESSIONS: Session[] = [
+  // group data
+  {
+    id: "1",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 5,
+    classType: "Alpine",
+  },
+  {
+    id: "2",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 5,
+    classType: "Alpine",
+  },
+  {
+    id: "3",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 5,
+    classType: "Alpine",
+  },
+  {
+    id: "4",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 5,
+    classType: "Alpine",
+  },
+  //private data
+  {
+    id: "5",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 2,
+    classType: "Alpine",
+  },
+  {
+    id: "6",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 2,
+    classType: "Alpine",
+  },
+  {
+    id: "7",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 2,
+    classType: "Alpine",
+  },
+  {
+    id: "8",
+    type: "Teaching",
+    fromHour: "8:00 AM",
+    toHour: "4:00 PM",
+    meetingPoint: "Refuge",
+    studentsNum: 2,
+    classType: "Alpine",
+  },
+];

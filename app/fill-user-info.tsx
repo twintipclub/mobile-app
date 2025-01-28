@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
-import { Button, Checkbox } from "react-native-paper";
+import { Checkbox } from "react-native-paper";
 import { Formik } from "formik";
 import Address from "@/components/auth/FillUserInfo/Address";
 import ContactInfo from "@/components/auth/FillUserInfo/ContactInfo";
@@ -12,6 +12,9 @@ import SeasonalAddress from "@/components/auth/FillUserInfo/SeasonalAddress";
 import { getValidationSchema } from "@/components/auth/FillUserInfo/validationSchema";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
+import Button from "@/components/ui/Button";
+import { patchProfile } from "@/services/profile/patchProfile";
+import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
 
 export interface FormValues {
@@ -20,16 +23,14 @@ export interface FormValues {
   nationality?: string;
   phone: string;
   email: string;
-  district?: string;
-  city?: string;
+  homeDistrict?: string;
+  homeCity?: string;
   homeAddress?: string;
   gender?: string;
   spokenLangs?: string;
   emergencyName?: string;
   emergencyCountryCode?: string;
   emergencyPhone?: string;
-  homeDistrict?: string;
-  homeCity?: string;
   seasonalNotApplicable?: boolean;
   seasonalDistrict?: string;
   seasonalCity?: string;
@@ -42,23 +43,48 @@ export interface FormValues {
   isValidationTriggered?: boolean;
 }
 
-interface Props {}
-
-export default function FillUserInfo({}: Props) {
+export default function FillUserInfo() {
   const { email, phone, userId } = useLocalSearchParams<{
     email: string;
     phone: string;
     userId: string;
   }>();
-  const { userRole } = useUser();
+  const { mutate } = useApiMutation({
+    mutationKey: ["phone-otp"],
+    mutationFn: patchProfile,
+  });
+  const { patchUser, user } = useUser();
+
+  if (user?.role === "athlete") return null;
 
   const handleSubmit = (values: FormValues) => {
-    console.log(values);
-
-    router.push({
-      pathname: userId ? "/user" : "/profile-created",
-      params: userId ? { isMe: "true" } : {},
-    });
+    mutate(
+      {
+        id: user?.id || -1,
+        profile: {
+          firstname: values.firstName,
+          lastname: values.lastName,
+          email: values.email,
+          phone: values.phone,
+          nationality: values.nationality || "",
+          district: values.homeDistrict || "",
+          city: values.homeCity || "",
+          address: values.homeAddress || "",
+        },
+      },
+      {
+        onSuccess: (data) => {
+          patchUser(data);
+          router.push({
+            pathname: userId ? "/user/[id]" : "/profile-created",
+            params: { id: userId },
+          });
+        },
+        onError: (error) => {
+          console.log(error);
+        },
+      },
+    );
   };
 
   return (
@@ -69,9 +95,9 @@ export default function FillUserInfo({}: Props) {
         />
 
         <Formik
-          initialValues={userId ? DUMMY_USER : getDefaultValues(email, phone)}
+          initialValues={getInitialValues(user, email, phone)}
           onSubmit={handleSubmit}
-          validationSchema={getValidationSchema(userRole)}
+          validationSchema={user && getValidationSchema(user?.role)}
           validateOnMount
         >
           {({ handleSubmit, setFieldValue, isValid, values }) => (
@@ -81,8 +107,8 @@ export default function FillUserInfo({}: Props) {
                 validateEmailOnMount={!!email || !!userId}
                 validatePhoneOnMount={!!phone || !!userId}
               />
-              {userRole === "parent" && <Address />}
-              {userRole === "teacher" && (
+              {user?.role === "user" && <Address />}
+              {user?.role === "coach" && (
                 <>
                   <EmergencyContact />
                   <HomeAddress />
@@ -94,10 +120,11 @@ export default function FillUserInfo({}: Props) {
               <View className="gap-4">
                 <View className="-mx-4 h-px w-[calc(100%+32px)] bg-[#C4C4C4]" />
                 <View className="gap-2">
-                  {userRole === "teacher" && (
+                  {user?.role === "coach" && (
                     <View className="flex-row justify-between items-center p-4">
                       <Text className="text-sm font-roboto-500 tracking-wide leading-[16.4px] font-medium">
-                        Not Applicable
+                        Agree to{" "}
+                        <Text className="underline">terms and conditions</Text>
                       </Text>
                       <Checkbox
                         status={values.termsAgreement ? "checked" : "unchecked"}
@@ -114,14 +141,8 @@ export default function FillUserInfo({}: Props) {
 
                   <Button
                     mode="contained"
-                    contentStyle={{ height: 56 }}
-                    theme={{
-                      roundness: 100,
-                      colors: {
-                        onSurfaceDisabled: "#fff",
-                        surfaceDisabled: "#C4C4C4",
-                      },
-                    }}
+                    containerClassName="bg-primary-500"
+                    textColor="#fff"
                     onPress={() => {
                       handleSubmit();
                       setFieldValue("isValidationTriggered", true);
@@ -140,56 +161,39 @@ export default function FillUserInfo({}: Props) {
   );
 }
 
-const getDefaultValues = (email: string, phone: string) => ({
-  firstName: "",
-  lastName: "",
-  nationality: "",
-  email: email || "",
+const getInitialValues = (
+  user: Extract<User, ParentUser | TeacherUser> | null,
+  email: string,
+  phone: string,
+) => ({
+  firstName: user?.firstName || "",
+  lastName: user?.lastName || "",
   phone: phone || "",
-  city: "",
-  district: "",
-  homeAddress: "",
-  gender: "",
-  spokenLangs: "",
-  emergencyName: "",
-  emergencyCountryCode: "",
-  emergencyPhone: "",
-  homeDistrict: "",
-  homeCity: "",
-  seasonalDistrict: "",
-  seasonalCity: "",
-  seasonalAddress: "",
-  bankName: "",
-  iban: "",
-  bankAccountNumber: "",
-  termsAgreement: false,
-
+  email: email || "",
+  homeDistrict: user?.homeDistrict || "",
+  homeCity: user?.homeCity || "",
+  homeAddress: user?.homeAddress || "",
+  ...(user?.role === "coach"
+    ? {
+        gender: user?.gender || "",
+        spokenLangs: user?.spokenLangs || "",
+        emergencyName: user?.emergencyName || "",
+        emergencyCountryCode: user?.emergencyCountryCode || "",
+        emergencyPhone: user?.emergencyPhone || "",
+        seasonalNotApplicable: !(
+          user?.emergencyName &&
+          user?.emergencyCountryCode &&
+          user?.emergencyPhone
+        ),
+        seasonalDistrict: user?.seasonalDistrict || "",
+        seasonalCity: user?.seasonalCity || "",
+        seasonalAddress: user?.seasonalAddress || "",
+        bankName: user?.bankName || "",
+        iban: user?.iban && "",
+        bankAccountNumber: user?.bankAccountNumber && "",
+      }
+    : {}),
+  ...(user?.role === "user" ? { nationality: user?.nationality || "" } : {}),
+  termsAgreement: true,
   isValidationTriggered: false,
 });
-
-const DUMMY_USER = {
-  firstName: "John",
-  lastName: "Doe",
-  nationality: "Lebanon",
-  email: "John@doe.com",
-  phone: "3123456",
-  city: "Beirut",
-  district: "Beirut",
-  homeAddress: "Somewhere in beirut",
-  gender: "male",
-  spokenLangs: "Arabic, Englsh, French",
-  emergencyName: "John Doe",
-  emergencyCountryCode: "961",
-  emergencyPhone: "3123456",
-  homeDistrict: "Beirut",
-  homeCity: "Beirut",
-  seasonalDistrict: "Kfardebian",
-  seasonalCity: "Fareya",
-  seasonalAddress: "Somewhere in beirut",
-  bankName: "Audi",
-  iban: "21231231231232132123123123",
-  bankAccountNumber: "311234123123",
-  termsAgreement: true,
-
-  isValidationTriggered: false,
-};

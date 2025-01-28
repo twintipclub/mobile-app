@@ -1,16 +1,18 @@
-import React, { useCallback, useRef } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useCallback, useRef } from "react";
+import { ImageSourcePropType, Pressable, Text, View } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import Avatar from "@/components/common/Avatar";
 import ChangeAccountSheet from "../../HomeHeader/(parent)/ChangeAccountSheet";
+import { useUser } from "@/store/user-context";
 
 const HeaderSection: React.FC<{
   name: string;
-  profileImage: string;
+  profileImage: ImageSourcePropType;
   color?: string;
 }> = ({ name, profileImage, color = "#fff" }) => {
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { user } = useUser();
 
   // Function to handle sheet change events
   const handleSheetChanges = useCallback((index: number) => {
@@ -28,7 +30,7 @@ const HeaderSection: React.FC<{
   };
   return (
     <View className="mb-2 flex flex-row items-center justify-start gap-2">
-      <Avatar uri={profileImage} size={50} />
+      <Avatar source={profileImage} size={50} />
       <View className="flex-row items-center gap-4">
         <Text
           className="mr-1 text-3xl font-roboto-700 font-bold"
@@ -36,9 +38,11 @@ const HeaderSection: React.FC<{
         >
           {name}
         </Text>
-        <Pressable onPress={openActionSheet}>
-          <FontAwesome name={"chevron-down"} color={color} />
-        </Pressable>
+        {user?.role !== "athlete" && (
+          <Pressable onPress={openActionSheet}>
+            <FontAwesome name={"chevron-down"} color={color} />
+          </Pressable>
+        )}
       </View>
       <ChangeAccountSheet
         BottomSheetModalRef={BottomSheetModalRef}

@@ -17,10 +17,8 @@ import {
   UKIcon,
 } from "@/constants/icons";
 
-interface Props {}
-
-export default function PersonalInfo({}: Props) {
-  const { userRole } = useUser();
+export default function PersonalInfo() {
+  const { user } = useUser();
   const { handleChange, values } = useFormikContext<FormValues>();
   const nationalityRef = useRef<BottomSheetModalMethods>(null);
   const genderRef = useRef<BottomSheetModalMethods>(null);
@@ -65,7 +63,7 @@ export default function PersonalInfo({}: Props) {
           className="-my-0.5 rounded-none"
         />
 
-        {userRole === "parent" && (
+        {user?.role === "user" && (
           <>
             <InputField<FormValues>
               label="Nationality"
@@ -79,6 +77,7 @@ export default function PersonalInfo({}: Props) {
             <ActionSheet
               BottomSheetModalRef={nationalityRef}
               handleSheetChanges={() => {}}
+              snapPoints={["90%"]}
             >
               <ActionSheetTitle
                 title="Nationality"
@@ -107,7 +106,7 @@ export default function PersonalInfo({}: Props) {
           </>
         )}
 
-        {userRole === "teacher" && (
+        {user?.role === "coach" && (
           <>
             <InputField<FormValues>
               label="Gender"

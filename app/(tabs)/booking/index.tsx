@@ -1,18 +1,16 @@
-import { View } from "react-native";
-import BookingCalendar from "@/components/booking/BookingCalendar/BookingCalendar";
-import BookingFooter from "@/components/booking/BookingFooter";
-import BookingHeader from "@/components/booking/BookingHeader";
-import BookingList from "@/components/booking/BookingList";
+import ParentChildBooking from "@/components/booking/parent&child";
+import TeacherBooking from "@/components/booking/teacher";
+import { useUser } from "@/store/user-context";
+
+const BOOKING_MAP = {
+  user: <ParentChildBooking />,
+  athlete: <ParentChildBooking />,
+  coach: <TeacherBooking />,
+};
 
 const Booking = () => {
-  return (
-    <View className={`mb-56`}>
-      <BookingHeader />
-      <BookingCalendar />
-      <BookingList />
-      <BookingFooter />
-    </View>
-  );
+  const { user } = useUser();
+  return user && BOOKING_MAP[user?.role];
 };
 
 export default Booking;

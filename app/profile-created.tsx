@@ -1,3 +1,4 @@
+import React from "react";
 import { useRef } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
@@ -10,16 +11,13 @@ import ScreenContainer from "@/components/common/ScreenContainer";
 import { useUser } from "@/store/user-context";
 import {
   ChildAccountIcon,
-  CloseIcon,
-  ProfilePrimaryIcon,
+  CloseIcon, // ProfilePrimaryIcon,
   ReservationIcon,
   TaskCompletedIcon,
 } from "@/constants/icons";
 
-interface Props {}
-
-export default function profileCreated({}: Props) {
-  const { userRole } = useUser();
+export default function ProfileCreated() {
+  const { user } = useUser();
   const createChildAccountRef = useRef<BottomSheetModalMethods>(null);
 
   const handleClose = () => {
@@ -30,9 +28,9 @@ export default function profileCreated({}: Props) {
     router.push({ pathname: "/booking" });
   };
 
-  const handleGoProfile = () => {
-    router.push({ pathname: "/profile" });
-  };
+  // const handleGoProfile = () => {
+  //   router.push({ pathname: "/profile" });
+  // };
 
   const handleGoHome = () => {
     router.push({ pathname: "/home" });
@@ -46,12 +44,12 @@ export default function profileCreated({}: Props) {
     <>
       <ScreenContainer className="justify-between">
         <View className="flex-row justify-end">
-          {userRole === "parent" && (
+          {user?.role === "user" && (
             <IconButton icon={() => <CloseIcon />} onPress={handleClose} />
           )}
         </View>
 
-        <View className="gap-8">
+        <View className="gap-8 grow justify-center">
           <View className="flex items-center">
             <TaskCompletedIcon />
             <Text className="mt-6 text-center text-4xl font-roboto-700 font-bold !leading-[37.5px]">
@@ -59,7 +57,7 @@ export default function profileCreated({}: Props) {
             </Text>
           </View>
 
-          {userRole === "parent" && (
+          {user?.role === "user" && (
             <View className="rounded-xl bg-[#f5f5f5]">
               <ArrowPressable
                 onPress={handleCreateChildAccount}
@@ -77,18 +75,18 @@ export default function profileCreated({}: Props) {
                 className="bg-[#f5f5f5]"
               />
 
-              <Divider className="mx-4" />
+              {/* <Divider className="mx-4" />
 
               <ArrowPressable
                 onPress={handleGoProfile}
                 Icon={<ProfilePrimaryIcon />}
                 text="Complete your profile"
                 className="bg-[#f5f5f5]"
-              />
+              /> */}
             </View>
           )}
 
-          {userRole === "teacher" && (
+          {user?.role === "coach" && (
             <Text className="text-base font-roboto-400 leading-[18.75px] bg-[#F5F5F5] py-4 px-9 rounded-xl">
               Please wait for our email confirming your profile to proceed
             </Text>
@@ -96,20 +94,21 @@ export default function profileCreated({}: Props) {
         </View>
 
         <View>
-          {userRole === "parent" && (
-            <Button
-              mode="contained"
-              contentStyle={{ height: 56 }}
-              theme={{ roundness: 100 }}
-              onPress={handleGoHome}
-            >
-              Save info
-            </Button>
+          {user?.role === "user" && (
+            <View>
+              <Button
+                mode="contained"
+                contentStyle={{ height: 56 }}
+                theme={{ roundness: 100 }}
+                onPress={handleGoHome}
+              >
+                Save info
+              </Button>
+              <CreateAccountActionSheet ref={createChildAccountRef} />
+            </View>
           )}
         </View>
       </ScreenContainer>
-
-      <CreateAccountActionSheet ref={createChildAccountRef} />
     </>
   );
 }

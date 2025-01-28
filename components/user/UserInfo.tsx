@@ -3,11 +3,16 @@ import CurrentUserInfo from "./CurrentUserInfo";
 import NormalUserInfo from "./NormalUserInfo";
 
 interface Props {
-  isMe?: boolean;
+  isCurrentUser: boolean;
+  userData: Partial<User>;
 }
 
-const UserInfo = ({ isMe }: Props) => {
-  return isMe ? <CurrentUserInfo /> : <NormalUserInfo />;
+const UserInfo = ({ isCurrentUser, userData }: Props) => {
+  return isCurrentUser ? (
+    <CurrentUserInfo user={userData} />
+  ) : (
+    <NormalUserInfo user={userData} />
+  );
 };
 
 export default UserInfo;

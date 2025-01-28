@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
-import { useUser } from "@/store/user-context";
 import {
   EditIcon,
   GalleryIcon,
@@ -10,27 +9,29 @@ import {
   StarIcon,
 } from "@/constants/icons";
 
-interface Props {}
+type CurrentUserInfoProps = {
+  user: Partial<User>;
+};
 
-export default function CurrentUserInfo({}: Props) {
-  const { userRole } = useUser();
-
+export default function CurrentUserInfo({ user }: CurrentUserInfoProps) {
   const handleGoToEditInfo = () => {
     router.push({
       pathname: "/fill-user-info",
-      params: { userId: "1" },
+      params: { userId: user?.id },
     });
   };
 
   const handleGoToLevelProgress = () => {
     router.push({
-      pathname: "/user/skills",
+      pathname: "/user/[id]/skills",
+      params: { id: user?.id },
     });
   };
 
   const handleGoToVideoGallery = () => {
     router.push({
-      pathname: "/user/gallery",
+      pathname: "/user/[id]/gallery",
+      params: { id: user?.id },
     });
   };
 
@@ -42,13 +43,14 @@ export default function CurrentUserInfo({}: Props) {
 
   const handleGoToReviews = () => {
     router.push({
-      pathname: "/user/reviews",
+      pathname: "/user/[id]/reviews",
+      params: { id: user?.id },
     });
   };
 
   return (
     <View className="mx-4 rounded-xl bg-white">
-      {userRole !== "child" && (
+      {user?.role !== "athlete" && (
         <>
           <ArrowPressable
             text="Edit Information"
@@ -59,7 +61,7 @@ export default function CurrentUserInfo({}: Props) {
         </>
       )}
 
-      {userRole !== "teacher" && (
+      {user?.role !== "coach" && (
         <>
           <ArrowPressable
             Icon={<SocialLeaderboardIcon />}
@@ -75,7 +77,7 @@ export default function CurrentUserInfo({}: Props) {
         </>
       )}
 
-      {userRole === "teacher" && (
+      {user?.role === "coach" && (
         <>
           <ArrowPressable
             Icon={<SocialLeaderboardIcon />}
@@ -84,7 +86,7 @@ export default function CurrentUserInfo({}: Props) {
           />
           <Divider size={0} className="mx-4" />
           <ArrowPressable
-            Icon={<StarIcon />}
+            Icon={<StarIcon fill="#0471af" />}
             text="Check Reviews"
             onPress={handleGoToReviews}
           />

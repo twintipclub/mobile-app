@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 import { FlatList, Text, View } from "react-native";
-import { Button } from "react-native-paper";
 import Divider from "@/components/common/Divider";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
+import Button from "@/components/ui/Button";
 import { CorrectIcon, UploadWhiteIcon } from "@/constants/icons";
 
 const renderCertification = ({
@@ -57,20 +57,14 @@ export default function Certifications({}: Props) {
 
       <View className="gap-4">
         <View className="-mx-4 h-px w-[calc(100%+32px)] bg-[#C4C4C4]" />
-        <View className="relative">
-          <Button
-            mode="contained"
-            contentStyle={{ height: 56 }}
-            theme={{ roundness: 100 }}
-            onPress={handleGoToUploadCertificate}
-          >
-            Upload new certificate
-          </Button>
-
-          <View className="absolute left-9 top-1/2 -translate-y-1/2">
-            <UploadWhiteIcon />
-          </View>
-        </View>
+        <Button
+          onPress={handleGoToUploadCertificate}
+          mode="contained"
+          Icon={<UploadWhiteIcon />}
+          containerClassName="bg-primary-500"
+        >
+          Upload new certificate
+        </Button>
       </View>
     </ScreenContainer>
   );

@@ -1,11 +1,13 @@
-import React, { useCallback, useRef } from "react";
-import { Link } from "expo-router";
-import { Text, View, useWindowDimensions } from "react-native";
+import React, { useCallback, useRef, useState } from "react";
+import { Link, router } from "expo-router";
+import { Modal, Text, View, useWindowDimensions } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import BookingSchedule from "@/components/home/HomeHeader/(parent)/BookingSchedule";
-import GradientBackground from "@/components/home/HomeHeader/(parent)/GradientBackground";
+import BookingSchedule from "@/components/home/HomeHeader/(teacher)/BookingSchedule";
+import GradientBackground from "@/components/home/HomeHeader/(teacher)/GradientBackground";
+import QrCodeScanner from "@/components/home/HomeHeader/(teacher)/QrCodeScanner";
 import LinkItem from "@/components/home/LinkItem";
-import QrCodeSheet from "../(parent)/QrCodeSheet";
+import QrCodeSheet from "../(teacher)/QrCodeSheet";
+import { useUser } from "@/store/user-context";
 import { CalendarIcon, PebbleIcon, QRCodeIcon } from "@/constants/icons";
 
 interface HomeHeaderProps {
@@ -15,20 +17,27 @@ interface HomeHeaderProps {
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const { width } = useWindowDimensions();
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { userStatus } = useUser();
+  const [scannerVisible, setScannerVisible] = useState(false);
 
-  // Function to handle sheet change events
   const handleSheetChanges = useCallback((index: number) => {
     console.log("Bottom sheet index changed:", index);
   }, []);
 
-  // Function to open the ActionSheet
   const openActionSheet = () => {
     BottomSheetModalRef.current?.present();
   };
 
-  // Function to close the ActionSheet
   const closeActionSheet = () => {
     BottomSheetModalRef.current?.close();
+  };
+
+  const openScanner = () => {
+    setScannerVisible(true);
+  };
+
+  const closeScanner = () => {
+    setScannerVisible(false);
   };
 
   const UnBookedHomeHeader = () => (
@@ -56,7 +65,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
         className="mx-4 rounded-xl bg-white p-4"
         style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
       >
-        <LinkItem title="Manage your schedule" icon={<CalendarIcon />} />
+        <LinkItem
+          title="Manage your schedule"
+          icon={<CalendarIcon />}
+          onPress={() => router.push("/booking/availability/add")}
+        />
         <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
         <LinkItem
           title="Submit your certificates"
@@ -82,30 +95,42 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
         </View>
         <View
           className="mx-4"
-          style={{ transform: [{ translateY: -65 }], width: width - 28 }}
+          style={{
+            transform: [{ translateY: userStatus !== "review" ? -65 : 90 }],
+            width: width - 28,
+          }}
         >
           <BookingSchedule />
         </View>
       </GradientBackground>
-      <View
-        className="mx-4 rounded-xl bg-white p-4"
-        style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
-      >
-        <LinkItem title="Check-in Students" icon={<QRCodeIcon />} />
-        <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
-        <LinkItem
-          title="Modify Booking"
-          icon={<CalendarIcon />}
-          onPress={openActionSheet}
-        />
-        <QrCodeSheet
-          BottomSheetModalRef={BottomSheetModalRef}
-          handleSheetChanges={handleSheetChanges}
-          handleClose={closeActionSheet}
-        />
-      </View>
+      {userStatus !== "review" && (
+        <View
+          className="mx-4 rounded-xl bg-white p-4"
+          style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
+        >
+          <LinkItem
+            title="Check-in Students"
+            icon={<QRCodeIcon />}
+            onPress={openScanner}
+          />
+          <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
+          <LinkItem title="Modify Booking" icon={<CalendarIcon />} />
+          <QrCodeSheet
+            BottomSheetModalRef={BottomSheetModalRef}
+            handleSheetChanges={handleSheetChanges}
+            handleClose={closeActionSheet}
+          />
+        </View>
+      )}
     </>
   );
 
-  return booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
+  return (
+    <>
+      {booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
+      <Modal visible={scannerVisible} animationType="slide">
+        <QrCodeScanner onClose={closeScanner} />
+      </Modal>
+    </>
+  );
 };

@@ -33,6 +33,7 @@ const BookingConfirmationSheet: React.FC<BookingConfirmationSheetProps> = ({
     <ActionSheet
       BottomSheetModalRef={BottomSheetModalRef}
       handleSheetChanges={handleSheetChanges}
+      snapPoints={["88%"]}
     >
       <View
         className={`flex w-full flex-row items-center justify-end p-4 pr-0`}

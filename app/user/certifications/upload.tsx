@@ -1,12 +1,12 @@
 import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
-import { Button } from "react-native-paper";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
 import ImagePicker from "@/components/form/ImagePicker";
 import InputField from "@/components/form/InputField";
+import Button from "@/components/ui/Button";
 
 interface FormValues {
   certificateImage: string;
@@ -105,8 +105,7 @@ export default function upload({}: Props) {
                   <View className="mt-14">
                     <Button
                       mode="contained"
-                      contentStyle={{ height: 56 }}
-                      theme={{ roundness: 100 }}
+                      containerClassName="bg-primary-500"
                       onPress={() => {
                         setFieldValue("isValidationTriggered", true);
                         handleSubmit();

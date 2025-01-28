@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { Formik } from "formik";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
+import AccountDelete from "@/components/profile/LoginAndSecurity/AccountDelete";
 import ChangeEmail from "@/components/profile/LoginAndSecurity/ChangeEmail";
 import ChangePhoneNumber from "@/components/profile/LoginAndSecurity/ChangePhoneNumber";
 
@@ -11,13 +13,38 @@ export interface FormValues {
   phone?: string;
 }
 
-interface Props {}
-
-export default function LoginAndSecurity({}: Props) {
+export default function LoginAndSecurity() {
   const { emailOTPSuccess, phoneOTPSuccess } = useLocalSearchParams<{
     emailOTPSuccess: string;
     phoneOTPSuccess: string;
   }>();
+  const [emailSuccessShown, setEmailSuccessShown] = useState(false);
+  const [phoneSuccessShown, setPhoneSuccessShown] = useState(false);
+
+  useEffect(() => {
+    let emailTimeout: NodeJS.Timeout;
+    let phoneTimeout: NodeJS.Timeout;
+
+    if (emailOTPSuccess === "true") {
+      setEmailSuccessShown(true);
+      emailTimeout = setTimeout(() => {
+        setEmailSuccessShown(false);
+        router.setParams({ emailOTPSuccess: "" });
+      }, 2000);
+    }
+    if (phoneOTPSuccess === "true") {
+      setPhoneSuccessShown(true);
+      phoneTimeout = setTimeout(() => {
+        setPhoneSuccessShown(false);
+        router.setParams({ phoneOTPSuccess: "" });
+      }, 2000);
+    }
+
+    return () => {
+      if (emailTimeout) clearTimeout(emailTimeout);
+      if (phoneTimeout) clearTimeout(phoneTimeout);
+    };
+  }, [emailOTPSuccess, phoneOTPSuccess]);
 
   const handleGoBack = () => {
     router.push("/profile");
@@ -34,14 +61,15 @@ export default function LoginAndSecurity({}: Props) {
           <View className="gap-5">
             <ChangeEmail />
             <ChangePhoneNumber />
+            <AccountDelete />
           </View>
 
-          {emailOTPSuccess === "true" && (
+          {emailSuccessShown && (
             <Text className="bg-black text-white py-3 px-6 rounded-lg shadow-[0px_4px_4px_]">
               Email Changed
             </Text>
           )}
-          {phoneOTPSuccess === "true" && (
+          {phoneSuccessShown && (
             <Text className="bg-black text-white py-3 px-6 rounded-lg shadow-[0px_4px_4px_#00000040]">
               Phone Changed
             </Text>

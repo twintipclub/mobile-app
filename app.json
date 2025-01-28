@@ -24,7 +24,12 @@
         "backgroundColor": "#ffffff"
       },
       "permissions": ["android.permission.RECORD_AUDIO"],
-      "package": "com.softigital.twintips"
+      "package": "com.softigital.twintips",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyBTwmUHr3BdIDOlCDLCy9jgbihQT8mO9Bk"
+        }
+      }
     },
     "web": {
       "bundler": "metro",
@@ -33,6 +38,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-av",
       [
         "expo-image-picker",
         {
@@ -42,8 +48,7 @@
       "expo-font"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     },
     "extra": {
       "eas": {

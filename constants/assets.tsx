@@ -1,11 +1,10 @@
 export const profileImage =
-  "https://s3-alpha-sig.figma.com/img/45a3/56e4/f10cd9ceea2070e3f09e534010575a1f?Expires=1731888000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=R3IEI44c7snw-pYF~AC8rUsOCo8v0AnluWCjhxFHNkpPSo3EpS4fvfAIK~xSiPgAc8NhKdjg9re7k2x-22xtlHdMmv2AZ35yMl0rMrZ7eqOLYng1Aqor9MLpn9gq0wPYVedqC~kZ8jiXZK9qL53uIHc4D4G9zqf5bOp3lvoBj7WeHBqMS470LVoS14KNoBZFw27fYoqiVCY7lPOzD7aCYvgZLNKaImjgtMH2xDZ5uANjnyO0Ubwe4h-jzQzfJ8ChjYu1hsvz7ED33kA0rPXn9jecjcKSFod-o3GpswvCUsVqs9hMVV~I1qmPIvlqs~puRjSEzW-X1~MUyJ1aGCnMRg__";
+  "https://cdn.shopify.com/s/files/1/0770/3425/8763/files/pourquoi_sanji_fume_one_piece_71c7a8b6-2641-4854-a489-257a7b768395.jpg?v=1699011579";
 
 export const homeBanner =
-  "https://s3-alpha-sig.figma.com/img/bee7/2ad0/93a4378024f3701d5d6a7ea58caccdf4?Expires=1731888000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ZN5iM8yMSUug8ax4AlpXOyO2k3f7MWl~UVr-B2KckLLiYrU2jBTsTiUSzXkwJdNtdo~MNQZvKbwZaPbUEiI1ieo5raPKxYv~G9EEitdsIzZA5jRbJ7f4fK0YyNEvPR1pn8~gTQ5oWwsCPGf6WkEN6RJGJEanlt7~U9~cuU2hWg6L2iX7VFLcOCxBnF1Jwx0GaOOdU~4lD5SJA9ueybx4A47Nc-ObCYWnSpRoykRnmh~CVqG4ZyB5zuWqTxH-XJvqLpqnQiDjXpHLiKrJtJKA2fC-mWOsTBarlyeA94KMvEHCw41AYApOb89daT3jLCkfxwkDDM~XrnGtCM20PWoKFg__";
+  "https://img.cdn-pictorem.com/uploads/collection/S/SK2NTL1BNL/900_AMD-Creative_09_OP_-_Zoro.jpg";
 
-export const classImage =
-  "https://s3-alpha-sig.figma.com/img/8d10/be91/36084f4dc8fc49a5c533e98e5432feb3?Expires=1731888000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=LRIcSC~uFU~QXoeIa01Mvx~FW4rfs5LcDNNU0i5-EYO976ziJ-zbu2jjEmvnaaAwBlWoMyXA4wSkQzCk3qP2Dl3afuNY8TgoHuUQRFD829JDCtWb86EWMzITHXLgCpi4glykObD~S7mj7CGG4canutGrngz4q09yMRMvRKdRFh7IcosK59dltkvJK4GwfOMmtWa8uAi1aC3zwOG8hJJWKVbxR959qefCR9CE~X5GTRyGbCA4EXFAJuuIzmjH~e1uaJZn9DCyLIxnrgXf0iDfRslw6AokOF-grZ~zwCXy7ywXpoFRA7gr~K4HhTxxSPvj8VgY1Y6452xm6I9bQSBMXg__";
+export const classImage = "https://i.redd.it/jrdso1z5x5hc1.png";
 
 export const TEMPORARLYMAP =
-  "https://s3-alpha-sig.figma.com/img/036d/b345/8d570fe581cde7620a9e11633579b35c?Expires=1731888000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=YnWjnVmDz2kfczMUnhy9S3gpzmBYqLXvaLvudLnjQGF38y16XDpDRHR5ClievIB3O11SofNwOatKQzi6UBmADuY9k7oicFDWQ5e-~ziQmKJJDSu77tzvV2f7pP0W5CNa68LlDzN-Nfs-rn2wBzYICIUEQS5Mx~YHJytGCY9TazjYxeHeTtkkU~cjivt-9uLsirm1nUQYDrdlNzBy2Aw5J2lUUB9NerJff2jsuviAkoFehQIe~Ec2UJ6LGhsheAQAXsb35yMNJXZV8czG1jLLC7WrE3Ey2A3TsUOuwh9ftnTjauh22uGQl8soG8RjAIs~sV~HlIBaUqEbDE6z92ECeA__";
+  "https://www.lindsaysilberman.com/wp-content/uploads/2020/01/how-to-use-google-maps-trip-planner-1140x1425.jpg";

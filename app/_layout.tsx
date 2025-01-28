@@ -1,21 +1,6 @@
 import "@/global.css";
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { Stack } from "expo-router";
-import {
-  Roboto_100Thin,
-  Roboto_100Thin_Italic,
-  Roboto_300Light,
-  Roboto_300Light_Italic,
-  Roboto_400Regular,
-  Roboto_400Regular_Italic,
-  Roboto_500Medium,
-  Roboto_500Medium_Italic,
-  Roboto_700Bold,
-  Roboto_700Bold_Italic,
-  Roboto_900Black,
-  Roboto_900Black_Italic,
-  useFonts,
-} from "@expo-google-fonts/roboto";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 // Date Picker Specific
@@ -26,6 +11,16 @@ import {
   configureReanimatedLogger,
 } from "react-native-reanimated";
 import Providers from "@/components/Providers";
+// import ProtectedStack from "@/components/routing/ProtectedStack";
+// import PublicStack from "@/components/routing/PublicStack";
+// import UnauthenticatedStack from "@/components/routing/UnauthenticatedStack ";
+import { useRobotoFonts } from "@/hooks/useRobotoFonts";
+
+// import {
+//   PROTECTED_ROUTES,
+//   PUBLIC_ROUTES,
+//   UNAUTHENTICATED_ROUTES,
+// } from "@/constants/routes";
 
 // This is the default configuration
 configureReanimatedLogger({
@@ -38,20 +33,7 @@ registerTranslation("en", en);
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    "roboto-100": Roboto_100Thin,
-    "roboto-100i": Roboto_100Thin_Italic,
-    "roboto-300": Roboto_300Light,
-    "roboto-300i": Roboto_300Light_Italic,
-    "roboto-400": Roboto_400Regular,
-    "roboto-400i": Roboto_400Regular_Italic,
-    "roboto-500": Roboto_500Medium,
-    "roboto-500i": Roboto_500Medium_Italic,
-    "roboto-700": Roboto_700Bold,
-    "roboto-700i": Roboto_700Bold_Italic,
-    "roboto-900": Roboto_900Black,
-    "roboto-900i": Roboto_900Black_Italic,
-  });
+  const { loaded, error } = useRobotoFonts();
 
   useEffect(() => {
     if (loaded || error) {
@@ -67,14 +49,30 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" animated hidden={false} />
       <Providers>
+        {/* FIXME: the route protection doesn't work */}
+        {/* <PublicStack
+          screenOptions={{ headerShown: false }}
+          screens={PUBLIC_ROUTES}
+        />
+        <UnauthenticatedStack
+          screenOptions={{ headerShown: false }}
+          screens={UNAUTHENTICATED_ROUTES}
+        />
+        <ProtectedStack
+          screenOptions={{ headerShown: false }}
+          screens={PROTECTED_ROUTES}
+        /> */}
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
-          <Stack.Screen name="otp/email" />
-          <Stack.Screen name="otp/phone" />
+          <Stack.Screen name="loading" />
+          <Stack.Screen name="otp/auth/email" />
+          <Stack.Screen name="otp/auth/phone" />
+          <Stack.Screen name="otp/change/email" />
+          <Stack.Screen name="otp/change/phone" />
           <Stack.Screen name="fill-user-info" />
           <Stack.Screen name="profile-created" />
           <Stack.Screen name="child/create-account" />
-          <Stack.Screen name="child/assessment" />
+          <Stack.Screen name="child/assessment/[id]" />
           <Stack.Screen name="child/profile-created" />
           <Stack.Screen name="user/reviews" />
           <Stack.Screen name="user/certifications/index" />

@@ -1,11 +1,17 @@
 import React from "react";
-import { Link } from "expo-router";
+import { Link, LinkProps } from "expo-router";
 import { Text, View } from "react-native";
 import { ChevronLeftIcon } from "@/constants/icons";
 
-const ScreenHeader = ({ href, title }: { href: string; title: string }) => {
+const ScreenHeader = ({
+  href,
+  title,
+}: {
+  href: LinkProps["href"];
+  title: string;
+}) => {
   return (
-    <View className={`flex flex-row items-center justify-start gap-4 p-4`}>
+    <View className={`flex items-start justify-start gap-4 p-4`}>
       <Link href={href}>
         <ChevronLeftIcon />
       </Link>

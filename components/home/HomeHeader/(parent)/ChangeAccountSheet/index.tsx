@@ -1,4 +1,5 @@
 import React, { RefObject } from "react";
+import { router } from "expo-router";
 import { FlatList, Pressable, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
@@ -6,6 +7,12 @@ import Divider from "@/components/common/Divider";
 import AccountCard from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet/AccountCard";
 import SheetHeader from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet/SheetHeader";
 import LinkItem from "@/components/home/LinkItem";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
+import { getChildren } from "@/services/child/getChildren";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { useUser } from "@/store/user-context";
 import { PlusIcon } from "@/constants/icons";
 
 interface ChangeAccountSheetProps {
@@ -37,12 +44,18 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
   handleSheetChanges,
   handleClose,
 }) => {
-  const renderAccountCard = ({ item }: { item: (typeof accountData)[0] }) => (
+  const { user } = useUser();
+  const { data, isLoading, isError } = useApiQuery(
+    ["children"],
+    getChildren(user?.id as number),
+  );
+
+  const renderAccountCard = ({ item }: { item: Partial<ChildUser> }) => (
     <Pressable onPress={handleClose}>
       <AccountCard
-        profileImage={item.profileImage}
-        name={item.name}
-        level={item.level}
+        profileImage={item.avatar?.thumbnail || item.avatar?.original || ""}
+        name={`${item.firstName} ${item.lastName}`}
+        level={item.level || 9}
       />
     </Pressable>
   );
@@ -51,19 +64,42 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
     <ActionSheet
       BottomSheetModalRef={BottomSheetModalRef}
       handleSheetChanges={handleSheetChanges}
+      snapPoints={["46%", "60%", "100%"]}
     >
       <SheetHeader onClose={handleClose} />
+
       <View className={`mt-4 rounded-2xl bg-[#F5F5F5] p-4`}>
-        <FlatList
-          data={accountData}
-          renderItem={renderAccountCard}
-          keyExtractor={(item, index) => index.toString()}
-          ItemSeparatorComponent={() => <Divider size={12} />}
-        />
-        <Divider size={12} />
-        <Pressable onPress={handleClose}>
-          <LinkItem icon={<PlusIcon />} title={"Add Child Account"} />
-        </Pressable>
+        {!isLoading && !isError && data?.length !== 0 && (
+          <>
+            <FlatList
+              data={data}
+              renderItem={renderAccountCard}
+              keyExtractor={(item, index) => index.toString()}
+              ItemSeparatorComponent={() => <Divider size={12} />}
+            />
+            <Divider size={12} />
+            <Pressable onPress={handleClose}>
+              <LinkItem
+                icon={<PlusIcon />}
+                title={"Add Child Account"}
+                onPress={() => {
+                  router.push("/child/create-account");
+                  handleClose();
+                }}
+              />
+            </Pressable>
+          </>
+        )}
+        {isLoading && <Loading className="flex-initial" />}
+        {isError && <Error goBackText="" containerClassName="flex-initial" />}
+        {!data ||
+          (data?.length === 0 && (
+            <NoData
+              text="No Children Found"
+              goBackText=""
+              containerClassName="flex-initial"
+            />
+          ))}
       </View>
     </ActionSheet>
   );

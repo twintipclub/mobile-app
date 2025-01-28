@@ -1,20 +1,24 @@
 import React from "react";
 import { router } from "expo-router";
-import { ImageBackground, View } from "react-native";
+import { ImageBackground, ImageSourcePropType, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Avatar from "@/components/common/Avatar";
 import TitleHeader from "../common/TitleHeader";
-import { homeBanner } from "@/constants/assets";
-import DummyProfileImage from "@/assets/images/dummy-profile-image.jpg";
+import BannerImage from "@/assets/images/stay-on-track.jpg";
 
-const UserBanner = () => {
+type UserBannerProps = {
+  title: string;
+  avatar: ImageSourcePropType;
+};
+
+const UserBanner = ({ title, avatar }: UserBannerProps) => {
   const handleGoBack = () => {
     router.push("/profile");
   };
 
   return (
     <View>
-      <ImageBackground className={`flex-1`} source={{ uri: homeBanner }}>
+      <ImageBackground className={`flex-1`} source={BannerImage}>
         <LinearGradient
           colors={["transparent", "#1c1a21"]}
           start={[0, 0]}
@@ -23,7 +27,7 @@ const UserBanner = () => {
           style={{ minHeight: 390 }}
         >
           <TitleHeader
-            title="John Doe"
+            title={title}
             className="ps-4 pt-[55px]"
             onGoBack={handleGoBack}
           />
@@ -31,7 +35,7 @@ const UserBanner = () => {
       </ImageBackground>
       <View className={`items-center`} style={{ marginTop: -64 }}>
         <Avatar
-          source={DummyProfileImage}
+          source={avatar}
           size={128}
           style={{ borderColor: "white", borderWidth: 4 }}
         />

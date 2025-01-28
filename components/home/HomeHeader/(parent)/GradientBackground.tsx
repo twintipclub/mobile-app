@@ -1,11 +1,11 @@
 import React, { ReactNode } from "react";
 import { ImageBackground, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { homeBanner } from "@/constants/assets";
+import BannerImage from "@/assets/images/stay-on-track.jpg";
 
 const GradientBackground = ({ children }: { children: ReactNode }) => {
   return (
-    <ImageBackground source={{ uri: homeBanner }}>
+    <ImageBackground source={BannerImage}>
       <LinearGradient
         colors={["transparent", "#1c1a21"]}
         start={[0, 0]}

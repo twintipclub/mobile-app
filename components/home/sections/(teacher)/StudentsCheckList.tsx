@@ -3,10 +3,13 @@ import { Link } from "expo-router";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { Checkbox } from "react-native-paper";
 import Divider from "@/components/common/Divider";
-import { accountData } from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet";
 import AccountCard from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet/AccountCard";
 
-export const StudentsCheckList = () => {
+type StudentCheckListProps = {
+  childrenData: Partial<ChildUser>[];
+};
+
+export const StudentsCheckList = ({ childrenData }: StudentCheckListProps) => {
   const [selectedAccounts, setSelectedAccounts] = useState<number[]>([]);
 
   const toggleAccountSelection = (index: number) => {
@@ -16,19 +19,25 @@ export const StudentsCheckList = () => {
         : [...prevSelected, index],
     );
   };
+
   const renderAccountCard = ({
     item,
     index,
   }: {
-    item: (typeof accountData)[0];
+    item: Partial<ChildUser>;
     index: number;
   }) => (
     <View className="flex-row items-center justify-between">
-      <Link href={"/user"}>
+      <Link
+        href={{
+          pathname: "/user/[id]",
+          params: { id: item.id || 1 },
+        }}
+      >
         <AccountCard
-          profileImage={item.profileImage}
-          name={item.name}
-          level={item.level}
+          profileImage={item.avatar}
+          name={`${item.firstName} ${item.lastName}`}
+          level={item.level || "1"}
         />
       </Link>
       <Pressable onPress={() => toggleAccountSelection(index)}>
@@ -48,7 +57,7 @@ export const StudentsCheckList = () => {
   );
   return (
     <FlatList
-      data={accountData}
+      data={childrenData}
       renderItem={renderAccountCard}
       keyExtractor={(item, index) => index.toString()}
       ItemSeparatorComponent={() => <Divider size={12} />}

@@ -58,7 +58,7 @@ const TabBar: React.FC<TabBarProps> = ({ state, navigation }) => {
   return (
     <View className="h-15 flex-row bg-white">
       {renderTab("Home", <HomeIcon />, "home/index")}
-      {renderTab("Booking", <BookingIcon />, "booking/index")}
+      {renderTab("Booking", <BookingIcon />, "booking")}
       {renderTab("Profile", <ProfileIcon />, "profile")}
     </View>
   );

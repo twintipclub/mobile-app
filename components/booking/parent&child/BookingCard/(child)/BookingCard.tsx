@@ -1,0 +1,64 @@
+import React from "react";
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+import { Booking } from "@/components/booking/parent&child/booking-types";
+import ProfileInfo from "@/components/common/ProfileInfo";
+import { profileImage } from "@/constants/assets";
+
+interface BookingCardProps {
+  booking: Booking;
+  isSelected: boolean;
+}
+
+export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
+  const { title, timing, instructorName, instructorLanguages } = booking;
+
+  const handleShowProfile = () => {
+    router.push({
+      pathname: "/user/[id]",
+      params: { id: "1" },
+    });
+  };
+
+  const handleShowClassSummary = () => {
+    router.push("/class-summary");
+  };
+
+  return (
+    <Pressable onPress={handleShowClassSummary}>
+      <View className={`relative mb-4 rounded-3xl p-4 bg-white`}>
+        <View
+          className={`absolute right-4 top-4 rounded-full px-4 py-2 bg-[#a5d4ef]`}
+        >
+          <Text className={`font-medium font-roboto-500 text-black`}>
+            Booked
+          </Text>
+        </View>
+
+        {/* Title and Timing */}
+        <View className="space-y-1">
+          <Text className={`text-2xl font-roboto-700 font-bold text-black/40`}>
+            {title}
+          </Text>
+          <Text className={`text-base font-roboto-400 text-black/40`}>
+            {timing} - Level 5
+          </Text>
+        </View>
+
+        {/* Instructor Info */}
+        <Pressable onPress={handleShowProfile}>
+          <View className="mt-4">
+            <ProfileInfo
+              info={{
+                name: instructorName,
+                avatarUrl: profileImage,
+                specialty: instructorLanguages.join(" and "),
+              }}
+              isPaid={true}
+            />
+          </View>
+        </Pressable>
+      </View>
+    </Pressable>
+  );
+};

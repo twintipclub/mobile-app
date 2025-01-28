@@ -11,15 +11,17 @@ const ActionSheet: React.FC<ActionSheetProps> = ({
   contentClassName = "",
   BottomSheetModalRef,
   handleSheetChanges,
+  snapPoints = ["40", "50%", "70%"],
 }) => {
   return (
     <View className={`flex-1`}>
       <BottomSheetModal
         ref={BottomSheetModalRef}
         onChange={handleSheetChanges}
-        snapPoints={["50%", "70%"]}
+        snapPoints={snapPoints}
         enablePanDownToClose={true}
         backdropComponent={Backdrop}
+        enableContentPanningGesture={false}
       >
         <BottomSheetView className={`flex-1 p-4 ${contentClassName}`}>
           <PaperProvider theme={appTheme}>{children}</PaperProvider>

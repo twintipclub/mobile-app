@@ -5,10 +5,8 @@ import SectionContainer from "./SectionContainer";
 import { useUser } from "@/store/user-context";
 import { BellIcon, PersonIcon } from "@/constants/icons";
 
-interface Props {}
-
-export default function SettingsSection({}: Props) {
-  const { userRole } = useUser();
+export default function SettingsSection() {
+  const { user } = useUser();
 
   const handleGoToNotifications = () => {
     router.push("/profile/settings/notifications");
@@ -25,7 +23,7 @@ export default function SettingsSection({}: Props) {
         onPress={handleGoToNotifications}
         Icon={<BellIcon />}
       />
-      {userRole !== "child" && (
+      {user?.role !== "athlete" && (
         <>
           <Divider className="mx-4" />
           <ArrowPressable
