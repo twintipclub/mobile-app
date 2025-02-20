@@ -56,58 +56,56 @@ export default function ProfileCreated() {
   };
 
   return (
-    <>
-      <ScreenContainer className="justify-between">
-        <View className="flex-row justify-end">
-          <IconButton icon={() => <CloseIcon />} onPress={handleClose} />
+    <ScreenContainer className="justify-between">
+      <View className="flex-row justify-end">
+        <IconButton icon={() => <CloseIcon />} onPress={handleClose} />
+      </View>
+
+      <View className="gap-8">
+        <View className="flex items-center">
+          <TaskCompletedIcon />
+          <Text className="mt-6 text-center text-4xl font-roboto-700 font-bold !leading-[37.5px]">
+            {firstName}’s Account Created successfully
+          </Text>
         </View>
 
-        <View className="gap-8">
-          <View className="flex items-center">
-            <TaskCompletedIcon />
-            <Text className="mt-6 text-center text-4xl font-roboto-700 font-bold !leading-[37.5px]">
-              {firstName}’s Account Created successfully
-            </Text>
-          </View>
+        <View className="rounded-xl bg-[#f5f5f5]">
+          <ArrowPressable
+            onPress={handleScanToShare}
+            Icon={<ReservationIcon />}
+            text="Scan to share"
+            className="bg-[#f5f5f5]"
+          />
 
-          <View className="rounded-xl bg-[#f5f5f5]">
-            <ArrowPressable
-              onPress={handleScanToShare}
-              Icon={<ReservationIcon />}
-              text="Scan to share"
-              className="bg-[#f5f5f5]"
-            />
+          <Divider className="mx-4" />
 
-            <Divider className="mx-4" />
-
-            <ArrowPressable
-              onPress={shareAccountLink}
-              Icon={<IosShareIcon />}
-              text="Share account link"
-              className="bg-[#f5f5f5]"
-            />
-          </View>
+          <ArrowPressable
+            onPress={shareAccountLink}
+            Icon={<IosShareIcon />}
+            text="Share account link"
+            className="bg-[#f5f5f5]"
+          />
         </View>
+      </View>
 
-        <View className="gap-4">
-          <QRSheet ref={qrCodeRef} firstName={firstName} />
-          <Button
-            mode="contained"
-            containerClassName="bg-primary-500"
-            onPress={handleGoHome}
-          >
-            Go to home page
-          </Button>
-          <Button
-            mode="outlined"
-            textColor="#000"
-            containerClassName="bg-transparent"
-            onPress={handleCreateAntherChild}
-          >
-            Add another child
-          </Button>
-        </View>
-      </ScreenContainer>
-    </>
+      <View className="gap-4">
+        <QRSheet ref={qrCodeRef} firstName={firstName} />
+        <Button
+          mode="contained"
+          containerClassName="bg-primary-500"
+          onPress={handleGoHome}
+        >
+          Go to home page
+        </Button>
+        <Button
+          mode="outlined"
+          textColor="#000"
+          containerClassName="bg-transparent"
+          onPress={handleCreateAntherChild}
+        >
+          Add another child
+        </Button>
+      </View>
+    </ScreenContainer>
   );
 }

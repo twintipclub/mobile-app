@@ -83,19 +83,23 @@ export default function OTPInputField({
       </View>
 
       <View className="flex-row items-center justify-between">
-        <Button
-          mode="text"
-          textColor="#000"
-          labelStyle={{
-            fontWeight: 500,
-            fontSize: 16,
-            color: timeToResend === 0 && !isValid ? "#000" : "#C4C4C4",
-          }}
-          disabled={timeToResend > 0 || isValid}
-          onPress={handleSendNewOtp}
-        >
-          Send a new code
-        </Button>
+        {!isValid ? (
+          <Button
+            mode="text"
+            textColor="#000"
+            labelStyle={{
+              fontWeight: 500,
+              fontSize: 16,
+              color: timeToResend === 0 ? "#000" : "#C4C4C4",
+            }}
+            disabled={timeToResend > 0}
+            onPress={handleSendNewOtp}
+          >
+            Send a new code
+          </Button>
+        ) : (
+          <View />
+        )}
 
         {timeToResend > 0 && !isInValid && !isValid && (
           <Text className="text-base font-roboto-500 font-medium text-[#C4C4C4]">

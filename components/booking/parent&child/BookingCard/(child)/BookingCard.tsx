@@ -46,8 +46,8 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
         </View>
 
         {/* Instructor Info */}
-        <Pressable onPress={handleShowProfile}>
-          <View className="mt-4">
+        {instructorName && instructorLanguages ? (
+          <Pressable onPress={handleShowProfile}>
             <ProfileInfo
               info={{
                 name: instructorName,
@@ -55,9 +55,18 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
                 specialty: instructorLanguages.join(" and "),
               }}
               isPaid={true}
+              className="mt-4"
             />
-          </View>
-        </Pressable>
+          </Pressable>
+        ) : (
+          <ProfileInfo
+            info={{
+              name: "Instructor to be assigned soon",
+            }}
+            isPaid={true}
+            className="mt-4"
+          />
+        )}
       </View>
     </Pressable>
   );

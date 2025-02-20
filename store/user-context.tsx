@@ -68,7 +68,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         ).map((item) => item[1]);
 
         if (storedToken && storedId) {
-          router.replace("/loading");
+          router.replace("/splash-screen");
           mutate(
             { id: JSON.parse(storedId) },
             {

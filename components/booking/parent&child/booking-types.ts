@@ -3,8 +3,9 @@ export interface Booking {
   title: string;
   timing: string;
   price: number;
-  instructorName: string;
-  instructorLanguages: string[];
+  instructorName?: string;
+  instructorLanguages?: string[];
+  slope: string;
 }
 
 export interface BookedSession {
@@ -14,4 +15,6 @@ export interface BookedSession {
   price: number;
   title: string;
   instructorName: string;
+  children?: Partial<ChildUser>[];
+  meetupPoint?: string;
 }

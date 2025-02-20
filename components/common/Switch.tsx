@@ -13,6 +13,7 @@ interface Props {
   label?: string;
   className?: string;
   labelClassName?: string;
+  disabled?: boolean;
 }
 
 const Switch: React.FC<Props> = ({
@@ -21,6 +22,7 @@ const Switch: React.FC<Props> = ({
   label,
   className,
   labelClassName,
+  disabled,
 }) => {
   const position = useSharedValue(value ? 1 : 0);
 
@@ -40,7 +42,12 @@ const Switch: React.FC<Props> = ({
   return (
     <Pressable
       onPress={toggleSwitch}
-      className={cn("flex-row items-center gap-2", className)}
+      className={cn(
+        "flex-row items-center gap-2 transition-opacity",
+        disabled && "opacity-40",
+        className,
+      )}
+      disabled={disabled}
     >
       {label && (
         <Text

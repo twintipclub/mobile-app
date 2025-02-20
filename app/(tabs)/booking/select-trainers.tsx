@@ -23,7 +23,7 @@ export default function SelectTrainers() {
   };
 
   const handleConfirm = () => {
-    router.push("/checkout");
+    router.push("/booking/checkout");
   };
 
   return (
@@ -34,11 +34,11 @@ export default function SelectTrainers() {
           description="Select your preferred trainers and we will do our best to find match you with them"
         />
 
-        <View className="flex-row gap-4 flex-wrap">
+        <View className="flex-row gap-4 justify-between flex-wrap">
           {TRAINERS_DATA.map((trainer) => (
             <Pressable
               key={`trainer-${trainer.id}`}
-              className="items-center p-4 w-[48%] bg-[#f5f5f5] rounded-xl justify-between gap-2.5"
+              className="items-center p-4 w-[47%] bg-[#f5f5f5] rounded-xl justify-between gap-2.5"
             >
               <View className="gap-4 items-center">
                 <Avatar source={trainer.image} size={48} />

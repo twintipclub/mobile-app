@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { Text, View } from "react-native";
+import { cn } from "@/lib/cn";
 import { BookingConfirmationSheetProps } from "@/components/notifications/BookingConfirmationSheet/parts/types";
 import {
   CalendarIcon,
@@ -13,8 +14,11 @@ export const InfoRow: React.FC<{
   icon: React.ReactNode;
   title: string;
   subtitle: string;
-}> = ({ icon, title, subtitle }) => (
-  <View className="flex flex-row items-start justify-start gap-2">
+  className?: string;
+}> = ({ icon, title, subtitle, className }) => (
+  <View
+    className={cn("flex flex-row items-start justify-start gap-2", className)}
+  >
     {icon}
     <View>
       <Text className="text-base font-roboto-700 font-bold text-black">

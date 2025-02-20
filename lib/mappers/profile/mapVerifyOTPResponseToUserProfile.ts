@@ -34,6 +34,17 @@ export const mapVerifyOTPResponseToUserProfile = (
           verifyOTPResponse.data.relationships.profile.relationships.avatar
             ?.attributes.thumb || "",
       },
+      statistics: {
+        currentLevel:
+          verifyOTPResponse.data.relationships.profile.attributes.statistics
+            .currentLevel,
+        sessionsAttended:
+          verifyOTPResponse.data.relationships.profile.attributes.statistics
+            .sessionsAttended,
+        avgSessionDuration:
+          verifyOTPResponse.data.relationships.profile.attributes.statistics
+            .avgSessionDuration,
+      },
     };
     return mappedData;
   } catch (error) {
@@ -51,6 +62,11 @@ export const mapVerifyOTPResponseToUserProfile = (
       homeCity: "",
       homeAddress: "",
       avatar: null,
+      statistics: {
+        currentLevel: 1,
+        sessionsAttended: 0,
+        avgSessionDuration: "-",
+      },
     };
     return mappedData;
   }

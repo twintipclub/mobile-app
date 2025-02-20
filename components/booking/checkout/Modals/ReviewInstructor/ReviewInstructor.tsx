@@ -18,14 +18,14 @@ interface ReviewInstructorSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   handleClose: () => void;
-  scheduleId: number;
+  scheduleId: string;
 }
 
 const ReviewInstructor: React.FC<ReviewInstructorSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
-  scheduleId = 2,
+  scheduleId = "2",
 }) => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
 

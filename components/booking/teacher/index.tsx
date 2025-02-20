@@ -3,10 +3,9 @@ import { View } from "react-native";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import BookingCalendar from "../BookingCalendar/BookingCalendar";
 import Footer from "./Footer";
-import GroupClassesList from "./GroupClassesList";
+import GroupSessionsList from "./GroupClassesList";
 import Header from "./Header";
 import PrivateSessionsList from "./PrivateSessionsList";
-import SessionsList from "./Sessions/SessionsList";
 
 export type SessionType = "group-classes" | "private-sessions";
 
@@ -34,12 +33,9 @@ export default function TeacherBooking() {
 
       <ScreenContainer className="pt-4 gap-4 pb-2">
         <View className="flex-1">
-          {sessionType === "group-classes" &&
-            (selectedDay === 1 ? (
-              <SessionsList isGroup />
-            ) : (
-              <GroupClassesList selectedDay={selectedDay} />
-            ))}
+          {sessionType === "group-classes" && (
+            <GroupSessionsList selectedDay={selectedDay} />
+          )}
           {sessionType === "private-sessions" && (
             <PrivateSessionsList selectedDay={selectedDay} />
           )}

@@ -3,7 +3,7 @@ import { api } from "../api";
 export interface Review {
   rating: number;
   comment: string;
-  scheduleId: number;
+  scheduleId: string;
 }
 
 export const addReviewToSchedule = async ({

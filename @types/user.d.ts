@@ -19,6 +19,11 @@ interface CommonUserFields {
 interface ParentUser extends CommonUserFields {
   role: "user";
   nationality: string;
+  statistics: {
+    currentLevel: number;
+    sessionsAttended: number;
+    avgSessionDuration: string;
+  };
 }
 
 interface TeacherUser extends CommonUserFields {
@@ -35,6 +40,11 @@ interface TeacherUser extends CommonUserFields {
   bankName: string;
   iban: string;
   bankAccountNumber: string;
+  statistics: {
+    rating: number;
+    expertise: number;
+    classGiven: string;
+  };
 }
 
 interface ChildUser {
@@ -48,6 +58,11 @@ interface ChildUser {
   school: string;
   parents?: ParentUser[];
   avatar: ImageURLs | null;
+  statistics: {
+    currentLevel: number;
+    sessionsAttended: number;
+    avgSessionDuration: string;
+  };
 }
 
 type User = ParentUser | TeacherUser | ChildUser;

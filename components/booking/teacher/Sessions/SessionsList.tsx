@@ -1,16 +1,14 @@
 import { FlatList } from "react-native";
-import SessionCard from "./SessionCard";
-import { SESSIONS } from "./sessions";
+import SessionCard, { Session } from "./SessionCard";
 
 interface Props {
-  // sessions: Session[];
-  isGroup?: boolean; // TODO: Remove this prop after fetching the real data data
+  sessions: Session[];
 }
 
-export default function SessionsList({ isGroup }: Props) {
+export default function SessionsList({ sessions }: Props) {
   return (
     <FlatList
-      data={isGroup ? SESSIONS.slice(0, 4) : SESSIONS.slice(4)}
+      data={sessions}
       renderItem={({ item }) => <SessionCard session={item} />}
       contentContainerStyle={{ gap: 16 }}
     />

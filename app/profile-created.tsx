@@ -42,7 +42,7 @@ export default function ProfileCreated() {
 
   return (
     <>
-      <ScreenContainer className="justify-between">
+      <ScreenContainer className="justify-between bg-white">
         <View className="flex-row justify-end">
           {user?.role === "user" && (
             <IconButton icon={() => <CloseIcon />} onPress={handleClose} />
@@ -102,7 +102,7 @@ export default function ProfileCreated() {
                 theme={{ roundness: 100 }}
                 onPress={handleGoHome}
               >
-                Save info
+                GO To Home
               </Button>
               <CreateAccountActionSheet ref={createChildAccountRef} />
             </View>

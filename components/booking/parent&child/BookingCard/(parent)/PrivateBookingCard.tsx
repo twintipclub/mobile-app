@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { router } from "expo-router";
 import {
   Pressable,
@@ -7,8 +7,11 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import RemoveSessionButton from "@/components/booking/RemoveSessionButton";
 import { Booking } from "@/components/booking/parent&child/booking-types";
 import Avatar from "@/components/common/Avatar";
+import Divider from "@/components/common/Divider";
+import WhoIsAttending from "./WhoIsAttending";
 import { useBooking } from "@/store/booking-context";
 import { profileImage } from "@/constants/assets";
 import {
@@ -28,7 +31,10 @@ interface PrivateBookingCardProps {
   onSelectTiming: (
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
+    children?: Partial<ChildUser>[],
   ) => void;
+  children: Partial<ChildUser>[];
+  isSummary?: boolean;
 }
 
 export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
@@ -36,9 +42,19 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   isSelected,
   selectedTiming,
   onSelectTiming,
+  children,
+  isSummary,
 }) => {
-  const { removeSession, paidSessions, hasFullDayOverlap, isModifying } =
-    useBooking();
+  const {
+    removeSession,
+    paidSessions,
+    hasFullDayOverlap,
+    isModifying,
+    addChildrenToSession,
+    getSelectedChildren,
+    addMeetupPointToSession,
+    getSelectedMeetupPoint,
+  } = useBooking();
   const [isFavorite, setIsFavorite] = useState(false);
   const { title, price, instructorName, instructorLanguages } = booking;
   const timingOptions = [
@@ -47,15 +63,35 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     { label: "Afternoon", price: price * 0.5 },
   ];
   const meetupPoints = ["Refuge", "Mzaar", "Junction"];
-  const [selectedMeetupPoint, setSelectedMeetupPoint] = useState<string | null>(
-    null,
-  );
+  const selectedMeetupPoint = getSelectedMeetupPoint(booking.id);
 
   const isPaid = paidSessions?.some(
     (session) => session.bookingId === booking.id,
   );
 
+  const selectedChildren = getSelectedChildren(booking.id);
+  const preparedChildren = isPaid
+    ? !isModifying
+      ? paidSessions.find((session) => session.bookingId === booking.id)
+          ?.children
+      : children
+    : children;
+
   const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
+
+  useEffect(() => {
+    if (isModifying) {
+      const paidSession = paidSessions.find(
+        (session) => session.bookingId === booking.id,
+      );
+      if (!paidSession) return;
+      onSelectTiming(
+        paidSession.timing,
+        paidSession.price,
+        paidSession.children,
+      );
+    }
+  }, [booking.id, isModifying]);
 
   const getBadgeText = () => {
     if (isModifying) return "Current";
@@ -70,8 +106,9 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   ) => {
     if (selectedTiming === option) {
       removeSession(booking.id);
+      handleMeetupPointSelect("");
     } else {
-      onSelectTiming(option, price);
+      onSelectTiming(option, price, selectedChildren);
 
       // If no meetup point is selected, automatically select the first point
       if (!selectedMeetupPoint) {
@@ -81,7 +118,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   };
 
   const handleMeetupPointSelect = (point: string) => {
-    setSelectedMeetupPoint(point);
+    addMeetupPointToSession(booking.id, point);
   };
 
   const handleShowProfile = () => {
@@ -98,25 +135,37 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   return (
     <View
       className={`relative mb-4 rounded-3xl p-4 ${
-        isOverlapping
-          ? "bg-[#f2dd6d]"
-          : isSelected && !isPaid
-            ? "bg-[#a5d4ef]"
-            : "bg-white"
-      } ${isPaid && "border border-[2px solid]"}`}
+        isSummary
+          ? "bg-[#F5F5F5]"
+          : isOverlapping
+            ? "bg-[#f2dd6d]"
+            : isSelected && !isPaid
+              ? "bg-[#a5d4ef]"
+              : "bg-white"
+      }`}
     >
       {/* Badge or Favorite Heart */}
       {isSelected || isOverlapping || isPaid ? (
         <View
           className={`absolute right-4 top-4 rounded-full px-4 py-2 ${
-            isPaid ? "bg-[#a5d4ef]" : isOverlapping ? "bg-white" : "bg-white"
+            isSummary
+              ? ""
+              : isPaid
+                ? "bg-[#a5d4ef]"
+                : isOverlapping
+                  ? "bg-white"
+                  : "bg-white"
           }`}
         >
-          <Text
-            className={`font-medium font-roboto-500 ${isModifying ? "text-black/40" : "text-black"}`}
-          >
-            {getBadgeText()}
-          </Text>
+          {isSummary ? (
+            <RemoveSessionButton sessionId={booking.id} />
+          ) : (
+            <Text
+              className={`font-medium font-roboto-500 ${isModifying ? "text-black/40" : "text-black"}`}
+            >
+              {getBadgeText()}
+            </Text>
+          )}
         </View>
       ) : (
         <Pressable
@@ -158,7 +207,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           <Text
             className={`font-medium ${!isPaid ? "text-black" : "text-black/40"}`}
           >
-            {instructorLanguages.join(" | ")}
+            {instructorLanguages?.join(" | ")}
           </Text>
         </View>
         <View className={` flex flex-row justify-start items-center gap-4`}>
@@ -171,7 +220,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
         </View>
       </View>
 
-      {!isPaid && (
+      {(!isPaid || isModifying) && (
         <>
           {/* Divider */}
 
@@ -198,7 +247,9 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
                 className={`w-fit flex-row items-center gap-2 rounded-xl px-4 py-3 ${
                   selectedTiming === option.label
                     ? "bg-[#0471af]"
-                    : "bg-gray-100"
+                    : isSummary
+                      ? "bg-white"
+                      : "bg-gray-100"
                 }`}
               >
                 {selectedTiming === option.label && <CheckMarkIcon />}
@@ -230,7 +281,11 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
                 key={point}
                 onPress={() => handleMeetupPointSelect(point)}
                 className={`w-fit flex-row items-center gap-2 rounded-xl px-4 py-3 ${
-                  selectedMeetupPoint === point ? "bg-[#0471af]" : "bg-gray-100"
+                  selectedMeetupPoint === point
+                    ? "bg-[#0471af]"
+                    : isSummary
+                      ? "bg-white"
+                      : "bg-gray-100"
                 }`}
               >
                 {selectedMeetupPoint === point && <CheckMarkIcon />}
@@ -246,6 +301,23 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           </ScrollView>
         </>
       )}
+
+      {preparedChildren &&
+        preparedChildren.length > 0 &&
+        (!isPaid || isModifying) && (
+          <>
+            <Divider className="bg-[#85A2B3] my-4" />
+            <WhoIsAttending
+              booking={booking}
+              isPaid={isPaid}
+              isModifying={isModifying}
+              selectedChildren={selectedChildren}
+              addChildrenToSession={addChildrenToSession}
+              children={preparedChildren}
+              isSummary={isSummary}
+            />
+          </>
+        )}
     </View>
   );
 };

@@ -10,6 +10,9 @@ export default function _layout() {
       <Stack.Screen name="preferred-trainers" />
       <Stack.Screen name="select-trainers" />
       <Stack.Screen name="[id]" />
+      <Stack.Screen name="add-guest" />
+      <Stack.Screen name="booking-summary" />
+      <Stack.Screen name="checkout" />
     </Stack>
   );
 }
