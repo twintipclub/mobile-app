@@ -5,7 +5,6 @@ import { getAvatarImage } from "@/lib/getAvatarImage";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
 import NoData from "@/components/ui/NoData";
-import TeacherStats from "@/components/user/TeacherStats";
 import UserBanner from "@/components/user/UserBanner";
 import UserInfo from "@/components/user/UserInfo";
 import UserStats from "@/components/user/UserStats";
@@ -40,6 +39,8 @@ const User = () => {
     return <NoData text="No user data found" />;
   }
 
+  console.log(data.statistics);
+
   return (
     <ScrollView>
       <View className="gap-8 pb-[93px]">
@@ -47,8 +48,11 @@ const User = () => {
           title={`${data.firstName} ${data.lastName}`}
           avatar={getAvatarImage(data?.avatar)}
         />
-        {user?.role === "coach" ? <TeacherStats /> : <UserStats />}
-        <UserInfo isCurrentUser={isCurrentUser} userData={data} />
+        <UserStats statistics={data.statistics || {}} />
+        <UserInfo
+          isCurrentUser={isCurrentUser}
+          userData={isCurrentUser ? user : data}
+        />
       </View>
     </ScrollView>
   );

@@ -7,6 +7,7 @@ import TitleHeader from "@/components/common/TitleHeader";
 import AccountDelete from "@/components/profile/LoginAndSecurity/AccountDelete";
 import ChangeEmail from "@/components/profile/LoginAndSecurity/ChangeEmail";
 import ChangePhoneNumber from "@/components/profile/LoginAndSecurity/ChangePhoneNumber";
+import { useUser } from "@/store/user-context";
 
 export interface FormValues {
   email?: string;
@@ -20,6 +21,7 @@ export default function LoginAndSecurity() {
   }>();
   const [emailSuccessShown, setEmailSuccessShown] = useState(false);
   const [phoneSuccessShown, setPhoneSuccessShown] = useState(false);
+  const { user } = useUser();
 
   useEffect(() => {
     let emailTimeout: NodeJS.Timeout;
@@ -46,6 +48,8 @@ export default function LoginAndSecurity() {
     };
   }, [emailOTPSuccess, phoneOTPSuccess]);
 
+  if (user?.role === "athlete") return null;
+
   const handleGoBack = () => {
     router.push("/profile");
   };
@@ -54,7 +58,8 @@ export default function LoginAndSecurity() {
     <ScreenContainer className="gap-8">
       <TitleHeader title="Login and security" onGoBack={handleGoBack} />
       <Formik
-        initialValues={{ email: "john@Doe.com", phone: "3123456" }}
+        initialValues={{ email: user?.email, phone: user?.phone }}
+        enableReinitialize
         onSubmit={() => {}}
       >
         <View className="justify-between flex-1">

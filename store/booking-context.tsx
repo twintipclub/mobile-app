@@ -6,6 +6,7 @@ import {
 
 interface BookedSessionWithStatus extends BookedSession {
   paid: boolean;
+  isPending?: boolean;
 }
 
 interface BookingContextType {
@@ -18,6 +19,7 @@ interface BookingContextType {
     booking: Booking,
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
+    children?: Partial<ChildUser>[],
   ) => void;
   removeSession: (sessionId: string) => void;
   clearSessions: () => void;
@@ -28,8 +30,12 @@ interface BookingContextType {
     bookingId: string,
   ) => "Full Day" | "Morning" | "Afternoon" | null;
   hasFullDayOverlap: () => boolean; // New method
-  paidSessions: any[];
+  paidSessions: BookedSessionWithStatus[];
   setPaidSessions: (type: any) => void;
+  addChildrenToSession: (booking: Booking, child: Partial<ChildUser>) => void;
+  getSelectedChildren: (bookingId: string) => Partial<ChildUser>[];
+  addMeetupPointToSession: (sessionId: string, meetupPoint: string) => void;
+  getSelectedMeetupPoint: (bookingId: string) => string | undefined;
 }
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
@@ -50,6 +56,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
     booking: Booking,
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
+    children?: Partial<ChildUser>[],
   ) => {
     const sessionPrice = price;
 
@@ -69,10 +76,65 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
           price: sessionPrice,
           title: booking.title,
           instructorName: booking.instructorName,
+          children,
           paid: false,
+          isPending: false,
         },
       ];
     });
+  };
+
+  const addChildrenToSession = (
+    booking: Booking,
+    child: Partial<ChildUser>,
+  ) => {
+    setBookedSessions((prev) => {
+      if (!prev.some((session) => session.bookingId === booking.id)) {
+        return [
+          ...prev,
+          {
+            id: `${booking.id}-${Date.now()}`,
+            bookingId: booking.id,
+            title: booking.title,
+            instructorName: booking.instructorName,
+            paid: false,
+            isPending: true,
+            children: [child],
+          },
+        ];
+      }
+      return prev.map((session) => {
+        if (session.bookingId === booking.id) {
+          if (
+            session.children?.length === 1 &&
+            session.children[0].id === child.id
+          ) {
+            return {
+              ...session,
+              childrenIds: [],
+            };
+          }
+
+          return {
+            ...session,
+            children: session.children?.find((c) => c.id === child.id)
+              ? session.children.filter((child) => child.id !== child.id)
+              : [...(session.children || []), child],
+          };
+        }
+        return session;
+      });
+    });
+  };
+
+  const getSelectedChildren = (bookingId: string) => {
+    const session = bookedSessions.find(
+      (session) => session.bookingId === bookingId,
+    );
+
+    if (!session || !session.children) return [];
+
+    return session.children;
   };
 
   const removeSession = (sessionId: string) => {
@@ -112,6 +174,24 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
     return fullDaySessions.length > 1; // More than one full-day session indicates an overlap
   };
 
+  const addMeetupPointToSession = (bookingId: string, meetupPoint: string) => {
+    setBookedSessions((prev) =>
+      prev.map((session) =>
+        session.bookingId === bookingId ? { ...session, meetupPoint } : session,
+      ),
+    );
+  };
+
+  const getSelectedMeetupPoint = (bookingId: string) => {
+    const session = bookedSessions.find(
+      (session) => session.bookingId === bookingId,
+    );
+
+    console.log(session);
+
+    return session ? session.meetupPoint : undefined;
+  };
+
   return (
     <BookingContext.Provider
       value={{
@@ -130,6 +210,10 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
         hasFullDayOverlap,
         paidSessions,
         setPaidSessions,
+        addChildrenToSession,
+        getSelectedChildren,
+        addMeetupPointToSession,
+        getSelectedMeetupPoint,
       }}
     >
       {children}

@@ -21,6 +21,11 @@ export interface VerifyOTPResponse {
           district: string | null;
           city: string | null;
           address: string | null;
+          statistics: {
+            currentLevel: number;
+            sessionsAttended: number;
+            avgSessionDuration: string;
+          };
         };
         relationships: {
           avatar: Avatar | null;

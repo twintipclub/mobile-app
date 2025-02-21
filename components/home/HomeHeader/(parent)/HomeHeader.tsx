@@ -48,9 +48,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const UnBookedHomeHeader = () => (
     <>
       <GradientBackground>
-        <Pressable className={`p-4`}>
+        <Link href={"/notifications"} className="p-4">
           <PebbleIcon />
-        </Pressable>
+        </Link>
         <ProfileProgress
           name={`${user?.firstName} ${user?.lastName}`}
           pointsLeft={user?.level?.pointsToNextLevel || 500}

@@ -13,6 +13,7 @@ import ScreenContainer from "@/components/common/ScreenContainer";
 import ChildrenProfilesSection from "@/components/profile/ChildrenProfilesSection";
 import LegalSection from "@/components/profile/LegalSection";
 import LogoutButton from "@/components/profile/LogoutButton";
+import MyBookingsSection from "@/components/profile/MyBookingsSection";
 import PayoutSection from "@/components/profile/PayoutSection";
 import SettingsSection from "@/components/profile/SettingsSection";
 import SupportSection from "@/components/profile/SupportSection";
@@ -94,7 +95,12 @@ const Profile = () => {
           }
           onPress={handleShowProfile}
         />
-        {user?.role === "user" && <ChildrenProfilesSection />}
+        {user?.role === "user" && (
+          <>
+            <ChildrenProfilesSection />
+            <MyBookingsSection />
+          </>
+        )}
         {user?.role === "coach" && <PayoutSection />}
         <SettingsSection />
         <SupportSection />

@@ -3,11 +3,9 @@ import { Text, View } from "react-native";
 import ArrowPressable from "../common/ArrowPressable";
 import { CalenderAddIcon, TaskCompletedIcon } from "@/constants/icons";
 
-interface Props {
-  isPrivateSession?: boolean;
-}
+interface NoSessionsProps {}
 
-export default function NoSessions({ isPrivateSession }: Props) {
+export default function NoSessions({}: NoSessionsProps) {
   const handleGoToAddAvailability = () =>
     router.push("/booking/availability/add");
 
@@ -20,14 +18,12 @@ export default function NoSessions({ isPrivateSession }: Props) {
         </Text>
       </View>
 
-      {isPrivateSession && (
-        <ArrowPressable
-          text="Add availability"
-          Icon={<CalenderAddIcon />}
-          onPress={handleGoToAddAvailability}
-          className="w-full"
-        />
-      )}
+      <ArrowPressable
+        text="Manage schedule"
+        Icon={<CalenderAddIcon />}
+        onPress={handleGoToAddAvailability}
+        className="w-full"
+      />
     </View>
   );
 }

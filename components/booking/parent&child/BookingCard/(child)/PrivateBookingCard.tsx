@@ -6,8 +6,9 @@ import Avatar from "@/components/common/Avatar";
 import { profileImage } from "@/constants/assets";
 import {
   EmptyStarIcon,
-  SkiingIcon,
-  TranslateIcon,
+  PaymentsBlackIcon,
+  SocialLeaderboardBlackIcon,
+  TranslateBlackIcon,
   VerifiedIcon,
 } from "@/constants/icons";
 
@@ -19,7 +20,7 @@ interface PrivateBookingCardProps {
 export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   booking,
 }) => {
-  const { title, instructorName, instructorLanguages } = booking;
+  const { instructorName, instructorLanguages, price } = booking;
 
   const handleShowProfile = () => {
     router.push({
@@ -75,16 +76,20 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             </View>
           </View>
         </Pressable>
-        <View className={`mt-4 gap-2`}>
+        <View className={`mt-4 gap-2 opacity-40`}>
           <View className={` flex flex-row justify-start items-center gap-4`}>
-            <TranslateIcon />
-            <Text className={`font-medium text-black/40`}>
-              {instructorLanguages.join(" | ")}
+            <TranslateBlackIcon />
+            <Text className={`font-medium `}>
+              {instructorLanguages?.join(" | ")}
             </Text>
           </View>
           <View className={` flex flex-row justify-start items-center gap-4`}>
-            <SkiingIcon />
-            <Text className={`font-medium text-black/40`}>{title}</Text>
+            <SocialLeaderboardBlackIcon />
+            <Text className={`font-medium `}>Certified Instructor</Text>
+          </View>
+          <View className={` flex flex-row justify-start items-center gap-4`}>
+            <PaymentsBlackIcon />
+            <Text className={`font-medium `}>${price} / Day</Text>
           </View>
         </View>
       </View>

@@ -1,0 +1,84 @@
+import { Link } from "expo-router";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
+import Avatar from "@/components/common/Avatar";
+import { Booking } from "../../booking-types";
+import { CheckMarkIcon, PlusIcon } from "@/constants/icons";
+
+type WhoIsAttendingProps = {
+  booking: Booking;
+  isPaid: boolean;
+  isModifying: boolean;
+  selectedChildren: Partial<ChildUser>[];
+  addChildrenToSession: (booking: Booking, child: Partial<ChildUser>) => void;
+  children: Partial<ChildUser>[];
+  isSummary?: boolean;
+};
+
+function WhoIsAttending({
+  booking,
+  isPaid,
+  isModifying,
+  selectedChildren,
+  addChildrenToSession,
+  children,
+  isSummary,
+}: WhoIsAttendingProps) {
+  return (
+    <View className={`gap-2 ${isPaid && !isModifying ? "opacity-40" : ""}`}>
+      <Text className="text-[16px] font-bold font-roboto-700">
+        What will attend
+      </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          flexDirection: "row",
+          gap: 12,
+        }}
+      >
+        {children.map((child) => (
+          <TouchableOpacity
+            key={child.id}
+            onPress={() => child.id && addChildrenToSession(booking, child)}
+            className={`w-fit flex-row items-center gap-2 rounded-full py-1 pl-1 pr-4 ${
+              child.id && selectedChildren.find((c) => c.id === child.id)
+                ? "bg-[#0471af]"
+                : isSummary
+                  ? "bg-white"
+                  : "bg-gray-100"
+            }`}
+          >
+            <Avatar source={getAvatarImage(child.avatar)} size={32} />
+            <Text
+              className={`text-center text-base font-roboto-500 font-medium ${
+                child.id && selectedChildren.find((c) => c.id === child.id)
+                  ? "text-white"
+                  : "text-black"
+              }`}
+            >
+              {child.firstName}
+            </Text>
+            {child.id && selectedChildren.find((c) => c.id === child.id) && (
+              <CheckMarkIcon />
+            )}
+          </TouchableOpacity>
+        ))}
+        {(isModifying || !isPaid) && (
+          <TouchableOpacity className="w-fit justify-center items-center rounded-full py-1 pl-2 pr-4 bg-gray-100">
+            <Link href="/booking/add-guest">
+              <View className="flex flex-row items-center gap-2">
+                <PlusIcon />
+                <Text className="text-center text-base font-roboto-500 font-medium text-black">
+                  Add Guest
+                </Text>
+              </View>
+            </Link>
+          </TouchableOpacity>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+export default WhoIsAttending;

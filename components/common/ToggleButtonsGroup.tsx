@@ -4,9 +4,10 @@ import ToggleButton, { ToggleButtonClassNames } from "./ToggleButton";
 
 interface Props extends ToggleButtonClassNames {
   value: string | string[];
-  onValueChange: (value: string) => void;
+  onValueChange?: (value: string) => void;
   items: { label: string; value: string }[];
   containerClassName?: string;
+  disabled?: boolean;
 }
 
 export default function ToggleButtonsGroup({
@@ -14,12 +15,14 @@ export default function ToggleButtonsGroup({
   onValueChange,
   items,
   containerClassName,
+  disabled,
   ...props
 }: Props) {
   return (
     <View
       className={cn(
         "flex-row items-center gap-2 rounded-full bg-gray-200 p-1",
+        disabled && "opacity-40",
         containerClassName,
       )}
     >
@@ -32,7 +35,8 @@ export default function ToggleButtonsGroup({
               ? item.value === value
               : value?.includes?.(item.value)
           }
-          onPress={() => onValueChange(item.value)}
+          onPress={() => onValueChange?.(item.value)}
+          disabled={disabled}
           {...props}
         />
       ))}

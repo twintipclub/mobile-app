@@ -1,97 +1,35 @@
-import React, { useCallback, useRef } from "react";
 import { router } from "expo-router";
-import { Pressable, Text, TouchableOpacity, View } from "react-native";
-import { getAvatarImage } from "@/lib/getAvatarImage";
-import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import AddStudentsSheet from "@/components/booking/parent&child/AddStudents";
-import Avatar from "@/components/common/Avatar";
+import { Pressable, Text, View } from "react-native";
+import { cn } from "@/lib/cn";
 import ToggleButtonsGroup from "@/components/common/ToggleButtonsGroup";
 import TwinButton from "@/components/common/TwinButton";
-import Loading from "@/components/ui/Loading";
-import { getChildren } from "@/services/child/getChildren";
-import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
-import { useUser } from "@/store/user-context";
-import { PlusIcon } from "@/constants/icons";
 
 // Make sure to import TwinButton
 
 type Option = "Group" | "Private";
 
-const EmptyFooter: React.FC = () => {
+export const EmptyFooter: React.FC<{
+  className?: string;
+}> = ({ className }) => {
   const { setBookingType, bookingType } = useBooking();
-  const { user } = useUser();
-  const {
-    data: children,
-    isLoading,
-    isError,
-  } = useApiQuery(["children"], getChildren(user?.id as number));
 
   const handleOptionChange = (option: Option) => {
     setBookingType(option);
   };
 
-  const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
-
-  const handleSheetChanges = useCallback((index: number) => {
-    console.log("Bottom sheet index changed:", index);
-  }, []);
-
-  const openActionSheet = () => {
-    BottomSheetModalRef.current?.present();
-  };
-
-  const closeActionSheet = () => {
-    BottomSheetModalRef.current?.close();
-  };
-
   return (
-    <>
-      <View className="flex-row items-center gap-3 rounded-full p-4">
-        <View className="h-full flex-row items-center gap-1 rounded-full bg-gray-200 p-1">
-          {isLoading ? (
-            <Loading size="small" />
-          ) : (
-            <>
-              {!!children?.at(0) && (
-                <Avatar
-                  size={32}
-                  source={getAvatarImage(children.at(0)?.avatar)}
-                />
-              )}
-              {!!children?.at(1) && (
-                <Avatar
-                  size={34}
-                  source={getAvatarImage(children.at(1)?.avatar)}
-                  className="border-white border-2 -ms-3"
-                />
-              )}
-              <TouchableOpacity
-                onPress={openActionSheet}
-                className="py-1 px-1.5"
-              >
-                <PlusIcon width={20} height={20} />
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-
-        <ToggleButtonsGroup
-          value={bookingType}
-          onValueChange={(value: string) => handleOptionChange(value as Option)}
-          items={TOGGLE_BUTTONS_ITEMS}
-          containerClassName="flex-1 gap-0"
-          className="flex-1"
-        />
-      </View>
-      <AddStudentsSheet
-        BottomSheetModalRef={BottomSheetModalRef}
-        handleSheetChanges={handleSheetChanges}
-        handleClose={closeActionSheet}
-        childrenData={children}
-        isError={isError}
+    <View
+      className={cn("flex-row items-center gap-3 rounded-full p-4", className)}
+    >
+      <ToggleButtonsGroup
+        value={bookingType}
+        onValueChange={(value: string) => handleOptionChange(value as Option)}
+        items={TOGGLE_BUTTONS_ITEMS}
+        containerClassName="flex-1 gap-0"
+        className="flex-1"
       />
-    </>
+    </View>
   );
 };
 
@@ -116,7 +54,7 @@ const BasketFooter: React.FC = () => {
   const { getTotalPrice, bookedSessions } = useBooking();
 
   const handlePress = () => {
-    router.push("/checkout");
+    router.push("/booking/checkout");
   };
 
   return (
@@ -157,7 +95,7 @@ const BookingFooter: React.FC = () => {
   return (
     <>
       {bookedSessions.length === 0 ||
-      bookedSessions.every((session) => session.paid) ||
+      bookedSessions.every((session) => session.paid || session.isPending) ||
       hasFullDayOverlap() ? (
         <EmptyFooter />
       ) : (

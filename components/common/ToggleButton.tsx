@@ -12,6 +12,7 @@ interface ToggleButtonProps extends ToggleButtonClassNames {
   label: string;
   isSelected: boolean;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 const ToggleButton: React.FC<ToggleButtonProps> = ({
@@ -22,6 +23,7 @@ const ToggleButton: React.FC<ToggleButtonProps> = ({
   selectedClassName = "bg-primary-300",
   textClassName,
   textSelectedClassName,
+  disabled,
 }) => (
   <TouchableOpacity
     onPress={onPress}
@@ -30,6 +32,7 @@ const ToggleButton: React.FC<ToggleButtonProps> = ({
       isSelected ? cn("bg-[#a5d4ef]", selectedClassName) : "",
       className,
     )}
+    disabled={disabled}
   >
     <Text
       className={cn(

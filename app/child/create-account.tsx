@@ -101,6 +101,7 @@ export default function CreateAccount() {
           }}
           onSubmit={handleSubmit}
           validationSchema={validationSchema}
+          isInitialValid={false}
         >
           {({ handleSubmit, setFieldValue, values, isValid }) => (
             <View className="grow justify-between">

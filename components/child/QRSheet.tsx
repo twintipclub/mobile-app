@@ -18,7 +18,7 @@ export default forwardRef(function QRSheet(
     <ActionSheet
       BottomSheetModalRef={ref}
       handleSheetChanges={() => {}}
-      snapPoints={["88%", "100%"]}
+      snapPoints={["95%", "100%"]}
     >
       <View className="mb-6 mt-10 items-center">
         <QRCodeImage />
@@ -28,7 +28,7 @@ export default forwardRef(function QRSheet(
         Scan the QR code
       </Text>
 
-      <View className="gap-4 px-9 py-4 mb-8">
+      <View className="gap-4 px-9 py-4 mb-8 bg-[#F5F5F5] rounded-xl">
         <Text className="text-base font-roboto-400 leading-[18.75px]">
           {firstName} should scan the QR code with their phone camera, to be
           able to login to their supervised account

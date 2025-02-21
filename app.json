@@ -10,17 +10,20 @@
     "backgroundColor": "#F5F5F5",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "cover",
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.youssefhlemdev.twintips"
+      "bundleIdentifier": "com.youssefhlemdev.twintips",
+      "config": {
+        "googleMapsApiKey": "AIzaSyBTwmUHr3BdIDOlCDLCy9jgbihQT8mO9Bk"
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
       "permissions": ["android.permission.RECORD_AUDIO"],

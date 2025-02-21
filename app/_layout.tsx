@@ -1,6 +1,6 @@
 import "@/global.css";
-import React, { useEffect } from "react";
 import { Stack } from "expo-router";
+import { I18nManager } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 // Date Picker Specific
@@ -11,11 +11,14 @@ import {
   configureReanimatedLogger,
 } from "react-native-reanimated";
 import Providers from "@/components/Providers";
+import SplashScreenComponent from "@/components/common/SplashScreen";
 // import ProtectedStack from "@/components/routing/ProtectedStack";
 // import PublicStack from "@/components/routing/PublicStack";
 // import UnauthenticatedStack from "@/components/routing/UnauthenticatedStack ";
 import { useRobotoFonts } from "@/hooks/useRobotoFonts";
 
+I18nManager.forceRTL(false);
+I18nManager.allowRTL(false);
 // import {
 //   PROTECTED_ROUTES,
 //   PUBLIC_ROUTES,
@@ -30,19 +33,13 @@ configureReanimatedLogger({
 
 registerTranslation("en", en);
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.hide();
 
 export default function RootLayout() {
   const { loaded, error } = useRobotoFonts();
 
-  useEffect(() => {
-    if (loaded || error) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, error]);
-
   if (!loaded && !error) {
-    return null;
+    return <SplashScreenComponent />;
   }
 
   return (
@@ -74,7 +71,7 @@ export default function RootLayout() {
           <Stack.Screen name="child/create-account" />
           <Stack.Screen name="child/assessment/[id]" />
           <Stack.Screen name="child/profile-created" />
-          <Stack.Screen name="user/reviews" />
+          <Stack.Screen name="user/[id]/reviews" />
           <Stack.Screen name="user/certifications/index" />
           <Stack.Screen name="user/certifications/upload" />
         </Stack>

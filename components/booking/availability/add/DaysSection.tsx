@@ -28,18 +28,18 @@ export default function DaysSection() {
     [values.days, setFieldValue],
   );
 
-  if (!values.repeatable) return null;
-
   return (
     <View className="gap-4">
       <SectionTitle
         title="Days"
         description="Select the days of the week you will be teaching the sessions"
+        className={`${values.isRange ? "" : "opacity-40"}`}
       />
       <ToggleButtonsGroup
         items={DAYS_ITEMS}
         value={values.days}
         onValueChange={toggleDay}
+        disabled={!values.isRange}
         containerClassName="justify-between bg-[#f5f5f5] p-4 rounded-xl"
         className="p-0 w-8 h-8"
         textClassName="text-base font-roboto-700 text-center font-bold"

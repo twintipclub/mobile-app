@@ -1,10 +1,12 @@
 import React, { RefObject } from "react";
 import { router } from "expo-router";
 import { FlatList, Pressable, View } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import ArrowPressable from "@/components/common/ArrowPressable";
+import Avatar from "@/components/common/Avatar";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import Divider from "@/components/common/Divider";
-import AccountCard from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet/AccountCard";
 import SheetHeader from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet/SheetHeader";
 import LinkItem from "@/components/home/LinkItem";
 import Error from "@/components/ui/Error";
@@ -13,7 +15,7 @@ import NoData from "@/components/ui/NoData";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useUser } from "@/store/user-context";
-import { PlusIcon } from "@/constants/icons";
+import { CorrectIcon, PlusIcon } from "@/constants/icons";
 
 interface ChangeAccountSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
@@ -50,14 +52,25 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
     getChildren(user?.id as number),
   );
 
-  const renderAccountCard = ({ item }: { item: Partial<ChildUser> }) => (
-    <Pressable onPress={handleClose}>
-      <AccountCard
-        profileImage={item.avatar?.thumbnail || item.avatar?.original || ""}
-        name={`${item.firstName} ${item.lastName}`}
-        level={item.level || 9}
-      />
-    </Pressable>
+  const accounts = data
+    ? user
+      ? [user as ParentUser, ...data]
+      : data
+    : [user as ParentUser];
+
+  const renderAccountCard = ({
+    item,
+  }: {
+    item: Partial<ParentUser | ChildUser>;
+  }) => (
+    <ArrowPressable
+      onPress={handleClose}
+      title={`${item.firstName} ${item.lastName}`}
+      text={`Level ${item.level || 9}`}
+      className="bg-transparent"
+      Icon={<Avatar source={getAvatarImage(item.avatar)} size={48} />}
+      RightComponent={item.id === user?.id ? <CorrectIcon /> : <View />}
+    />
   );
 
   return (
@@ -72,10 +85,10 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
         {!isLoading && !isError && data?.length !== 0 && (
           <>
             <FlatList
-              data={data}
+              data={accounts}
               renderItem={renderAccountCard}
               keyExtractor={(item, index) => index.toString()}
-              ItemSeparatorComponent={() => <Divider size={12} />}
+              ItemSeparatorComponent={() => <Divider />}
             />
             <Divider size={12} />
             <Pressable onPress={handleClose}>

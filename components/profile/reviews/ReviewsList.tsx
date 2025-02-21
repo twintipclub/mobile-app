@@ -10,7 +10,7 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import { RedFlag, StarIcon, StarOutlineIcon } from "@/constants/icons";
 
 interface Props {
-  id: string;
+  data: TeacherReview[];
 }
 const renderReview = ({ item }: { item: TeacherReview }) => (
   <View className="bg-white p-4 rounded-xl gap-4">
@@ -32,7 +32,7 @@ const renderReview = ({ item }: { item: TeacherReview }) => (
         .fill(0)
         .map((_, index) =>
           index < item.rating ? (
-            <StarIcon key={`star-${index}`} />
+            <StarIcon key={`star-${index}`} fill="#0471af" />
           ) : (
             <StarOutlineIcon key={`star-${index}`} />
           ),
@@ -54,31 +54,13 @@ const renderReview = ({ item }: { item: TeacherReview }) => (
   </View>
 );
 
-export default function ReviewsList({ id }: Props) {
-  const { data, isError, isLoading } = useApiQuery(
-    ["teacher-reviews", id],
-    () => getTeacherReviews({ id }),
-  );
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (isError) {
-    return <Error />;
-  }
-
-  if (!data) {
-    return <NoData text="No Reviews Found" />;
-  }
-  console.log("from the component", data);
-
+export default function ReviewsList({ data }: Props) {
   return (
     <FlatList
       data={data}
       renderItem={renderReview}
       keyExtractor={(item, index) => item.reviewerName + index}
       contentContainerStyle={{ gap: 16 }}
-      id={id}
     />
   );
 }

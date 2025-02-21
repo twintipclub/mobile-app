@@ -21,7 +21,16 @@ export const mapProfileResponseToUserProfile = (
         thumbnail:
           profileResponse.data.relationships.avatar?.attributes.thumb || "",
       },
+      statistics: {
+        currentLevel: profileResponse.data.attributes.statistics.currentLevel,
+        sessionsAttended:
+          profileResponse.data.attributes.statistics.sessionsAttended,
+        avgSessionDuration:
+          profileResponse.data.attributes.statistics.avgSessionDuration,
+      },
     };
+
+    console.log("ma[[", mappedData);
     return mappedData;
   } catch (error) {
     console.log("data access error", error);
@@ -37,6 +46,11 @@ export const mapProfileResponseToUserProfile = (
       homeCity: "",
       homeAddress: "",
       avatar: null,
+      statistics: {
+        currentLevel: 1,
+        sessionsAttended: 0,
+        avgSessionDuration: "-",
+      },
     };
     return mappedData;
   }

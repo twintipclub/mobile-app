@@ -16,7 +16,7 @@ export default forwardRef(function LoginSignupActionSheet(
     <ActionSheet
       BottomSheetModalRef={ref}
       handleSheetChanges={() => {}}
-      snapPoints={["90%", "100%"]}
+      snapPoints={["70%", "100%"]}
     >
       <ActionSheetTitle
         title="Login or Sign up"

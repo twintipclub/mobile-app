@@ -145,18 +145,6 @@ export default function Form({ closeActionSheet }: Props) {
                 handleChangeFirstPartyLoginMethod();
               }}
             />
-            <OtherOptionButton
-              text="Continue with Apple"
-              Icon={() => <Ionicons name="logo-apple" size={20} />}
-            />
-            <OtherOptionButton
-              text="Continue with Google"
-              Icon={() => <Ionicons name="logo-google" size={20} />}
-            />
-            <OtherOptionButton
-              text="Continue with Facebook"
-              Icon={() => <Ionicons name="logo-facebook" size={20} />}
-            />
           </View>
         </View>
       )}

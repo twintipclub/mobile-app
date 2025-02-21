@@ -1,10 +1,15 @@
 import NoSessions from "@/components/booking/NoSessions";
-import SessionsList from "../Sessions/SessionsList";
+import SessionsList from "@/components/booking/teacher/Sessions/SessionsList";
+import { SESSIONS } from "@/components/booking/teacher/Sessions/sessions";
 
 interface Props {
   selectedDay: number;
 }
 
 export default function PrivateSessionsList({ selectedDay }: Props) {
-  return selectedDay === 0 ? <SessionsList /> : <NoSessions isPrivateSession />;
+  return selectedDay === 0 ? (
+    <SessionsList sessions={SESSIONS.slice(4)} />
+  ) : (
+    <NoSessions />
+  );
 }

@@ -22,6 +22,12 @@ export default function TimingsSection() {
   }, [values.days]);
 
   useEffect(() => {
+    if (!values.isRange) {
+      setIsCustomTiming(false);
+    }
+  }, [values.isRange]);
+
+  useEffect(() => {
     setFieldValue(
       "timings",
       isCustomTiming
@@ -51,11 +57,9 @@ export default function TimingsSection() {
         TitleRightComponent={
           <Switch
             value={isCustomTiming}
-            onValueChange={
-              values.repeatable ? handleIsCustomTimingChange : () => {}
-            }
+            onValueChange={handleIsCustomTimingChange}
+            disabled={!values.isRange}
             label="Custom timings"
-            className={`${values.repeatable ? "opacity-100" : "opacity-0"} transition-opacity`}
           />
         }
       />

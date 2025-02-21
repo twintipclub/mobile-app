@@ -13,6 +13,11 @@ export interface ProfileResponse {
       district: string;
       city: string;
       address: string;
+      statistics: {
+        currentLevel: number;
+        sessionsAttended: number;
+        avgSessionDuration: string;
+      };
     };
     relationships: {
       avatar?: Avatar;

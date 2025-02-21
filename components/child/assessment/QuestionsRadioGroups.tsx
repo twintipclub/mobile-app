@@ -27,6 +27,7 @@ export default function QuestionsRadioGroups({ questions }: Props) {
               label={answer}
               value={answer}
               selected={values.questions[index]?.answer === answer}
+              labelClassName="max-w-[80%]"
             />
             {answerIndex !== question.answers.length - 1 && (
               <Divider className="mx-4" />

@@ -11,7 +11,7 @@ export const GoogleMap = () => {
       subtitle={`Directions to the Fareya Mzaar ski resort slopes`}
     >
       <View className={`gap-4 bg-white p-4 rounded-lg`}>
-        <View className="w-[329px] h-[329px] rounded-lg overflow-hidden">
+        <View className="w-full h-[329px] rounded-lg overflow-hidden">
           <MapView
             provider={PROVIDER_GOOGLE}
             style={{ width: "100%", height: "100%" }}

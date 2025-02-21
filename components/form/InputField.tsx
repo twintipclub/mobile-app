@@ -15,13 +15,14 @@ import { LebanonIcon } from "@/constants/icons";
 interface Props<FormValues> {
   Icon?: ReactNode;
   label: string;
-  name: NestedKeyOf<FormValues>;
+  name: NestedKeyOf<FormValues> & { isValidationTriggered?: boolean };
   type?: "text" | "phone" | "number";
   inputMode?: InputModeOptions;
   className?: string;
   inputClassName?: string;
   labelClassName?: string;
   codeClassName?: string;
+  iconClassName?: string;
   validateOnMount?: boolean;
   readOnly?: boolean;
   onPress?: () => void;
@@ -37,6 +38,7 @@ export default function InputField<FormValues>({
   inputClassName = "",
   labelClassName = "",
   codeClassName = "",
+  iconClassName = "",
   validateOnMount = false,
   readOnly,
   onPress,
@@ -44,7 +46,7 @@ export default function InputField<FormValues>({
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
   const { errors, handleChange, values, dirty, touched, setTouched } =
-    useFormikContext<FormValues>();
+    useFormikContext<FormValues & { isValidationTriggered?: boolean }>();
 
   const isValid =
     !errors[name as keyof FormValues] &&
@@ -150,7 +152,9 @@ export default function InputField<FormValues>({
           {(errors[name] as string) || "Format"}
         </Text>
         {Icon && (
-          <View className=" w-6 h-6 justify-center items-center">
+          <View
+            className={cn("w-6 h-6 justify-center items-center", iconClassName)}
+          >
             <FeedbackIcon />
           </View>
         )}

@@ -1,5 +1,6 @@
 // ActionButtons.js
 import React, { useCallback, useRef } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import InstructorChange from "@/components/booking/checkout/Modals/InstructorChange/InstructorChange";
@@ -12,6 +13,7 @@ import QrCodeSheet from "@/components/home/HomeHeader/(parent)/QrCodeSheet";
 import LinkItem from "@/components/home/LinkItem";
 import { InfoRow } from "@/components/notifications/BookingConfirmationSheet/parts/ClassSummary";
 import InstructorProfile from "@/components/notifications/BookingConfirmationSheet/parts/InstructorProfile";
+import { useUser } from "@/store/user-context";
 import {
   CalendarIcon,
   CancelBookingIcon,
@@ -23,7 +25,9 @@ import {
   StarIcon,
 } from "@/constants/icons";
 
-const ActionButtons = () => {
+const ActionButtons = ({ id }: { id: string }) => {
+  const { user } = useUser();
+  const isChild = user?.role === "athlete";
   const QrCodeModalRef = useRef<BottomSheetModalMethods>(null);
   const RepeatBookingModalRef = useRef<BottomSheetModalMethods>(null);
   const InstructorChangeModalRef = useRef<BottomSheetModalMethods>(null);
@@ -79,50 +83,59 @@ const ActionButtons = () => {
 
   return (
     <View className="rounded-xl bg-[#f5f5f5] p-4">
+      {/* {!isChild && (
+        <> */}
       <LinkItem
         title="Review Instructor"
-        icon={<StarIcon />}
+        icon={<StarIcon fill="#0471af" />}
         onPress={openReviewInstructorSheet}
       />
       <Divider size={16} />
+      {/* </>
+      )} */}
       <LinkItem
         title="Check-in with instructor"
         icon={<QRCodeIcon />}
         onPress={openQrCodeSheet}
       />
-      <Divider size={16} />
-      <LinkItem
-        title="Repeat the booking"
-        icon={<CalendarIcon />}
-        onPress={openRepeatBookingSheet}
-      />
-      <Divider size={16} />
-      <LinkItem
-        title="Modify the booking"
-        icon={<CalendarIcon />}
-        onPress={openInstructorChangeSheet}
-      />
-      <Divider size={16} />
-      <LinkItem title="Cancel Booking" icon={<CancelBookingIcon />} />
-      <QrCodeSheet
-        BottomSheetModalRef={QrCodeModalRef}
-        handleSheetChanges={handleQrCodeSheetChanges}
-        handleClose={closeQrCodeActionSheet}
-      />
-      <RepeatBooking
-        BottomSheetModalRef={RepeatBookingModalRef}
-        handleSheetChanges={handleRepeatBookingSheetChanges}
-        handleClose={closeRepeatBookingActionSheet}
-      />
-      <InstructorChange
-        BottomSheetModalRef={InstructorChangeModalRef}
-        handleSheetChanges={handleInstructorChangeSheetChanges}
-        handleClose={closeInstructorChangeActionSheet}
-      />
+      {!isChild && (
+        <>
+          <Divider size={16} />
+          <LinkItem
+            title="Repeat the booking"
+            icon={<CalendarIcon />}
+            onPress={openRepeatBookingSheet}
+          />
+          <Divider size={16} />
+          <LinkItem
+            title="Modify the booking"
+            icon={<CalendarIcon />}
+            onPress={openInstructorChangeSheet}
+          />
+          <Divider size={16} />
+          <LinkItem title="Cancel Booking" icon={<CancelBookingIcon />} />
+          <RepeatBooking
+            BottomSheetModalRef={RepeatBookingModalRef}
+            handleSheetChanges={handleRepeatBookingSheetChanges}
+            handleClose={closeRepeatBookingActionSheet}
+          />
+          <InstructorChange
+            BottomSheetModalRef={InstructorChangeModalRef}
+            handleSheetChanges={handleInstructorChangeSheetChanges}
+            handleClose={closeInstructorChangeActionSheet}
+          />
+        </>
+      )}
       <ReviewInstructor
         BottomSheetModalRef={ReviewInstructorModalRef}
         handleSheetChanges={handleReviewInstructorSheetChanges}
         handleClose={closeReviewInstructorActionSheet}
+        scheduleId={id}
+      />
+      <QrCodeSheet
+        BottomSheetModalRef={QrCodeModalRef}
+        handleSheetChanges={handleQrCodeSheetChanges}
+        handleClose={closeQrCodeActionSheet}
       />
     </View>
   );
@@ -151,6 +164,12 @@ const ClassDetails = () => {
         icon={<CalendarIcon />}
         title="Booking Successful"
         subtitle="1321233242"
+      />
+      <InfoRow
+        icon={<View className="size-6" />}
+        title="Lesson Number"
+        subtitle="1321233242"
+        className="-mt-3"
       />
     </View>
   );
@@ -195,6 +214,7 @@ const InstructorNote = ({ note }: { note: string }) => {
 };
 
 const ClassSummaryScreen = () => {
+  const { id } = useLocalSearchParams<{ id: string }>();
   const instructor = {
     name: "Charbel Doe",
     specialty: "Alpine Ski",
@@ -205,9 +225,9 @@ const ClassSummaryScreen = () => {
 
   return (
     <>
-      <ScreenHeader href="booking" title="Class Summary" />
+      <ScreenHeader href="/booking" title="Class Summary" />
       <ScrollView className="p-4">
-        <ActionButtons />
+        <ActionButtons id={id} />
         <Divider size={32} />
         <ClassDetails />
         <Divider size={32} />
