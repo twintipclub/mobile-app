@@ -19,6 +19,9 @@
       "bundleIdentifier": "com.youssefhlemdev.twintips",
       "config": {
         "googleMapsApiKey": "AIzaSyBTwmUHr3BdIDOlCDLCy9jgbihQT8mO9Bk"
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -26,7 +29,10 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "permissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
       "package": "com.softigital.twintips",
       "config": {
         "googleMaps": {

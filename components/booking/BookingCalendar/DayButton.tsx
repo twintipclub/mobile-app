@@ -1,20 +1,19 @@
 import React from "react";
 import { Text, TouchableOpacity } from "react-native";
+import dayjs from "dayjs";
 import { DayButtonProps } from "@/components/booking/BookingCalendar/types";
 
 const DayButton: React.FC<DayButtonProps> = ({
   dayInfo,
-  index,
   isSelected,
   onPress,
 }) => {
-  const isToday = index === 0;
+  const isToday = dayjs(dayInfo.date).isSame(dayjs(), "day");
 
   return (
     <TouchableOpacity
-      key={index}
-      onPress={() => onPress(index)}
-      className={`min-w-[40px] items-center justify-center rounded-lg p-2 ${
+      onPress={() => onPress(dayInfo.date)}
+      className={`min-w-[50px] h-[62px] items-center justify-center rounded-lg p-2 ${
         isSelected ? "bg-[#a5d4ef]" : ""
       }`}
     >

@@ -4,7 +4,9 @@ export interface AssessmentsResponse {
     id: number | string;
     attributes: {
       questions: Question[];
+      answers: [];
     };
+    relationships: [];
   };
 }
 

@@ -49,7 +49,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
   const { user } = useUser();
   const { data, isLoading, isError } = useApiQuery(
     ["children"],
-    getChildren(user?.id as number),
+    getChildren(),
   );
 
   const accounts = data
@@ -66,7 +66,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
     <ArrowPressable
       onPress={handleClose}
       title={`${item.firstName} ${item.lastName}`}
-      text={`Level ${item.level || 9}`}
+      text={`Level ${item.statistics?.currentLevel}`}
       className="bg-transparent"
       Icon={<Avatar source={getAvatarImage(item.avatar)} size={48} />}
       RightComponent={item.id === user?.id ? <CorrectIcon /> : <View />}

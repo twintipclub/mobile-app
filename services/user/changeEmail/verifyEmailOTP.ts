@@ -10,7 +10,7 @@ export const verifyEmailOTP = async ({
   email: string;
 }) => {
   // Call the API to verify the OTP
-  const response = await api<VerifyOTPResponse>("/user/confirm-new-email", {
+  const response = await api<VerifyOTPResponse>("/user/new-email/confirm", {
     method: "POST",
     body: JSON.stringify({ otp, newEmail: email }),
   });

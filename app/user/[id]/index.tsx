@@ -48,7 +48,7 @@ const User = () => {
           title={`${data.firstName} ${data.lastName}`}
           avatar={getAvatarImage(data?.avatar)}
         />
-        <UserStats statistics={data.statistics || {}} />
+        <UserStats statistics={data.statistics} />
         <UserInfo
           isCurrentUser={isCurrentUser}
           userData={isCurrentUser ? user : data}

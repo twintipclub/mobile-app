@@ -9,9 +9,13 @@ import Animated, {
 const SkillUpdate = ({
   title,
   initialValue,
+  onChangePercentage,
+
 }: {
   title: string;
   initialValue: number;
+  onChangePercentage?: (value: number) => void; // Accepts the new percentage value
+
 }) => {
   const [panValue, setPanValue] = useState(0); // State for the slider position
   const [sliderWidth, setSliderWidth] = useState(0); // State for slider width
@@ -24,7 +28,11 @@ const SkillUpdate = ({
       let newX = gestureState.moveX - sliderLeft;
       newX = Math.max(0, Math.min(newX, sliderWidth)); // Clamp the value between 0 and sliderWidth
       setPanValue(newX); // Update state value
-      console.log(newX);
+      const newPercentage = Math.round((newX / sliderWidth) * 100);
+      console.log(newPercentage);
+      if (onChangePercentage) {
+        onChangePercentage(newPercentage);
+      }
     },
   });
 

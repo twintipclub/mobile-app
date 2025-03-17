@@ -1,3 +1,4 @@
+import { NotificationsSettings } from "../notifications/settings/NotificationsSettings";
 import { Avatar } from "@/services/@types/Avatar";
 
 export interface ProfileResponse {
@@ -13,8 +14,9 @@ export interface ProfileResponse {
       district: string;
       city: string;
       address: string;
+      spokenLanguages?: string[] | string;
       statistics: {
-        currentLevel: number;
+        currentLevel: number | string;
         sessionsAttended: number;
         avgSessionDuration: string;
       };
@@ -27,6 +29,7 @@ export interface ProfileResponse {
         attributes: {
           phoneNumber: string;
           email: string;
+          settings: NotificationsSettings;
         };
         relationships: {
           profile: [];

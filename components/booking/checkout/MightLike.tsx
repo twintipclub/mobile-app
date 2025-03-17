@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import AnotherPurchaseCard from "@/components/booking/checkout/AnotherPurchaseCard";
 import { DownHillIcon } from "@/constants/icons";
 
@@ -9,20 +9,28 @@ const MightLike = () => {
       <Text className="text-black text-xl font-roboto-700 tracking-tight mb-4">
         You might like
       </Text>
-      <View className="flex flex-row items-center justify-center gap-4 ">
-        <AnotherPurchaseCard
-          title={"Renting Ski Equipement"}
-          price={100}
-          onPress={() => {}}
-          icon={<DownHillIcon />}
-        />
-        <AnotherPurchaseCard
-          title={"Snowboarding short lesson"}
-          price={50}
-          onPress={() => {}}
-          icon={<DownHillIcon />}
-        />
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex flex-row items-center justify-center gap-4 ">
+          <AnotherPurchaseCard
+            title={"Renting Ski Equipement"}
+            price={100}
+            onPress={() => {}}
+            icon={<DownHillIcon />}
+          />
+          <AnotherPurchaseCard
+            title={"Snowboarding short lesson"}
+            price={50}
+            onPress={() => {}}
+            icon={<DownHillIcon />}
+          />
+          <AnotherPurchaseCard
+            title={"Renting Ski Equipement"}
+            price={100}
+            onPress={() => {}}
+            icon={<DownHillIcon />}
+          />
+        </View>
+      </ScrollView>
     </View>
   );
 };

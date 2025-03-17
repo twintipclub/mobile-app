@@ -28,7 +28,7 @@ const ToggleButton: React.FC<ToggleButtonProps> = ({
   <TouchableOpacity
     onPress={onPress}
     className={cn(
-      "rounded-full px-4 py-2 items-center justify-center transition-colors",
+      "rounded-full px-4 py-3 items-center justify-center transition-colors",
       isSelected ? cn("bg-[#a5d4ef]", selectedClassName) : "",
       className,
     )}

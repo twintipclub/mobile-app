@@ -26,7 +26,7 @@ const SummaryFooter: React.FC<SummaryFooterProps> = ({ total = 300 }) => {
     BottomSheetModalRef.current?.close();
   };
   return (
-    <View className="bg-gray-100 py-4 px-6 border-t border-gray-300 mb-4 -mx-4">
+    <View className="bg-gray-100 py-4 px-6 border-t border-gray-300 mb-4">
       {/* Add Payment Method Row */}
       <View className="flex flex-row justify-between items-center mb-4">
         <View className="flex flex-row items-center">

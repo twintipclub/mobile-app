@@ -1,20 +1,42 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
+import { getLevelsSkills } from "@/services/user/level/getLevelsSkills";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { useUser } from "@/store/user-context";
 import { ArrowDownIcon } from "@/constants/icons";
 
-const SheetHeader = () => {
-  const [currentLevel, setCurrentLevel] = useState(5);
+type SheetHeaderProps = {
+  currentLevel: number;
+  handleCurrentLevelIndexChange: (newIndex: number) => void;
+};
+const SheetHeader = ({
+  currentLevel,
+  handleCurrentLevelIndexChange,
+}: SheetHeaderProps) => {
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
+  // const { user } = useUser();
+  const { data, isLoading, isError } = useApiQuery(
+    ["levels-skills"],
+    getLevelsSkills(2), // FIXME: user?.id as number instead of fixed 2
+  );
 
-  // Generate levels from 1 to 9
-  const levels = Array.from({ length: 9 }, (_, i) => i + 1);
+  if (isLoading) return <Loading />;
+
+  if (isError) return <Error />;
+
+  if (!data || data.length === 0) return <NoData text="No Levels Found!" />;
+
+  const levels = data;
 
   const toggleDropdown = () => {
     setIsDropdownVisible(!isDropdownVisible);
   };
 
   const selectLevel = (level: number) => {
-    setCurrentLevel(level);
+    handleCurrentLevelIndexChange(level);
     setIsDropdownVisible(false);
   };
 
@@ -25,7 +47,7 @@ const SheetHeader = () => {
         <Pressable onPress={toggleDropdown}>
           <View className="flex flex-row items-center justify-start gap-1">
             <Text className="text-lg font-roboto-700">
-              Level {currentLevel}
+              Level {currentLevel + 1}
             </Text>
             <ArrowDownIcon color="#000" />
           </View>
@@ -36,12 +58,12 @@ const SheetHeader = () => {
         <View className="absolute top-full right-0 mt-2 w-24 bg-white border border-gray-200 rounded-lg shadow-md">
           {levels.map((level) => (
             <Pressable
-              key={level}
-              onPress={() => selectLevel(level)}
+              key={level.id}
+              onPress={() => selectLevel(level.rank - 1)}
               className="p-2 border-b border-gray-100 last:border-b-0"
             >
               <Text className="text-center text-lg font-roboto-500">
-                Level {level}
+                Level {level.rank}
               </Text>
             </Pressable>
           ))}

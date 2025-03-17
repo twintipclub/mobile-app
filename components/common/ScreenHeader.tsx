@@ -8,17 +8,24 @@ const ScreenHeader = ({
   href,
   title,
   className,
+  titleClassName,
 }: {
   href: LinkProps["href"];
   title: string;
   className?: string;
+  titleClassName?: string;
 }) => {
   return (
     <View className={cn(`flex items-start justify-start gap-4 p-4`, className)}>
       <Link href={href}>
         <ChevronLeftIcon />
       </Link>
-      <Text className={`text-[32px] font-roboto-700 font-bold text-black`}>
+      <Text
+        className={cn(
+          `text-[32px] font-roboto-700 font-bold text-black`,
+          titleClassName,
+        )}
+      >
         {title}
       </Text>
     </View>

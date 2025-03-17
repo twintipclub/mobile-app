@@ -3,6 +3,7 @@ import { ProfileResponse } from "@/services/profile/ProfileResponse";
 export const mapProfileResponseToUserProfile = (
   profileResponse: ProfileResponse,
 ): Partial<User> => {
+  console.log(profileResponse);
   try {
     const mappedData = {
       phone: profileResponse.data.attributes.phoneNumber,
@@ -14,6 +15,10 @@ export const mapProfileResponseToUserProfile = (
       nationality: profileResponse.data.attributes.nationality || "",
       homeDistrict: profileResponse.data.attributes.district || "",
       homeCity: profileResponse.data.attributes.city || "",
+      spokenLanguages:
+        typeof profileResponse.data.attributes.spokenLanguages === "string"
+          ? profileResponse.data.attributes.spokenLanguages
+          : profileResponse.data.attributes.spokenLanguages?.join(", "),
       homeAddress: profileResponse.data.attributes.address || "",
       avatar: {
         original:
@@ -29,8 +34,6 @@ export const mapProfileResponseToUserProfile = (
           profileResponse.data.attributes.statistics.avgSessionDuration,
       },
     };
-
-    console.log("ma[[", mappedData);
     return mappedData;
   } catch (error) {
     console.log("data access error", error);
@@ -44,6 +47,7 @@ export const mapProfileResponseToUserProfile = (
       nationality: "",
       homeDistrict: "",
       homeCity: "",
+      spokenLanguages: "",
       homeAddress: "",
       avatar: null,
       statistics: {

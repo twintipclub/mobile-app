@@ -8,8 +8,13 @@ export interface GetChildrenResponse {
       gender: string;
       firstname: string;
       lastname: string;
-      spokenLanguages: string;
+      spokenLanguages: string[] | string;
       school: string;
+      statistics: {
+        currentLevel: string | number;
+        sessionsAttended: number;
+        avgSessionDuration: string;
+      };
     };
     relationships: {
       avatar?: Avatar;

@@ -6,6 +6,7 @@ export interface Booking {
   instructorName?: string;
   instructorLanguages?: string[];
   slope: string;
+  
 }
 
 export interface BookedSession {

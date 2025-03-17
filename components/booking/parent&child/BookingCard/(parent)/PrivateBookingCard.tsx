@@ -134,7 +134,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
 
   return (
     <View
-      className={`relative mb-4 rounded-3xl p-4 ${
+      className={`relative mb-4 rounded-3xl p-4 border-2 ${
         isSummary
           ? "bg-[#F5F5F5]"
           : isOverlapping
@@ -142,7 +142,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             : isSelected && !isPaid
               ? "bg-[#a5d4ef]"
               : "bg-white"
-      }`}
+      } ${isModifying && isPaid ? "border-black" : "border-transparent"}`}
     >
       {/* Badge or Favorite Heart */}
       {isSelected || isOverlapping || isPaid ? (
@@ -160,9 +160,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           {isSummary ? (
             <RemoveSessionButton sessionId={booking.id} />
           ) : (
-            <Text
-              className={`font-medium font-roboto-500 ${isModifying ? "text-black/40" : "text-black"}`}
-            >
+            <Text className={`font-medium font-roboto-500 text-black`}>
               {getBadgeText()}
             </Text>
           )}

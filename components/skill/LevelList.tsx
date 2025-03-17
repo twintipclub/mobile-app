@@ -1,5 +1,5 @@
-import React from "react";
-import { FlatList, ListRenderItem, View } from "react-native";
+import { Fragment } from "react";
+import { View } from "react-native";
 import { Level } from "@/lib/mappers/user/mapLevelsSkillsResponseToLevelsSkills";
 import Divider from "@/components/common/Divider";
 import LevelItem from "@/components/skill/LevelItem";
@@ -14,26 +14,20 @@ const LevelList = ({ levels, onCurrentLevelIndexChange }: LevelListProps) => {
     onCurrentLevelIndexChange(levelIndex);
   };
 
-  const renderItem: ListRenderItem<Level> = ({ item, index }) => (
-    <LevelItem
-      level={item.rank}
-      progress={item.levelProgress}
-      onSwitchPress={handleSwitchPress(index)}
-    />
-  );
-
-  const ItemSeparator = () => <Divider className="mx-4" />;
-
   return (
-    <View className={`mx-4 mb-28 mt-8 flex-1 rounded-xl bg-white`}>
-      <FlatList
-        data={levels}
-        renderItem={renderItem}
-        ItemSeparatorComponent={ItemSeparator}
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        keyExtractor={(item) => `${item.id}`}
-      />
+    <View
+      className={`mx-4 mb-28 mt-8 flex-1 rounded-xl bg-white p-5 flex gap-4`}
+    >
+      {levels.map((level, index) => (
+        <Fragment key={level.id}>
+          <LevelItem
+            level={level.rank}
+            progress={level.levelProgress}
+            onSwitchPress={handleSwitchPress(index)}
+          />
+          {levels.length - 1 !== index && <Divider />}
+        </Fragment>
+      ))}
     </View>
   );
 };

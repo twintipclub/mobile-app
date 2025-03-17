@@ -11,7 +11,7 @@ import { PlusIcon } from "@/constants/icons";
 
 export default function ChildrenProfilesSection() {
   const { user } = useUser();
-  const { data } = useApiQuery(["children"], getChildren(user?.id as number));
+  const { data } = useApiQuery(["children"], getChildren());
 
   return (
     <SectionContainer title="Child Profile">
@@ -19,7 +19,7 @@ export default function ChildrenProfilesSection() {
         <View key={`child-${child.id}`}>
           <ArrowPressable
             title={child.firstName}
-            text={`Level ${child?.level || 5}`}
+            text={`Level ${child.statistics?.currentLevel}`}
             Icon={
               <Image
                 source={getAvatarImage(child.avatar)}
@@ -32,7 +32,7 @@ export default function ChildrenProfilesSection() {
             onPress={() => {
               router.push({
                 pathname: "/user/[id]",
-                params: { id: child.id },
+                params: { id: child.id as number },
               });
             }}
           />

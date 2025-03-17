@@ -6,7 +6,11 @@ import BookingSchedule from "@/components/home/HomeHeader/(teacher)/BookingSched
 import GradientBackground from "@/components/home/HomeHeader/(teacher)/GradientBackground";
 import QrCodeScanner from "@/components/home/HomeHeader/(teacher)/QrCodeScanner";
 import LinkItem from "@/components/home/LinkItem";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
 import QrCodeSheet from "../(teacher)/QrCodeSheet";
+import { getACtiveBooking } from "@/services/booking/getActiveBooking";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { useUser } from "@/store/user-context";
 import { CalendarIcon, PebbleIcon, QRCodeIcon } from "@/constants/icons";
 
@@ -39,6 +43,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const closeScanner = () => {
     setScannerVisible(false);
   };
+
+  const { data, isLoading, isError } = useApiQuery(
+    ["active-booking"],
+    getACtiveBooking,
+  );
+  if (isLoading) return <Loading />;
+
+  if (!data || isError) return <Error />;
 
   const UnBookedHomeHeader = () => (
     <>
@@ -100,7 +112,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             width: width - 28,
           }}
         >
-          <BookingSchedule />
+          {data && <BookingSchedule activeBooking={data} />}
         </View>
       </GradientBackground>
       {userStatus !== "review" && (
@@ -127,7 +139,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
 
   return (
     <>
-      {booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
+      {data ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
       <Modal visible={scannerVisible} animationType="slide">
         <QrCodeScanner onClose={closeScanner} />
       </Modal>

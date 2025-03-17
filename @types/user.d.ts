@@ -59,7 +59,7 @@ interface ChildUser {
   parents?: ParentUser[];
   avatar: ImageURLs | null;
   statistics: {
-    currentLevel: number;
+    currentLevel: number | string;
     sessionsAttended: number;
     avgSessionDuration: string;
   };

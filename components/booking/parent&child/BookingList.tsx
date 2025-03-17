@@ -1,10 +1,15 @@
 import React from "react";
 import { FlatList } from "react-native";
+import { Dayjs } from "dayjs";
 import { BookingCard as ChildBookingCard } from "@/components/booking/parent&child/BookingCard/(child)/BookingCard";
 import { PrivateBookingCard as ChildPrivateBookingCard } from "@/components/booking/parent&child/BookingCard/(child)/PrivateBookingCard";
 import { BookingCard as ParentBookingCard } from "@/components/booking/parent&child/BookingCard/(parent)/BookingCard";
 import { PrivateBookingCard as ParentPrivateBookingCard } from "@/components/booking/parent&child/BookingCard/(parent)/PrivateBookingCard";
 import { Booking } from "@/components/booking/parent&child/booking-types";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import NoSessions from "../NoSessions";
+import { getBookableSlots } from "@/services/booking/getBookableSlots";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
@@ -21,7 +26,15 @@ const CardComponentMap = {
   },
 };
 
-const BookingList = ({ isSummary }: { isSummary?: boolean }) => {
+const BookingList = ({
+  isSummary,
+  searchQuery,
+  selectedDate,
+}: {
+  isSummary?: boolean;
+  searchQuery?: string;
+  selectedDate: Dayjs;
+}) => {
   const {
     addSession,
     isBookingSelected,
@@ -32,9 +45,9 @@ const BookingList = ({ isSummary }: { isSummary?: boolean }) => {
   const { user } = useUser();
   const {
     data: children,
-    isLoading,
-    isError,
-  } = useApiQuery(["children"], getChildren(user?.id as number));
+    // isLoading,
+    // isError,
+  } = useApiQuery(["children"], getChildren());
 
   // Select the CardComponent using bracket notation
   const CardComponent =
@@ -42,15 +55,32 @@ const BookingList = ({ isSummary }: { isSummary?: boolean }) => {
     user.role !== "coach" &&
     CardComponentMap[user.role][bookingType];
 
-  const preparedBookingData = isSummary
-    ? bookings[bookingType].filter((booking) =>
-        bookedSessions.some((session) => session.bookingId === booking.id),
-      )
-    : bookings[bookingType];
+  const { data, isLoading, isError } = useApiQuery(
+    ["bookable-slots", selectedDate.toString(), bookingType],
+    () =>
+      // TODO send the actual Date and type
+      getBookableSlots({
+        date: selectedDate.format("YYYY-MM-DD"),
+        type: bookingType.toLocaleLowerCase(),
+      }),
+  );
 
-  return (
+  if (isLoading) return <Loading />;
+
+  if (!data || isError) return <Error />;
+  const bookableSlots: Booking[] = data.map((slot) => ({
+    id: slot.id as string,
+    title: slot.title as string,
+    timing: slot.timing,
+    price: slot.price as number,
+    instructorName: slot.instructorName,
+    instructorLanguages: slot.instructorLanguages,
+    slope: slot.slope as string,
+  }));
+
+  return data.length > 0 ? (
     <FlatList
-      data={preparedBookingData}
+      data={bookableSlots}
       keyExtractor={(item) => item.id}
       contentContainerStyle={{
         padding: isSummary ? 0 : 16,
@@ -73,124 +103,9 @@ const BookingList = ({ isSummary }: { isSummary?: boolean }) => {
         );
       }}
     />
+  ) : (
+    <NoSessions showGoToAvailability={false} />
   );
 };
 
 export default BookingList;
-
-const bookings: {
-  [key: string]: Booking[];
-} = {
-  Group: [
-    {
-      id: "1",
-      title: "Alpine Ski",
-      timing: "8am to 4pm",
-      price: 50,
-      instructorName: "Charbel Doe",
-      instructorLanguages: ["English", "French"],
-      slope: "Refuge",
-    },
-    {
-      id: "2",
-      title: "Mountain Hike",
-      timing: "9am to 5pm",
-      price: 70,
-      // instructorName: "Jane Smith",
-      // instructorLanguages: ["Spanish", "English"],
-      slope: "TBF",
-    },
-    {
-      id: "3",
-      title: "Surfing Lessons",
-      timing: "10am to 6pm",
-      price: 90,
-      instructorName: "John Doe",
-      instructorLanguages: ["English"],
-      slope: "TBD",
-    },
-    {
-      id: "4",
-      title: "Alpine Ski",
-      timing: "8am to 4pm",
-      price: 50,
-      instructorName: "Charbel Doe",
-      instructorLanguages: ["English", "French"],
-      slope: "TBD",
-    },
-    {
-      id: "5",
-      title: "Mountain Hike",
-      timing: "9am to 5pm",
-      price: 70,
-      instructorName: "Jane Smith",
-      instructorLanguages: ["Spanish", "English"],
-      slope: "Refuge",
-    },
-    {
-      id: "6",
-      title: "Surfing Lessons",
-      timing: "10am to 6pm",
-      price: 90,
-      instructorName: "John Doe",
-      instructorLanguages: ["English"],
-      slope: "Refuge",
-    },
-  ],
-  Private: [
-    {
-      id: "1",
-      title: "Alpine Ski",
-      timing: "8am to 4pm",
-      price: 50,
-      instructorName: "Charbel Doe",
-      instructorLanguages: ["English", "French"],
-      slope: "Refuge",
-    },
-    {
-      id: "2",
-      title: "Mountain Hike",
-      timing: "9am to 5pm",
-      price: 70,
-      instructorName: "Jane Smith",
-      instructorLanguages: ["Spanish", "English"],
-      slope: "TBF",
-    },
-    {
-      id: "3",
-      title: "Surfing Lessons",
-      timing: "10am to 6pm",
-      price: 90,
-      instructorName: "John Doe",
-      instructorLanguages: ["English"],
-      slope: "TBD",
-    },
-    {
-      id: "4",
-      title: "Alpine Ski",
-      timing: "8am to 4pm",
-      price: 50,
-      instructorName: "Charbel Doe",
-      instructorLanguages: ["English", "French"],
-      slope: "TBD",
-    },
-    {
-      id: "5",
-      title: "Mountain Hike",
-      timing: "9am to 5pm",
-      price: 70,
-      instructorName: "Jane Smith",
-      instructorLanguages: ["Spanish", "English"],
-      slope: "Refuge",
-    },
-    {
-      id: "6",
-      title: "Surfing Lessons",
-      timing: "10am to 6pm",
-      price: 90,
-      instructorName: "John Doe",
-      instructorLanguages: ["English"],
-      slope: "Refuge",
-    },
-  ],
-};

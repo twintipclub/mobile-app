@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import ScreenHeader from "@/components/common/ScreenHeader";
 import LevelList from "@/components/skill/LevelList";
 import LevelProgress from "@/components/skill/LevelProgress";
@@ -32,18 +32,20 @@ const Skills = () => {
   const currentLevel = data[currentLevelIndex];
 
   return (
-    <View className="flex-1">
-      <ScreenHeader href=".." title="Level Progress" />
-      <LevelProgress currentLevel={currentLevel} />
-      <LevelList
-        levels={data}
-        onCurrentLevelIndexChange={handleCurrentLevelIndexChange}
-      />
+    <>
+      <ScrollView className="flex-1">
+        <ScreenHeader href=".." title="Level Progress" />
+        <LevelProgress currentLevel={currentLevel} />
+        <LevelList
+          levels={data}
+          onCurrentLevelIndexChange={handleCurrentLevelIndexChange}
+        />
+      </ScrollView>
       <SkillBottomSheet
         skills={currentLevel.skills}
         completedSkillsCount={currentLevel.completedSkillsCount}
       />
-    </View>
+    </>
   );
 };
 

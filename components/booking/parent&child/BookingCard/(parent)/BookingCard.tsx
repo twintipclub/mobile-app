@@ -110,7 +110,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
 
   return (
     <Pressable
-      className={`relative mb-4 rounded-3xl p-4 ${
+      className={`relative mb-4 rounded-3xl p-4 border-2 ${
         isSummary
           ? "bg-[#F5F5F5]"
           : isOverlapping
@@ -118,7 +118,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             : isSelected && !isPaid
               ? "bg-[#a5d4ef]"
               : "bg-white"
-      } `}
+      } ${isModifying && isPaid ? "border-black" : "border-transparent"}`}
       onPress={isPaid && !isModifying ? handleGoToClassSummary : undefined}
     >
       {/* Badge */}
