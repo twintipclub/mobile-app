@@ -1,11 +1,11 @@
 import React from "react";
 import { FlatList, ListRenderItem, useWindowDimensions } from "react-native";
-import { GalleryImage } from "@/components/gallery/GalleryImage";
+import { GalleryMedia } from "@/components/gallery/GalleryMedia";
 import { ImageItem } from "./types";
 
 interface GalleryGridProps {
   images?: ImageItem[];
-  onImagePress: (image: ImageURLs) => void;
+  onImagePress: (image: GalleryURLs) => void;
 }
 
 export const GalleryGrid: React.FC<GalleryGridProps> = ({
@@ -16,13 +16,12 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({
   const imageWidth = (width - 28) / 3;
 
   const renderGalleryItem: ListRenderItem<ImageItem> = ({ item }) => (
-    <GalleryImage
+    <GalleryMedia
       uri={item.url.thumbnail}
       width={imageWidth}
       onPress={() => onImagePress(item.url)}
     />
   );
-
   return (
     <FlatList<ImageItem>
       className="flex-1"

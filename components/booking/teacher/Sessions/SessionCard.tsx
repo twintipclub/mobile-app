@@ -14,6 +14,7 @@ export interface Session {
   meetingPoint: string;
   studentsNum: number;
   classType: string;
+  date?: string;
 }
 
 interface Props {
@@ -57,7 +58,7 @@ export default function SessionCard({
       <Stats
         meetingPoint={session.meetingPoint}
         studentsNum={session.studentsNum}
-        classType={session.classType}
+        classType={session.classType.split(" ")[0]}
       />
 
       {!withoutAction && (

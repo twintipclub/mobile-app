@@ -4,7 +4,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
-import ImagePicker from "@/components/form/ImagePicker";
+import ImagePicker from "@/components/form/GalleryPicker";
 import InputField from "@/components/form/InputField";
 import Button from "@/components/ui/Button";
 

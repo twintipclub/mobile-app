@@ -11,8 +11,6 @@ export async function api<T>(
 
   const headers: HeadersInit = isFormData
     ? {
-        Accept: "application/json",
-        "Content-Type": "multipart/form-data",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       }
@@ -32,8 +30,10 @@ export async function api<T>(
   if (!response.ok) {
     const errorBody = await response.json();
     console.log("errorBody", errorBody);
-    throw new Error(errorBody.message || "An error occurred");
+    throw new Error(errorBody || "An error occurred");
   }
 
-  return response.json();
+  const data = await response.json();
+
+  return data;
 }

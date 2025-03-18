@@ -1,21 +1,22 @@
 import { useMemo } from "react";
+import dayjs from "dayjs";
 import { DayInfo } from "@/components/booking/BookingCalendar/types";
+
+const DAYS_NUM = 30;
 
 export const useCalendarDays = () => {
   return useMemo(() => {
-    const today = new Date();
+    const today = dayjs();
     const nextDays: DayInfo[] = [];
 
-    let currentDate = new Date(today);
-    while (nextDays.length < 6) {
+    let currentDate = today;
+    while (nextDays.length < DAYS_NUM) {
       nextDays.push({
-        date: new Date(currentDate),
-        dayNumber: currentDate.getDate(),
-        dayName: currentDate
-          .toLocaleDateString("en-US", { weekday: "short" })
-          .charAt(0),
+        date: currentDate,
+        dayNumber: currentDate.date(),
+        dayName: currentDate.format("ddd").charAt(0),
       });
-      currentDate.setDate(currentDate.getDate() + 1);
+      currentDate = currentDate.add(1, "day");
     }
 
     return nextDays;

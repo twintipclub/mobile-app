@@ -12,7 +12,7 @@ const Notifications = () => {
   const { user } = useUser();
   const { data } = useApiQuery(
     ["notification", `${user?.id}`],
-    getNotifications(user?.id as number | string),
+    getNotifications(),
   );
   return (
     <>

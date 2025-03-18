@@ -49,7 +49,7 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
       try {
         markSessionsAsPaid();
         handleClose();
-        router.push("/successful");
+        router.replace("/successful");
         resolve(); // Resolve the promise after successful execution
       } catch (error) {
         reject(error); // Reject if any of the functions throw an error

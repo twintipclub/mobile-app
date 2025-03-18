@@ -22,29 +22,34 @@ export const StatItem = ({
 const Divider = () => <View className="h-12 w-px bg-[#cccccc]" />;
 
 type UserStatsProps = {
-  statistics: {
-    currentLevel?: number;
-    sessionsAttended?: number;
-    avgSessionDuration?: string;
-    rating?: number;
-    expertise?: number;
-    classGiven?: string;
-  };
+  statistics?:
+    | {
+        rating: number;
+        expertise: number;
+        classGiven: string;
+      }
+    | {
+        currentLevel: number | string;
+        sessionsAttended: number;
+        avgSessionDuration: string;
+      };
 };
 
 const UserStats = ({ statistics }: UserStatsProps) => {
   const { user } = useUser();
 
+  if (!statistics) return null;
+
   return (
     <View className="flex-row items-center gap-1 px-4">
       {user?.role === "coach" ? (
-        <StatItem label="Rating" value="4.0" />
+        <StatItem label="Rating" value={statistics?.rating} />
       ) : (
         <StatItem label="Level" value={statistics?.currentLevel || 0} />
       )}
       <Divider />
       {user?.role === "coach" ? (
-        <StatItem label="Expertise" value="Alpine" />
+        <StatItem label="Expertise" value={statistics?.expertise} />
       ) : (
         <StatItem
           label="Ski Sessions"
@@ -53,7 +58,7 @@ const UserStats = ({ statistics }: UserStatsProps) => {
       )}
       <Divider />
       {user?.role === "coach" ? (
-        <StatItem label="Classes given" value="50" />
+        <StatItem label="Classes given" value={statistics?.classGiven} />
       ) : (
         <StatItem
           label="Average Session"

@@ -18,6 +18,7 @@ const VideoPlayer = () => {
     videoRef.current.presentFullscreenPlayer();
   }, []);
 
+
   return (
     <View className="flex-1 bg-black">
       <View className="bg-white">

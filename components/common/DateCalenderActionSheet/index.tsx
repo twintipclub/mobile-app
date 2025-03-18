@@ -33,7 +33,9 @@ export default forwardRef(function DateCalenderActionSheet(
     <ActionSheet
       BottomSheetModalRef={ref}
       handleSheetChanges={() => {}}
-      snapPoints={[pickerProps.mode === "range" ? "75%" : "68%", "100%"]}
+      snapPoints={[pickerProps.mode === "range" ? "72%" : "65%", "100%"]}
+      contentClassName="pt-1"
+      handleIndicatorStyle={{ display: "none" }}
     >
       <ActionSheetTitle
         title={title}

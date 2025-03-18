@@ -14,17 +14,26 @@ interface Profile {
   address: string;
 }
 
-export const patchProfile = async ({
-  id,
-  profile,
-}: {
-  id: number;
-  profile: Profile;
-}) => {
-  const response = await api<ProfileResponse>(`/profiles/${id}`, {
+export const patchProfile = async ({ profile }: { profile: Profile }) => {
+  const response = await api<ProfileResponse>(`/me`, {
     method: "PUT",
-    body: JSON.stringify({ data: { attributes: profile } }),
+    body: JSON.stringify({ data: profile }),
   });
 
   return mapProfileResponseToUserProfile(response);
 };
+
+// export const patchProfile = async ({
+//   id,
+//   profile,
+// }: {
+//   id: number;
+//   profile: Profile;
+// }) => {
+//   const response = await api<ProfileResponse>(`/profiles/${id}`, {
+//     method: "PUT",
+//     body: JSON.stringify({ data: profile }),
+//   });
+
+//   return mapProfileResponseToUserProfile(response);
+// };

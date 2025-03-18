@@ -1,14 +1,15 @@
+import { Dayjs } from "dayjs";
+
 export interface DayInfo {
-  date: Date;
+  date: Dayjs;
   dayNumber: number;
   dayName: string;
 }
 
 export interface DayButtonProps {
   dayInfo: DayInfo;
-  index: number;
   isSelected: boolean;
-  onPress: (index: number) => void;
+  onPress: (date: Dayjs) => void;
 }
 
 export interface DateRange {

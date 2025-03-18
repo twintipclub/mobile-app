@@ -20,7 +20,7 @@ export const EmptyFooter: React.FC<{
 
   return (
     <View
-      className={cn("flex-row items-center gap-3 rounded-full p-4", className)}
+      className={cn("flex-row items-center gap-3 rounded-full mx-4", className)}
     >
       <ToggleButtonsGroup
         value={bookingType}
@@ -44,7 +44,7 @@ const ConfirmFooter: React.FC = () => {
   };
 
   return (
-    <View className="bg-white px-4 pb-4">
+    <View className="bg-white px-4">
       <TwinButton onPress={handleConfirm}>Confirm Change</TwinButton>
     </View>
   );
@@ -59,11 +59,11 @@ const BasketFooter: React.FC = () => {
 
   return (
     <Pressable
-      className="bg-[#0471AF] p-2 gap-4 rounded-3xl mx-4 flex flex-row justify-between items-center"
+      className="bg-[#0471AF] py-3 pl-2 pr-4 gap-4 rounded-full mx-4 flex flex-row justify-between items-center"
       onPress={handlePress}
     >
       <View className="flex-row items-center gap-4">
-        <View className="bg-[#A5D3EF] rounded-full w-8 h-8 flex justify-center items-center">
+        <View className="bg-[#A5D3EF] rounded-full size-8 flex justify-center items-center">
           <Text className="text-center text-sm font-medium">
             {bookedSessions.length}
           </Text>
@@ -84,24 +84,29 @@ const TOGGLE_BUTTONS_ITEMS = [
 ];
 
 const BookingFooter: React.FC = () => {
-  const { bookedSessions, hasFullDayOverlap, isModifying } = useBooking();
+  const { bookedSessions, hasFullDayOverlap, isModifying, bookingType } =
+    useBooking();
 
   // First check if we're in modifying mode
-  if (isModifying) {
-    return <ConfirmFooter />;
-  }
+  // if (isModifying) {
+  //   return <ConfirmFooter />;
+  // }
 
   // Otherwise, show either EmptyFooter or BasketFooter based on existing conditions
   return (
-    <>
-      {bookedSessions.length === 0 ||
-      bookedSessions.every((session) => session.paid || session.isPending) ||
-      hasFullDayOverlap() ? (
+    <View
+      className={`absolute ${bookingType === "Private" ? "bottom-[10px]" : "bottom-[10px]"} inset-x-0`}
+    >
+      {isModifying ? (
+        <ConfirmFooter />
+      ) : bookedSessions.length === 0 ||
+        bookedSessions.every((session) => session.paid || session.isPending) ||
+        hasFullDayOverlap() ? (
         <EmptyFooter />
       ) : (
         <BasketFooter />
       )}
-    </>
+    </View>
   );
 };
 

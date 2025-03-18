@@ -28,7 +28,7 @@ const UserBanner = ({ title, avatar }: UserBannerProps) => {
         >
           <TitleHeader
             title={title}
-            className="ps-4 pt-[55px]"
+            className="ps-4 pt-[24px]"
             onGoBack={handleGoBack}
           />
         </LinearGradient>

@@ -1,3 +1,4 @@
+import { NotificationsSettings } from "../notifications/settings/NotificationsSettings";
 import { Avatar } from "./Avatar";
 
 export interface VerifyOTPResponse {
@@ -5,8 +6,11 @@ export interface VerifyOTPResponse {
     type: "user" | "athlete" | "coach"; // TODO: add user type
     id: number;
     attributes: {
-      phoneNumber?: string;
-      email?: string;
+      phoneNumber: string;
+      email: string | null;
+      email_verified_at: string | null;
+      phone_verified_at: string;
+      settings: NotificationsSettings;
     };
     relationships: {
       profile: {
@@ -17,6 +21,7 @@ export interface VerifyOTPResponse {
           lastname: string | null;
           email: string | null;
           phoneNumber: string | null;
+          spokenLanguages: string | null;
           nationality: string | null;
           district: string | null;
           city: string | null;

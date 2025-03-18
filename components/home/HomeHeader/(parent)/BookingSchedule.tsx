@@ -1,21 +1,26 @@
 import React from "react";
 import { Text, View } from "react-native";
+import { ACtiveBooking } from "@/lib/mappers/booking/mapActiveBookingResponseToActiveBooking";
 import { ClassIcon, InstructorIcon, MeetingPointIcon } from "@/constants/icons";
 
-const BookingSchedule = () => {
+const BookingSchedule = ({
+  activeBooking,
+}: {
+  activeBooking: ACtiveBooking;
+}) => {
   return (
     <View className="w-full rounded-lg bg-white p-4 shadow-md">
       <View className="mb-4 flex items-start">
         <Text className="mb-1 text-lg font-roboto-500 font-medium tracking-tight text-black">
-          Tomorrow
+          {activeBooking.day}
         </Text>
         <View className="mt-2 w-full flex-row items-center justify-between gap-4">
           <Text className="text-3xl font-roboto-700 font-bold tracking-tight text-black">
-            8:00 AM
+            {activeBooking.startTime}
           </Text>
           <View className="mx-2 h-0.5 flex-1 bg-[#d9d9d9]" />
           <Text className="text-3xl font-roboto-700 font-bold tracking-tight text-black">
-            4:00 PM
+            {activeBooking.endTime}
           </Text>
         </View>
       </View>
@@ -29,7 +34,7 @@ const BookingSchedule = () => {
             Meeting point
           </Text>
           <Text className="text-lg font-roboto-700 font-bold tracking-tight text-black">
-            Refuge
+            {activeBooking.startTime}
           </Text>
         </View>
 
@@ -41,7 +46,7 @@ const BookingSchedule = () => {
             Instructor
           </Text>
           <Text className="text-lg font-bold font-roboto-700 tracking-tight text-black">
-            Charbel
+            {activeBooking.instructor}
           </Text>
         </View>
 
@@ -53,7 +58,7 @@ const BookingSchedule = () => {
             Class
           </Text>
           <Text className="text-lg font-bold font-roboto-700 tracking-tight text-black">
-            Private
+            {activeBooking.type}
           </Text>
         </View>
       </View>

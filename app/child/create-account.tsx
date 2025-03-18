@@ -53,7 +53,6 @@ export default function CreateAccount() {
   const handleSubmit = (values: FormValues) => {
     mutate(
       {
-        parentId: user?.id,
         child: {
           firstname: values.firstName,
           lastname: values.lastName,

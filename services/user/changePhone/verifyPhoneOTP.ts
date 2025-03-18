@@ -10,7 +10,7 @@ export const verifyPhoneOTP = async ({
   phone: string;
 }) => {
   // Call the API to verify the OTP
-  const response = await api<VerifyOTPResponse>("/auth/otp", {
+  const response = await api<VerifyOTPResponse>("/user/new-phone/confirm", {
     method: "POST",
     body: JSON.stringify({ otp, newPhone: phone }),
   });

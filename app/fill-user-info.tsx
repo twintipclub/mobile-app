@@ -60,7 +60,6 @@ export default function FillUserInfo() {
   const handleSubmit = (values: FormValues) => {
     mutate(
       {
-        id: user?.id || -1,
         profile: {
           firstname: values.firstName,
           lastname: values.lastName,
@@ -70,7 +69,7 @@ export default function FillUserInfo() {
           district: values.homeDistrict || "",
           city: values.homeCity || "",
           address: values.homeAddress || "",
-        },
+        }
       },
       {
         onSuccess: (data) => {

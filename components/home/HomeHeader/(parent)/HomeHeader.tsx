@@ -10,6 +10,10 @@ import SessionCard from "@/components/home/HomeHeader/(parent)/SessionCard";
 import LinkItem from "@/components/home/LinkItem";
 import ProfileProgress from "@/components/home/ProfileProgress/ProfileProgress";
 import HeaderSection from "@/components/home/ProfileProgress/parts/HeaderSection";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import { getACtiveBooking } from "@/services/booking/getActiveBooking";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
 import {
@@ -44,6 +48,15 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const closeActionSheet = () => {
     BottomSheetModalRef.current?.close();
   };
+
+  const { data, isLoading, isError } = useApiQuery(
+    ["active-booking"],
+    getACtiveBooking,
+  );
+
+  if (isLoading) return <Loading />;
+
+  if (!data || isError) return <Error />;
 
   const UnBookedHomeHeader = () => (
     <>
@@ -100,11 +113,13 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             <PebbleIcon />
           </Link>
         </View>
+
+        {/* active Booking  */}
         <View
           className="mx-4"
           style={{ transform: [{ translateY: -65 }], width: width - 28 }}
         >
-          <BookingSchedule />
+          {data && <BookingSchedule activeBooking={data} />}
         </View>
       </GradientBackground>
       <View
@@ -134,5 +149,5 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     </>
   );
 
-  return booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
+  return data ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
 };

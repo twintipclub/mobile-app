@@ -9,7 +9,8 @@ import {
 } from "react";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getProfile } from "@/services/profile/getProfile";
+import { getMe } from "@/services/profile/getMe";
+// import { getProfile } from "@/services/profile/getProfile";
 import { useApiMutation } from "@/hooks/useApiMutation";
 
 // Types remain the same
@@ -51,7 +52,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const { mutate } = useApiMutation({
     mutationKey: ["current-user"],
-    mutationFn: getProfile,
+    mutationFn: getMe,
   });
 
   const resetUser = () => {
@@ -70,7 +71,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         if (storedToken && storedId) {
           router.replace("/splash-screen");
           mutate(
-            { id: JSON.parse(storedId) },
+            {},
             {
               onSuccess: (data) => {
                 patchUser({

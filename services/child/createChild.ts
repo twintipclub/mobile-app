@@ -18,6 +18,11 @@ interface ChildResponse {
       lastname: string;
       spokenLanguages: string;
       school: string;
+      statistics: {
+        currentLevel: string | number;
+        sessionsAttended: number;
+        avgSessionDuration: string;
+      };
     };
     relationships: {
       parents: Parent[];
@@ -40,16 +45,25 @@ interface Parent {
   };
 }
 
-export const createChild = async ({
-  parentId,
-  child,
-}: {
-  parentId: number;
-  child: Child;
-}) => {
-  const response = await api<ChildResponse>(`/profiles/${parentId}/athletes`, {
+// export const createChild = async ({
+//   parentId,
+//   child,
+// }: {
+//   parentId: number;
+//   child: Child;
+// }) => {
+//   const response = await api<ChildResponse>(`/profiles/${parentId}/athletes`, {
+//     method: "POST",
+//     body: JSON.stringify({ data: child }),
+//   });
+
+//   return response;
+// };
+
+export const createChild = async ({ child }: { child: Child }) => {
+  const response = await api<ChildResponse>(`/me/athletes`, {
     method: "POST",
-    body: JSON.stringify({ data: { attributes: child } }),
+    body: JSON.stringify({ data: child }),
   });
 
   return response;

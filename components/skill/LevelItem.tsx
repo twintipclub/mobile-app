@@ -16,7 +16,7 @@ const LevelItem: React.FC<LevelItemProps> = ({
   starColor = "#0471AF",
 }) => {
   return (
-    <View className={`flex-row items-center justify-between p-4`}>
+    <View className={`flex-row items-center justify-between`}>
       {/* Left Section */}
       <View className="flex-row items-start gap-2">
         {/* Star Icon Container */}
