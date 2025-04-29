@@ -10,13 +10,13 @@ const HOME_SECTIONS_MAP = {
   user: {
     booked: (
       <>
-        <ParentGoodToKnow />
+        {/* <ParentGoodToKnow /> */}
         <ParentGoogleMap />
       </>
     ),
     unbooked: (
       <>
-        <ParentGoodToKnow />
+        {/* <ParentGoodToKnow /> */}
         <ParentOurClasses />
         <ParentGoogleMap />
       </>
@@ -26,13 +26,13 @@ const HOME_SECTIONS_MAP = {
   athlete: {
     booked: (
       <>
-        <ParentGoodToKnow />
+        {/* <ParentGoodToKnow /> */}
         <ParentGoogleMap />
       </>
     ),
     unbooked: (
       <>
-        <ParentGoodToKnow />
+        {/* <ParentGoodToKnow /> */}
         <ParentOurClasses />
         <ParentGoogleMap />
       </>
@@ -43,7 +43,7 @@ const HOME_SECTIONS_MAP = {
     booked: (
       <>
         <TeacherStudentsAttending />
-        <ParentGoodToKnow />
+        {/* <ParentGoodToKnow /> */}
       </>
     ),
     unbooked: (

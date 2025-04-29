@@ -15,7 +15,7 @@ const SessionCard: React.FC<SessionCardProps> = ({
   icon,
 }) => {
   return (
-    <View className="items-center rounded-xl bg-white p-4">
+    <View className="items-center rounded-xl bg-white p-4 w-[172px] h-[213px]">
       {/* Icon at the top */}
       <View className="mb-4">{icon}</View>
 

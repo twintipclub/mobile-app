@@ -49,7 +49,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
   const { user } = useUser();
   const { data, isLoading, isError } = useApiQuery(
     ["children"],
-    getChildren(),
+    getChildren,
   );
 
   const accounts = data

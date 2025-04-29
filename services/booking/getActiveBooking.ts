@@ -1,13 +1,11 @@
 import { mapActiveBookingResponseToActiveBooking } from "@/lib/mappers/booking/mapActiveBookingResponseToActiveBooking";
 import { api } from "../api";
-import { ACtiveBookingAPIResponse } from "./ActiveBookingResponse";
+import { ActiveBookingResponse } from "./ActiveBookingResponse";
 
-export type ACtiveBookingResponse = {
-  data: ACtiveBookingAPIResponse;
-};
 export const getACtiveBooking = async () => {
-  const response = await api<ACtiveBookingResponse>("/booking", {
+  const response = await api<ActiveBookingResponse>("/booking", {
     method: "GET",
   });
+
   return mapActiveBookingResponseToActiveBooking(response);
 };

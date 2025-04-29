@@ -1,4 +1,12 @@
-type Athlete = {
+// Represents an athlete's statistics
+interface AthleteStatistics {
+  currentLevel: string;
+  sessionsAttended: number;
+  avgSessionDuration: string;
+}
+
+// Represents an athlete
+interface Athlete {
   type: string;
   id: number;
   attributes: {
@@ -7,78 +15,62 @@ type Athlete = {
     lastname: string;
     spokenLanguages: string[];
     school: string | null;
-    statistics: {
-      currentLevel: string | number;
-      sessionsAttended: number;
-      avgSessionDuration: string;
-    };
+    statistics: AthleteStatistics;
   };
   relationships: {
-    avatar: string | null;
+    avatar: null; // Assuming avatar is always null based on the data
   };
-};
+}
 
-type Slot = {
+// Represents a slot
+interface Slot {
   type: string;
-  id: string;
+  id: number;
   attributes: {
     label: string;
     type: string;
-    date: string;
-    startTime: string;
-    endTime: string;
+    date: string; // ISO date string (e.g., "2025-05-13")
+    startTime: string; // Time string (e.g., "15:07")
+    endTime: string; // Time string (e.g., "12:30")
     price: number;
     maxParticipants: number;
+    availableSpots: number;
   };
-  relationships: {
-    schedule: {
-      type: string;
-      id: string;
-      attributes: {
-        status: string;
-        number: string;
-      };
-      relationships: [];
-    };
-  };
-};
+  relationships: []; // Empty array based on the data
+}
 
-type Schedule = {
+// Represents a location
+interface Location {
   type: string;
-  id: string;
+  id: number;
+  attributes: {
+    name: string;
+  };
+}
+
+// Represents a schedule
+interface Schedule {
+  type: string;
+  id: number;
   attributes: {
     status: string;
-    number: string;
+    number: string; // e.g., "Y947668"
   };
   relationships: {
     athletes: Athlete[];
     slot: Slot;
+    location: Location;
   };
-};
+}
 
-type MetaLinks = {
+// Represents pagination links
+interface PaginationLink {
   url: string | null;
   label: string;
   active: boolean;
-};
+}
 
-type Links = {
-  first: string;
-  last: string;
-  prev: string | null;
-  next: string | null;
-};
-
-type Meta = {
-  current_page: number;
-  from: number;
-  last_page: number;
-  links: MetaLinks[];
-  path: string;
-  per_page: number;
-  to: number;
-  total: number;
-};
+// Represents the full API response
 export type TeacherSchedulesResponse = {
   data: Schedule[];
 };

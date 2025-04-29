@@ -11,12 +11,12 @@ interface BookingCardProps {
 }
 
 export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
-  const { title, timing, instructorName, instructorLanguages } = booking;
+  const { title, timing, instructorName, instructorLanguages , numberOfSpots , level } = booking;
 
   const handleShowProfile = () => {
     router.push({
       pathname: "/user/[id]",
-      params: { id: "1" },
+      params: { id: "1", isTeacher: "true" },
     });
   };
 
@@ -41,7 +41,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
             {title}
           </Text>
           <Text className={`text-base font-roboto-400 text-black/40`}>
-            {timing} - Level 5
+            {timing} - {level}
           </Text>
         </View>
 
@@ -50,7 +50,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
           <Pressable onPress={handleShowProfile}>
             <ProfileInfo
               info={{
-                name: instructorName,
+                name: instructorName || "",
                 avatarUrl: profileImage,
                 specialty: instructorLanguages.join(" and "),
               }}

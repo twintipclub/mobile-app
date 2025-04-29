@@ -7,12 +7,18 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import RemoveSessionButton from "@/components/booking/RemoveSessionButton";
 import { Booking } from "@/components/booking/parent&child/booking-types";
 import Avatar from "@/components/common/Avatar";
 import Divider from "@/components/common/Divider";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
 import WhoIsAttending from "./WhoIsAttending";
+import { getChildren } from "@/services/child/getChildren";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
+import { useUser } from "@/store/user-context";
 import { profileImage } from "@/constants/assets";
 import {
   BlackVerifiedIcon,
@@ -56,7 +62,17 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     getSelectedMeetupPoint,
   } = useBooking();
   const [isFavorite, setIsFavorite] = useState(false);
-  const { title, price, instructorName, instructorLanguages } = booking;
+  const {
+    title,
+    price,
+    instructorName,
+    instructorLanguages,
+    coachId,
+    instructorAVGRate,
+    instructorImage,
+    locations,
+    numberOfSpots
+  } = booking;
   const timingOptions = [
     { label: "Full Day", price: price },
     { label: "Morning", price: price * 0.5 },
@@ -68,17 +84,6 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   const isPaid = paidSessions?.some(
     (session) => session.bookingId === booking.id,
   );
-
-  const selectedChildren = getSelectedChildren(booking.id);
-  const preparedChildren = isPaid
-    ? !isModifying
-      ? paidSessions.find((session) => session.bookingId === booking.id)
-          ?.children
-      : children
-    : children;
-
-  const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
-
   useEffect(() => {
     if (isModifying) {
       const paidSession = paidSessions.find(
@@ -92,6 +97,25 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
       );
     }
   }, [booking.id, isModifying]);
+
+  const { user } = useUser();
+  const { data, isError, isLoading } = useApiQuery(
+    ["children", user?.id?.toString() || ""],
+    getChildren,
+  );
+  if (isLoading) return <Loading />;
+
+  if (!data || isError) return <Error />;
+
+  const selectedChildren = getSelectedChildren(booking.id);
+  const preparedChildren = isPaid
+    ? !isModifying
+      ? paidSessions.find((session) => session.bookingId === booking.id)
+          ?.children
+      : data
+    : data;
+
+  const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
 
   const getBadgeText = () => {
     if (isModifying) return "Current";
@@ -124,7 +148,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   const handleShowProfile = () => {
     router.push({
       pathname: "/user/[id]",
-      params: { id: "1" },
+      params: { id: coachId as string, isTeacher: "true" },
     });
   };
 
@@ -177,7 +201,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
       {/* Instructor Info */}
       <Pressable onPress={handleShowProfile}>
         <View className="flex flex-row gap-4">
-          <Avatar uri={profileImage} size={48} />
+          <Avatar source={getAvatarImage(instructorImage)} size={48} />
           <View>
             <View className={`flex flex-row justify-start items-center gap-2`}>
               <Text
@@ -192,7 +216,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
               <Text
                 className={`text-sm font-roboto-400 font-normal ${!isPaid ? "text-black" : "text-black/40"}`}
               >
-                4.50
+                {instructorAVGRate}
               </Text>
               <EmptyStarIcon width={16} height={16} />
             </View>
@@ -274,9 +298,9 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
               gap: 12,
             }}
           >
-            {meetupPoints.map((point) => (
+            {locations?.map((point, index) => (
               <TouchableOpacity
-                key={point}
+                key={index}
                 onPress={() => handleMeetupPointSelect(point)}
                 className={`w-fit flex-row items-center gap-2 rounded-xl px-4 py-3 ${
                   selectedMeetupPoint === point

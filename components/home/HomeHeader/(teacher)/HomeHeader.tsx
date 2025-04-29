@@ -112,20 +112,20 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             width: width - 28,
           }}
         >
-          {data && <BookingSchedule activeBooking={data} />}
+          {data && <BookingSchedule activeBooking={data[0]} />}
         </View>
       </GradientBackground>
       {userStatus !== "review" && (
         <View
-          className="mx-4 rounded-xl bg-white p-4"
+          className="mx-4 rounded-xl bg-white p-4 mt-5"
           style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
         >
-          <LinkItem
+          {/* <LinkItem
             title="Check-in Students"
             icon={<QRCodeIcon />}
             onPress={openScanner}
-          />
-          <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
+          /> */}
+          {/* <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} /> */}
           <LinkItem title="Modify Booking" icon={<CalendarIcon />} />
           <QrCodeSheet
             BottomSheetModalRef={BottomSheetModalRef}
@@ -139,7 +139,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
 
   return (
     <>
-      {data ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
+      {data.length > 0 ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
       <Modal visible={scannerVisible} animationType="slide">
         <QrCodeScanner onClose={closeScanner} />
       </Modal>

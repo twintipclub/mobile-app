@@ -1,23 +1,52 @@
 import React, { RefObject } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { Formik } from "formik";
+import * as Yup from "yup";
 import SheetHeader from "@/components/booking/checkout/Modals/InstructorNote/SheetHeader";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import TwinButton from "@/components/common/TwinButton";
 import InputField from "@/components/form/InputField";
+import { UpdateBookingNote } from "@/services/booking/updateBookingNote";
+import { useApiMutation } from "@/hooks/useApiMutation";
 
 interface InstructorNoteSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   handleClose: () => void;
 }
-
+const validatationSchema = Yup.object({
+  instructorNote: Yup.string()
+    .min(5, "Instructor note should be at least 5 characters")
+    .required("Instructor note is required"),
+});
 const InstructorNoteSheet: React.FC<InstructorNoteSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
 }) => {
+  const { mutate } = useApiMutation({
+    mutationKey: ["update-booking-note"],
+    mutationFn: UpdateBookingNote,
+  });
+  const handleFormSubmit = (values: { instructorNote: string }) => {
+    mutate(
+      {
+        notes: values.instructorNote,
+      },
+      {
+        onSuccess: () => {
+          console.log(
+            "Note updated successfully values",
+            values.instructorNote,
+          );
+        },
+        onError: () => {
+          console.log("Error updating note");
+        },
+      },
+    );
+  };
   return (
     <ActionSheet
       BottomSheetModalRef={BottomSheetModalRef}
@@ -30,24 +59,39 @@ const InstructorNoteSheet: React.FC<InstructorNoteSheetProps> = ({
           <View className="w-full ">
             <Formik
               initialValues={{
-                review: "",
+                instructorNote: "",
               }}
-              onSubmit={() => {}}
+              onSubmit={handleFormSubmit}
+              validationSchema={validatationSchema}
+              validateOnBlur={true}
+              validateOnChange={true}
             >
-              {({}) => (
-                <View className="flex flex-row justify-start items-center gap-4">
-                  <InputField
-                    className="flex-1"
-                    label="Write a review"
-                    name="review"
-                  />
-                </View>
+              {({ handleSubmit, errors, touched }) => (
+                <>
+                  <View className="flex flex-row justify-start items-center gap-4">
+                    <InputField
+                      className="flex-1"
+                      label="Write a review"
+                      name="instructorNote"
+                    />
+                  </View>
+                  <Text className="text-red-700 text-sm my-2">
+                    {touched.instructorNote && errors.instructorNote}
+                  </Text>
+                  <View className="mt-0">
+                    <TwinButton
+                      onPress={() => {
+                        handleSubmit();
+                        handleClose();
+                      }}
+                    >
+                      Submit
+                    </TwinButton>
+                  </View>
+                </>
               )}
             </Formik>
           </View>
-        </View>
-        <View className="mt-auto">
-          <TwinButton onPress={handleClose}>Submit</TwinButton>
         </View>
       </>
     </ActionSheet>

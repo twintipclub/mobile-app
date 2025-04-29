@@ -11,6 +11,10 @@ import ProfileProgress from "@/components/home/ProfileProgress/ProfileProgress";
 import HeaderSection from "@/components/home/ProfileProgress/parts/HeaderSection";
 import { useUser } from "@/store/user-context";
 import { PebbleIcon, QRCodeIcon } from "@/constants/icons";
+import { getACtiveBooking } from "@/services/booking/getActiveBooking";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import Loading from "@/components/ui/Loading";
+import Error from "@/components/ui/Error";
 
 interface HomeHeaderProps {
   booked?: boolean;
@@ -20,12 +24,18 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const { user } = useUser();
   const { width } = useWindowDimensions();
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { data, isLoading, isError } = useApiQuery(
+    ["active-booking"],
+    getACtiveBooking,
+  );
 
   // Function to handle sheet change events
   const handleSheetChanges = useCallback((index: number) => {
     console.log("Bottom sheet index changed:", index);
   }, []);
 
+  if (isLoading) return <Loading />;
+  if (!data || isError) return <Error />;
   // Function to open the ActionSheet
   const openActionSheet = () => {
     BottomSheetModalRef.current?.present();
@@ -72,7 +82,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           className="mx-4"
           style={{ transform: [{ translateY: -45 }], width: width - 28 }}
         >
-          <BookingSchedule />
+          <BookingSchedule activeBooking={data[0]} />
         </View>
       </GradientBackground>
       <View

@@ -8,6 +8,7 @@ const BookingSchedule = ({
 }: {
   activeBooking: ACtiveBooking;
 }) => {
+
   return (
     <View className="w-full rounded-lg bg-white p-4 shadow-md">
       <View className="mb-4 flex items-start">
@@ -31,7 +32,7 @@ const BookingSchedule = ({
         <View className="flex items-center">
           <MeetingPointIcon />
           <Text className="text-xs font-roboto-400 tracking-tight text-black">
-            Meeting point
+            {activeBooking.meetPoint}
           </Text>
           <Text className="text-lg font-roboto-700 font-bold tracking-tight text-black">
             {activeBooking.startTime}

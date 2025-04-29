@@ -7,8 +7,8 @@ export const mapGalleryResponseToGallery = (
     const mappedData = galleryResponse.data.map((item) => ({
       id: item.id,
       url: {
-        original: item.attributes.thumb,
-        thumbnail: item.attributes.fullsize,
+        original: item.attributes.fullsize_url,
+        thumbnail: item.attributes.thumb_url,
       },
     }));
     return mappedData;

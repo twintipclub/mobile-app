@@ -1,5 +1,6 @@
+import { convertTimeToAMOrPM } from "@/lib/convertTimeToAMOrPM";
 import dayjs from "dayjs";
-import { ACtiveBookingResponse } from "@/services/booking/getActiveBooking";
+import { ActiveBookingResponse } from "@/services/booking/ActiveBookingResponse";
 
 export type ACtiveBooking = {
   id: string | number;
@@ -11,46 +12,55 @@ export type ACtiveBooking = {
   type: string;
   numberOfStudents?: string | number;
 };
-export const mapActiveBookingResponseToActiveBooking = (
-  getActiveBookingResponseToActiveBooking: ACtiveBookingResponse,
-): ACtiveBooking => {
-  try {
-    const bookingDate = dayjs(
-      getActiveBookingResponseToActiveBooking.data.attributes.date,
-    );
-    const today = dayjs();
-    const day: "Tomorrow" | "Today" | "Last Session" = bookingDate.isSame(
-      today,
-      "day",
-    )
-      ? "Today"
-      : bookingDate.isAfter(today, "day")
-        ? "Tomorrow"
-        : "Last Session";
 
-    const mappedData = {
-      id: getActiveBookingResponseToActiveBooking.data.id,
-      day: day,
-      // TODO("Put The actual Data")
-      startTime: "8:00 AM",
-      endTime: "4:00 PM",
-      meetPoint: "Refuge",
-      instructor: "Charbel",
-      type: "Private",
-      numberOfStudents: 5,
-    };
-    return mappedData;
+export const mapActiveBookingResponseToActiveBooking = (
+  getActiveBookingResponseToActiveBooking: ActiveBookingResponse,
+): ACtiveBooking[] => {
+  try {
+    const schedules =
+      getActiveBookingResponseToActiveBooking.data.relationships.schedules;
+
+    if (!schedules || schedules.length === 0) {
+      console.log("No schedules found in the response");
+      return [];
+    } else {
+      const sorted = schedules.sort((a, b) => {
+        const aSlot = a.relationships.slot.attributes;
+        const bSlot = b.relationships.slot.attributes;
+        const aDateTime = dayjs(`${aSlot.date} ${aSlot.startTime}`);
+        const bDateTime = dayjs(`${bSlot.date} ${bSlot.startTime}`);
+        return aDateTime.diff(bDateTime);
+      });
+
+      const closestSchedule = sorted[0];
+      const slot = closestSchedule.relationships.slot.attributes;
+
+      const bookingDate = dayjs(slot.date);
+      const today = dayjs();
+      const day: "Tomorrow" | "Today" | "Last Session" = bookingDate.isSame(
+        today,
+        "day",
+      )
+        ? "Today"
+        : bookingDate.isAfter(today, "day")
+          ? "Tomorrow"
+          : "Last Session";
+      const mappedData: ACtiveBooking = {
+        id: getActiveBookingResponseToActiveBooking.data.id,
+        day,
+        startTime: convertTimeToAMOrPM(slot.startTime),
+        endTime: convertTimeToAMOrPM(slot.endTime),
+        meetPoint: `Location`,
+        instructor: "Instructor",
+        type: slot.type,
+        numberOfStudents: closestSchedule.relationships.athletes.length,
+      };
+      return [mappedData];
+    }
+
+    // Sort schedules by date + time (soonest first)
   } catch (error) {
     console.error("Error mapping active booking:", error);
-    return {
-      id: "",
-      day: "",
-      startTime: "",
-      endTime: "",
-      meetPoint: "",
-      instructor: "",
-      type: "",
-      numberOfStudents: 0,
-    };
+    return [];
   }
 };

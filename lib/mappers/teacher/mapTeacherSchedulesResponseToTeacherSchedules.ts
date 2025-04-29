@@ -8,8 +8,7 @@ export const mapTeacherSchedulesResponseToTeacherSchedules = (
   try {
     const mappedData = TeacherSchedulesResponse.data.map((schedule) => {
       return {
-        id: schedule.id,
-        // TODO numberOfStudents and meetingPoint
+        id: String(schedule.id),
         type: "Teaching",
         fromHour: convertTimeToAMOrPM(
           schedule.relationships.slot.attributes.startTime ?? "",
@@ -17,10 +16,10 @@ export const mapTeacherSchedulesResponseToTeacherSchedules = (
         toHour: convertTimeToAMOrPM(
           schedule.relationships.slot.attributes.endTime ?? "",
         ),
-        meetingPoint: "test",
-        studentsNum: 0,
-        classType: schedule.relationships.slot.attributes.type ?? "",
-        date: schedule.relationships.slot.attributes.date,
+        meetingPoint: schedule.relationships.location.attributes.name ?? "",
+        studentsNum: schedule.relationships.athletes.length ?? 0,
+        classType: schedule.relationships.slot.attributes.label ?? "",
+        date: schedule.relationships.slot.attributes.date ?? "",
       };
     });
     return mappedData;

@@ -12,8 +12,13 @@ import { Booking } from "@/components/booking/parent&child/booking-types";
 import Divider from "@/components/common/Divider";
 import ProfileInfo from "@/components/common/ProfileInfo";
 import Chip from "@/components/ui/Chip";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
 import WhoIsAttending from "./WhoIsAttending";
+import { getChildren } from "@/services/child/getChildren";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
+import { useUser } from "@/store/user-context";
 import { profileImage } from "@/constants/assets";
 import { CheckMarkIcon, LandScapIcon } from "@/constants/icons";
 
@@ -46,24 +51,22 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     addChildrenToSession,
     getSelectedChildren,
   } = useBooking();
-  const { title, timing, price, instructorName, instructorLanguages } = booking;
+  const {
+    title,
+    timing,
+    price,
+    instructorName,
+    coachId,
+    instructorLanguages,
+    instructorImage,
+    level,
+
+  } = booking;
   const timingOptions = [
     { label: "Full Day", price: price },
     { label: "Morning", price: price * 0.5 },
     { label: "Afternoon", price: price * 0.5 },
   ];
-  const isPaid = paidSessions?.some(
-    (session) => session.bookingId === booking.id,
-  );
-  const selectedChildren = getSelectedChildren(booking.id);
-  const preparedChildren = isPaid
-    ? !isModifying
-      ? paidSessions.find((session) => session.bookingId === booking.id)
-          ?.children
-      : children
-    : children;
-
-  const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
 
   useEffect(() => {
     if (isModifying) {
@@ -79,6 +82,30 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     }
   }, [booking.id, isModifying]);
 
+  const { user } = useUser();
+  const { data, isError, isLoading } = useApiQuery(
+    ["children", user?.id?.toString() || ""],
+    getChildren,
+  );
+  if (isLoading) return <Loading />;
+
+  if (!data || isError) return <Error />;
+  const isPaid = paidSessions?.some(
+    (session) => session.bookingId === booking.id,
+  );
+
+
+  
+  const selectedChildren = getSelectedChildren(booking.id);
+  const preparedChildren = isPaid
+    ? !isModifying
+      ? paidSessions.find((session) => session.bookingId === booking.id)
+          ?.children
+      : data
+    : data;
+
+  const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
+
   const handleTimingPress = (
     option: "Full Day" | "Morning" | "Afternoon",
     price: number,
@@ -93,7 +120,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   const handleShowProfile = () => {
     router.push({
       pathname: "/user/[id]",
-      params: { id: "1" },
+      params: { id: coachId as string, isTeacher: "true" },
     });
   };
 
@@ -107,6 +134,8 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     if (isOverlapping) return "Overlap";
     return "Added";
   };
+
+  // console.log("bookingssssssssssss" , booking);
 
   return (
     <Pressable
@@ -155,7 +184,9 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             {title}
           </Text>
           {!(isSelected || isOverlapping || isPaid) && (
-            <Chip className="bg-[#F5F5F5]">5 Spots left</Chip>
+            <Chip className="bg-[#F5F5F5]">
+              {booking.numberOfSpots}  Spots left
+            </Chip>
           )}
         </View>
         <Text
@@ -163,7 +194,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             !isPaid ? "text-black" : "text-black/40"
           }`}
         >
-          {timing} - Level 5
+          {timing} - {level}
         </Text>
       </View>
 
@@ -180,7 +211,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           <ProfileInfo
             info={{
               name: instructorName,
-              avatarUrl: profileImage,
+              avatarUrl: instructorImage,
               specialty: instructorLanguages.join(" and "),
             }}
             isPaid={isPaid}

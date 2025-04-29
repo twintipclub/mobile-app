@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
+import { ImagePickerSuccessResult } from "expo-image-picker";
 import { Formik } from "formik";
 import QuestionsRadioGroups from "@/components/child/assessment/QuestionsRadioGroups";
 import OrDivider from "@/components/common/OrDivider";
@@ -9,15 +10,15 @@ import VideoPicker from "@/components/form/VideoPicker";
 import Button from "@/components/ui/Button";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
-import NoData from "@/components/ui/NoData";
 import { getAssessments } from "@/services/child/getAssessments";
 import { updateAssessment } from "@/services/child/updateAssessment";
+import { uploadAssessmentVideo } from "@/services/child/uploadAssessmentVideo";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { PhoneIcon } from "@/constants/icons";
 
 export interface FormValues {
-  skiVideo: string;
+  skiVideo: ImagePickerSuccessResult | null;
   questions: { id: number | string; answer: string | null }[];
 }
 
@@ -40,6 +41,11 @@ export default function Assessment({}: Props) {
     mutationFn: updateAssessment,
   });
 
+  const mutateUploadVideoAssessment = useApiMutation({
+    mutationKey: ["upload-gallery-image"],
+    mutationFn: uploadAssessmentVideo,
+  });
+
   const handleSubmit = (values: FormValues) => {
     console.log(values.questions);
     mutate(
@@ -55,6 +61,17 @@ export default function Assessment({}: Props) {
           });
         },
         onError: () => {},
+      },
+    );
+    mutateUploadVideoAssessment.mutate(
+      { video: values.skiVideo, childId: id },
+      {
+        onSuccess: () => {
+          console.log("video sent successfully");
+        },
+        onError: (error) => {
+          console.error("Error adding video", error.message);
+        },
       },
     );
   };
@@ -83,7 +100,7 @@ export default function Assessment({}: Props) {
 
         <Formik
           initialValues={{
-            skiVideo: "",
+            skiVideo: null,
             questions:
               data?.map((question, index) => {
                 return {
@@ -94,7 +111,7 @@ export default function Assessment({}: Props) {
           }}
           onSubmit={handleSubmit}
         >
-          {({ values, handleSubmit }) => (
+          {({ values, handleSubmit, setFieldValue }) => (
             <View className="gap-8">
               <QuestionsRadioGroups questions={data} />
 
@@ -109,7 +126,13 @@ export default function Assessment({}: Props) {
                   </Text>
                 </View>
 
-                <VideoPicker name="skiVideo" />
+                <VideoPicker
+                  name="skiVideo"
+                  onChangeVideo={(uri) => {
+                    console.log("new video", uri);
+                    setFieldValue("skiVideo", uri);
+                  }}
+                />
               </View>
 
               <OrDivider />

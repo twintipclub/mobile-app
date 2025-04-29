@@ -29,13 +29,14 @@ export default function NormalUserInfo({ user }: Props) {
     });
   };
 
-  const handleGoToReviews = () => {
+  const handleGoToReviews = ({ id }: { id: number }) => {
+    console.log("id", user.id);
     router.push({
       pathname: "/user/[id]/reviews",
-      params: { id: user?.id },
+      params: { id },
     });
   };
-
+  console.log("user from Normal NormalUserInfo?? ", user);
   return (
     <View className={`mx-4 rounded-xl bg-white`}>
       <View className="p-4">
@@ -52,11 +53,11 @@ export default function NormalUserInfo({ user }: Props) {
         <Text
           className={`ml-[38px] flex-1 text-lg font-roboto-400 font-normal tracking-tight text-black `}
         >
-          English | French | Arabic
+          {user.spokenLanguages}
         </Text>
       </View>
       <Divider className="mx-4" />
-      {user?.role !== "coach" && (
+      {user.role !== "coach" && (
         <>
           <ArrowPressable
             Icon={<SocialLeaderboardIcon />}
@@ -71,14 +72,14 @@ export default function NormalUserInfo({ user }: Props) {
           />
         </>
       )}
-      {user?.role === "coach" && (
+      {user.role === "coach" && (
         <>
-          <Certifications />
+          <Certifications data={user.certifications} />
           <Divider className="mx-4" />
           <ArrowPressable
             Icon={<StarIcon fill="#0471af" />}
             text="Check Reviews"
-            onPress={handleGoToReviews}
+            onPress={() => handleGoToReviews({ id: user.id })}
           />
         </>
       )}

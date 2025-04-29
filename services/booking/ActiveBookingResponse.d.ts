@@ -1,48 +1,90 @@
-import { Avatar } from "../@types/Avatar";
+export type ActiveBookingResponse = {
+  data: Booking;
+};
 
-interface ACtiveStatistics {
-  currentLevel: number;
-  sessionsAttended: number;
-  avgSessionDuration: string;
-}
-interface ACtiveProfileAttributes {
-  firstname: string;
-  lastname: string ;
-  email: string ;
-  phoneNumber: string ;
-  spokenLanguages: string[] ;
-  nationality: string;
-  district: string;
-  city: string;
-  address: string;
-  statistics: ACtiveStatistics;
-}
-
-interface ACtiveProfileRelationships {
-  avatar: Avatar | null;
-}
-
-interface ACtiveProfile {
-  type: string;
+type Booking = {
+  type: "booking";
   id: number;
-  attributes: ACtiveProfileAttributes;
-  relationships: ACtiveProfileRelationships;
-}
+  attributes: {
+    number: string;
+    status: string;
+    date: string;
+    notes: string | null;
+  };
+  relationships: {
+    client: ClientProfile;
+    schedules: Schedule[];
+  };
+};
 
-interface ACtiveBookingAttributes {
-  number: string;
-  status: string;
-  date: string;
-}
-
-interface ACtiveBookingRelationships {
-  client: ACtiveProfile;
-  schedules: [];
-}
-
-export interface ACtiveBookingAPIResponse {
-  type: string;
+type ClientProfile = {
+  type: "profile";
   id: number;
-  attributes: ACtiveBookingAttributes;
-  relationships: ACtiveBookingRelationships;
-}
+  attributes: {
+    firstname: string;
+    lastname: string;
+    email: string;
+    phoneNumber: string;
+    spokenLanguages: string[];
+    nationality: string | null;
+    district: string | null;
+    city: string | null;
+    address: string;
+    statistics: {
+      currentLevel: string;
+      sessionsAttended: number;
+      avgSessionDuration: string;
+    };
+  };
+  relationships: {
+    avatar: any; // null, or define if needed later
+  };
+};
+
+type Schedule = {
+  type: "schedule";
+  id: number;
+  attributes: {
+    status: string;
+    number: string;
+  };
+  relationships: {
+    athletes: Athlete[];
+    slot: Slot;
+  };
+};
+
+type Athlete = {
+  type: "athlete";
+  id: number;
+  attributes: {
+    gender: string;
+    firstname: string;
+    lastname: string;
+    spokenLanguages: string[];
+    school: string | null;
+    statistics: {
+      currentLevel: string;
+      sessionsAttended: number;
+      avgSessionDuration: string;
+    };
+  };
+  relationships: {
+    avatar: any; // null, or define later if needed
+  };
+};
+
+type Slot = {
+  type: "slot";
+  id: number;
+  attributes: {
+    label: string;
+    type: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    price: number;
+    maxParticipants: number;
+  };
+  relationships: any[]; // Empty for now
+};

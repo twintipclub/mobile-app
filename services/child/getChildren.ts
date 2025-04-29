@@ -10,10 +10,9 @@ import { api } from "@/services/api";
 //   return mapChildResponseToChild(response);
 // };
 
-export const getChildren = () => async () => {
+export const getChildren = async () => {
   const response = await api<GetChildrenResponse>(`/me/athletes`, {
     method: "GET",
   });
-
   return mapChildResponseToChild(response);
 };
