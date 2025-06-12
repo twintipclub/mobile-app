@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import {
   MD3LightTheme as DefaultTheme,
+  MD3LightTheme,
   PaperProvider,
 } from "react-native-paper";
 import { ThemeProp } from "react-native-paper/lib/typescript/types";
@@ -25,6 +26,7 @@ export const appTheme: AppTheme = {
     // test: "s",
   },
   fonts: {
+    ...MD3LightTheme.fonts,
     default: {
       ...DefaultTheme.fonts.default,
       fontFamily: "roboto-400",

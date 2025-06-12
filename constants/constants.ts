@@ -1,4 +1,5 @@
 export const BACKEND_BASE_URL = "https://twintip.webcom-sites.ch/api/v1";
+export const APK_URL = "https://twintip.softigital.com";
 
 export const colors = {
   primary: {

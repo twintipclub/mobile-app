@@ -1,30 +1,34 @@
 import React, { useEffect, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
+import Toast from "react-native-root-toast";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { GalleryHeader } from "@/components/gallery/GalleryHeader";
 import { GalleryProps } from "@/components/gallery/types";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import { UploadGallery } from "@/services/user/gallery/UploadGallery";
 import { getGallery } from "@/services/user/gallery/getGallery";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useMediaPicker } from "@/hooks/useMediaPicker";
-import { useUser } from "@/store/user-context";
 
 const Gallery: React.FC<GalleryProps> = ({ onImageSelect }) => {
   const [bannerImage, setBannerImage] = useState<string>("");
   const queryClient = useQueryClient();
-
-  const { user } = useUser();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { pickMultipleMedia } = useMediaPicker();
+  console.log("id", id);
 
   const { mutate } = useApiMutation({
     mutationKey: ["upload-gallery-image"],
     mutationFn: UploadGallery,
   });
-  const { data, isLoading } = useApiQuery(
+  const { data, isLoading, isError } = useApiQuery(
     ["gallery"],
-    getGallery(user?.id as number),
+    getGallery(Number(id)),
   );
 
   console.log(data);
@@ -35,14 +39,18 @@ const Gallery: React.FC<GalleryProps> = ({ onImageSelect }) => {
     }
   }, [data, isLoading]);
 
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+  //
+
   const handleAddImage = async (): Promise<void> => {
     const newImage = await pickMultipleMedia();
     if (!newImage) return console.error("Failed to pick an image");
 
-    if (newImage) {
+    if (newImage.length > 0) {
       try {
         mutate(
-          { files: newImage, childId: user?.id as number },
+          { files: newImage, childId: Number(id) },
           {
             onSuccess: () => {
               queryClient.invalidateQueries({ queryKey: ["gallery"] });
@@ -51,6 +59,15 @@ const Gallery: React.FC<GalleryProps> = ({ onImageSelect }) => {
               console.error(
                 "Error adding image on gallery page react :",
                 error.message,
+              );
+              Toast.show(
+                "Something went wrong while adding an image from the gallery. Please try again later.",
+                {
+                  duration: Toast.durations.LONG,
+                  position: Toast.positions.BOTTOM,
+                  backgroundColor: "red",
+                  textColor: "white",
+                },
               );
             },
           },
@@ -77,6 +94,7 @@ const Gallery: React.FC<GalleryProps> = ({ onImageSelect }) => {
         backgroundImage={bannerImage as string}
         onAddPress={handleAddImage}
       />
+      {data && data.length === 0 && <NoData text="No gallery found" />}
       <GalleryGrid images={data} onImagePress={handleImagePress} />
     </View>
   );

@@ -14,12 +14,14 @@ export type BookableSlots = {
   startTime?: string;
   endTime?: string;
   instructorAVGRate?: number | string;
-  instructorImage?: string;
+  instructorImage?: AvatarURLs;
   type?: string;
   numberOfSpots?: string | number;
   level?: string;
   locations?: string[];
+  locationsId?: string[] | number[];
   coachId?: string | number;
+  schedule: null | string | any;
 };
 export const mapBookableSlotsResponseToBookableSlots = (
   bookableSlotsResponse: BookableAPIResponse,
@@ -33,11 +35,12 @@ export const mapBookableSlotsResponseToBookableSlots = (
       timing: (convertHoursTo12(slot.attributes.startTime) +
         " to " +
         convertHoursTo12(slot.attributes.endTime)) as string,
-      price: slot.attributes.price,
+      price: slot.attributes.price / 100,
       date: slot.attributes.date,
       instructorName: slot.relationships.coach.attributes.name ?? "",
       instructorAVGRate: slot.relationships.coach.attributes.averageRating,
-      instructorImage: slot.relationships.coach.relationships.avatar || undefined,
+      instructorImage:
+        slot.relationships.coach.relationships.avatar?.attributes || undefined,
       instructorLanguages:
         slot.relationships.coach.attributes.spokenLanguages || [],
       slope: slot.relationships.locations[0]?.attributes.name ?? "",
@@ -48,9 +51,12 @@ export const mapBookableSlotsResponseToBookableSlots = (
         slot.relationships.locations?.map(
           (location) => location.attributes.name,
         ) || [],
+      locationsId:
+        slot.relationships.locations?.map((location) => location.id) || [],
       coachId: slot.relationships.coach.id,
+      schedule: slot.relationships.schedule || null,
     }));
- 
+
     return mappedData;
   } catch (error) {
     console.error("Error mapping bookable slots:", error);

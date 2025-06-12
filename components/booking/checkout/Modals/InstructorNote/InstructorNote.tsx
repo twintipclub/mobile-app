@@ -2,6 +2,7 @@ import React, { RefObject } from "react";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import * as Yup from "yup";
 import SheetHeader from "@/components/booking/checkout/Modals/InstructorNote/SheetHeader";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
@@ -40,9 +41,24 @@ const InstructorNoteSheet: React.FC<InstructorNoteSheetProps> = ({
             "Note updated successfully values",
             values.instructorNote,
           );
+          Toast.show("Note added successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
         },
         onError: () => {
           console.log("Error updating note");
+          Toast.show(
+            "Some thing went wrong while adding note, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
         },
       },
     );

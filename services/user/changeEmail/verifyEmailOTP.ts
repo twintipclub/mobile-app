@@ -1,5 +1,5 @@
-import { mapVerifyOTPResponseToUserProfile } from "@/lib/mappers/profile/mapVerifyOTPResponseToUserProfile";
-import { VerifyOTPResponse } from "@/services/@types/verifyOTPResponse";
+import { mapChangeVerifyOTPResponseToUserProfile } from "@/lib/mappers/profile/mapChangeVerifyOTPResponseToUserProfile";
+import { ChangeVerifyOTPResponse } from "@/services/@types/verifyOTPResponse";
 import { api } from "@/services/api";
 
 export const verifyEmailOTP = async ({
@@ -10,10 +10,13 @@ export const verifyEmailOTP = async ({
   email: string;
 }) => {
   // Call the API to verify the OTP
-  const response = await api<VerifyOTPResponse>("/user/new-email/confirm", {
-    method: "POST",
-    body: JSON.stringify({ otp, newEmail: email }),
-  });
+  const response = await api<ChangeVerifyOTPResponse>(
+    "/user/new-email/confirm",
+    {
+      method: "POST",
+      body: JSON.stringify({ otp, newEmail: email }),
+    },
+  );
 
-  return mapVerifyOTPResponseToUserProfile(response);
+  return mapChangeVerifyOTPResponseToUserProfile(response);
 };

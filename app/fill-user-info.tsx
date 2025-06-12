@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Checkbox } from "react-native-paper";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import Address from "@/components/auth/FillUserInfo/Address";
 import ContactInfo from "@/components/auth/FillUserInfo/ContactInfo";
 import EmergencyContact from "@/components/auth/FillUserInfo/EmergencyContact";
@@ -50,7 +51,6 @@ export default function FillUserInfo() {
     userId: string;
   }>();
   const { mutate } = useApiMutation({
-    mutationKey: ["phone-otp"],
     mutationFn: patchProfile,
   });
   const { patchUser, user } = useUser();
@@ -69,7 +69,7 @@ export default function FillUserInfo() {
           district: values.homeDistrict || "",
           city: values.homeCity || "",
           address: values.homeAddress || "",
-        }
+        },
       },
       {
         onSuccess: (data) => {
@@ -81,6 +81,12 @@ export default function FillUserInfo() {
         },
         onError: (error) => {
           console.log(error);
+          Toast.show("Something went wrong, please try again later", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "red",
+            textColor: "white",
+          });
         },
       },
     );
@@ -188,8 +194,8 @@ const getInitialValues = (
         seasonalCity: user?.seasonalCity || "",
         seasonalAddress: user?.seasonalAddress || "",
         bankName: user?.bankName || "",
-        iban: user?.iban && "",
-        bankAccountNumber: user?.bankAccountNumber && "",
+        iban: user?.iban || "",
+        bankAccountNumber: user?.bankAccountNumber || "",
       }
     : {}),
   ...(user?.role === "user" ? { nationality: user?.nationality || "" } : {}),

@@ -77,7 +77,7 @@ export default function DateSection() {
               dates.map((date) => dayjs(date)),
             );
           },
-          minDate: dayjs().subtract(1, "day"),
+          minDate: dayjs().add(1, "day").startOf("day"),
         }}
       />
 
@@ -92,7 +92,7 @@ export default function DateSection() {
             setFieldValue("fromDate", dayjs(startDate));
             setFieldValue("toDate", dayjs(endDate));
           },
-          minDate: dayjs().subtract(1, "day"),
+          minDate: dayjs().add(1, "day").startOf("day"),
         }}
       />
     </View>

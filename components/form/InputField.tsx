@@ -52,9 +52,7 @@ export default function InputField<FormValues>({
     !errors[name as keyof FormValues] &&
     ((values?.isValidationTriggered && dirty) || validateOnMount);
   const isInValid =
-    !!errors[name as keyof FormValues] &&
-    values?.isValidationTriggered &&
-    dirty;
+    !!errors[name as keyof FormValues] && touched[name as keyof FormValues];
 
   const FeedbackIcon = () => {
     if (isValid)
@@ -127,7 +125,10 @@ export default function InputField<FormValues>({
           )}
           inputMode={inputMode}
           onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onBlur={() => {
+            setIsFocused(false);
+            setTouched({ ...touched, [name as string]: true });
+          }}
           cursorColor={colors.primary[500]}
           readOnly={readOnly}
         />

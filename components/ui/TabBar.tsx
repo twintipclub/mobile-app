@@ -1,5 +1,7 @@
 import React from "react";
+import { Href, router, usePathname } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useBooking } from "@/store/booking-context";
 import { BookingIcon, HomeIcon, ProfileIcon } from "@/constants/icons";
 
 type TabBarProps = {
@@ -8,16 +10,36 @@ type TabBarProps = {
 };
 
 const TabBar: React.FC<TabBarProps> = ({ state, navigation }) => {
+  const { setIsModifying } = useBooking();
+  const pathname = usePathname();
+  console.log("pathname:", pathname);
+
+  const isTabBarVisible = !(
+    pathname.includes("profile/") ||
+    pathname.includes("booking/") ||
+    pathname.includes("booking/index")
+  );
+  console.log("isTabBarVisible:", isTabBarVisible);
+  console.log(
+    "con",
+    pathname.includes("booking/") && pathname.includes("booking/index"),
+  );
+  console.log("con2", pathname.includes("profile/"));
+
   const renderTab = (
     label: string,
     icon: React.ReactNode,
-    routeName: string,
+    routeName: Href,
+    onAfterPress?: () => void,
   ) => {
-    const isFocused = state.routes[state.index].name === routeName;
+    const isFocused =
+      typeof routeName === "string" &&
+      routeName.includes(state.routes[state.index].name.split("/")[0]);
 
     const onPress = () => {
       if (!isFocused) {
-        navigation.navigate(routeName);
+        onAfterPress?.();
+        router.push(routeName);
       }
     };
 
@@ -25,7 +47,9 @@ const TabBar: React.FC<TabBarProps> = ({ state, navigation }) => {
 
     return (
       <TouchableOpacity
-        key={routeName}
+        key={
+          typeof routeName === "string" ? routeName : JSON.stringify(routeName)
+        }
         accessibilityRole="button"
         accessibilityState={isFocused ? { selected: true } : {}}
         onPress={onPress}
@@ -56,11 +80,15 @@ const TabBar: React.FC<TabBarProps> = ({ state, navigation }) => {
   };
 
   return (
-    <View className="h-15 flex-row bg-white">
-      {renderTab("Home", <HomeIcon />, "home/index")}
-      {renderTab("Booking", <BookingIcon />, "booking")}
-      {renderTab("Profile", <ProfileIcon />, "profile")}
-    </View>
+    isTabBarVisible && (
+      <View className="h-15 flex-row bg-white">
+        {renderTab("Home", <HomeIcon />, "/home")}
+        {renderTab("Booking", <BookingIcon />, "/booking", () =>
+          setIsModifying(false),
+        )}
+        {renderTab("Profile", <ProfileIcon />, "/profile")}
+      </View>
+    )
   );
 };
 

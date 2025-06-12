@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "twin-tips",
+    "name": "Twin Tip",
     "slug": "twin-tip",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "twin-tip",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F5F5F5",
     "newArchEnabled": true,
@@ -16,13 +16,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.youssefhlemdev.twintips",
+      "bundleIdentifier": "com.softigital.twintip",
       "config": {
         "googleMapsApiKey": "AIzaSyBTwmUHr3BdIDOlCDLCy9jgbihQT8mO9Bk"
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": ["applinks:twintip.softigital.com"]
     },
     "android": {
       "adaptiveIcon": {
@@ -33,12 +34,25 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
-      "package": "com.softigital.twintips",
+      "package": "com.softigital.twintip",
       "config": {
         "googleMaps": {
           "apiKey": "AIzaSyBTwmUHr3BdIDOlCDLCy9jgbihQT8mO9Bk"
         }
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "https",
+              "host": "twintip.softigital.com",
+              "pathPrefix": "/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",

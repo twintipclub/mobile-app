@@ -10,16 +10,22 @@ import { useUser } from "@/store/user-context";
 
 type BookingType = "Group" | "Private";
 
-function MyBookingFooter() {
+interface MyBookingFooterProps {
+  setBookingsType: (type: BookingType) => void;
+  bookingsType: BookingType;
+}
+function MyBookingFooter({
+  bookingsType,
+  setBookingsType,
+}: MyBookingFooterProps) {
   const [bookingType, setBookingType] = useState<BookingType>("Group");
-  const { user } = useUser();
-  const { data: children, isLoading } = useApiQuery(
-    ["children"],
-    getChildren,
-  );
+  // const { user } = useUser();
+  const { data: children, isLoading } = useApiQuery(["children"], getChildren);
 
   const handleOptionChange = (option: BookingType) => {
-    setBookingType(option);
+    const bookingType = option as BookingType;
+    setBookingType(bookingType);
+    setBookingsType(bookingType);
   };
 
   return (
@@ -48,9 +54,7 @@ function MyBookingFooter() {
 
       <ToggleButtonsGroup
         value={bookingType}
-        onValueChange={(value: string) =>
-          handleOptionChange(value as BookingType)
-        }
+        onValueChange={(value) => handleOptionChange(value as BookingType)}
         items={TOGGLE_BUTTONS_ITEMS}
         containerClassName="flex-1 gap-0"
         className="flex-1"

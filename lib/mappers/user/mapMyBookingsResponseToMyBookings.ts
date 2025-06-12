@@ -3,6 +3,7 @@ import { convertHoursTo12 } from "@/lib/convertHoursTo12";
 import { MyBooking } from "@/components/booking/MyBookings/MyBookings";
 import { BookingResponse } from "@/services/profile/BookingsResponse";
 import DummyProfileImage from "@/assets/images/dummy-profile-image.jpg";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 
 export type MyBookingsListProps = {
   listData: {
@@ -25,26 +26,26 @@ export const mapMyBookingsResponseToMyBookings = (
       const coach = {
         id: "",
         avatar: DummyProfileImage,
-        firstName: "",
-        lastName: "",
-        languages: "",
+        //TODO add the real data of coach and location of slot 
+        firstName: "Instructor",
+        lastName: "Name",
+        languages: "FR",
       };
 
       const children = athletes.map((athlete) => ({
         id: athlete.id,
-        avatar:
-          (athlete.relationships.avatar as ImageSourcePropType) ||
-          DummyProfileImage,
+        avatar: athlete.relationships.avatar,
       }));
 
       const time = `${convertHoursTo12(slot.attributes.startTime)} to ${convertHoursTo12(slot.attributes.endTime)}`;
 
       return {
         id: schedule.id,
-        class: slot.attributes.label || "",
+        class: slot.attributes.type,
         time: time,
+        label: slot.attributes.label,
         level: client.attributes.statistics.currentLevel || "",
-        location: "",
+        location: "Location OF Slot",
         coach,
         children,
       };

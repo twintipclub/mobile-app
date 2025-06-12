@@ -4,6 +4,7 @@ import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/typ
 import { useQueryClient } from "@tanstack/react-query";
 import { ImagePickerAsset } from "expo-image-picker";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import Divider from "@/components/common/Divider";
 import Button from "@/components/ui/Button";
@@ -63,7 +64,7 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
 
   if (isLoading) return <Loading />;
   if (isError) return <Error />;
-  if (!data || data.length === 0) return <NoData text="No Levels Found!" />;
+  // if (!data || data.length === 0) return <NoData text="No Skills Found!" />;
 
   const handleSubmit = async (values: initialValuesUpdate) => {
     const originalSkills = data[currentLevelIndex].skills;
@@ -84,6 +85,15 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
             },
             onError: () => {
               console.log("Some thing went wrong when Skill updating.");
+              Toast.show(
+                "Some thing went wrong while updating skill, please try again later",
+                {
+                  duration: Toast.durations.LONG,
+                  position: Toast.positions.BOTTOM,
+                  backgroundColor: "red",
+                  textColor: "white",
+                },
+              );
             },
           },
         );
@@ -102,6 +112,15 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
           console.error(
             "Error adding image on gallery page react :",
             error.message,
+          );
+          Toast.show(
+            "Some thing went wrong while uploading image to gallery, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
           );
         },
       },

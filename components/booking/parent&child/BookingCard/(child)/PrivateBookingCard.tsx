@@ -20,7 +20,7 @@ interface PrivateBookingCardProps {
 export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   booking,
 }) => {
-  const { instructorName, instructorLanguages, price , numberOfSpots , level , instructorAVGRate} = booking;
+  const { instructorName, instructorLanguages, price , numberOfSpots , level , instructorAVGRate , schedule} = booking;
 
   const handleShowProfile = () => {
     router.push({

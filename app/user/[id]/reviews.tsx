@@ -16,7 +16,7 @@ export default function Reviews({}: Props) {
   }>();
   const { data, isError, isLoading } = useApiQuery(
     ["teacher-reviews", id],
-    () => getTeacherReviews({ id: 1 }),
+    () => getTeacherReviews({ id }),
   );
 
   if (isLoading) {
@@ -27,23 +27,21 @@ export default function Reviews({}: Props) {
     return <Error />;
   }
 
-  if (!data?.length) {
-    return <NoData text="No Reviews Found" />;
-  }
-
   let averageRating = 0;
-  if (data?.length > 0) {
+  if ((data ?? []).length > 0) {
     averageRating =
-      data.reduce((acc, item) => acc + item.rating, 0) / data.length;
+      (data ?? []).reduce((acc, item) => acc + item.rating, 0) /
+      (data ?? []).length;
   }
 
   return (
     <ScreenContainer className="gap-8 pb-0">
       <ReviewsHeader
-        numberOfReviews={data?.length}
+        numberOfReviews={data?.length ?? 0}
         averageRating={averageRating}
       />
-      <ReviewsList data={data} />
+      {data && !data?.length && <NoData text="No Reviews Found" />}
+      <ReviewsList data={data ?? []} />
     </ScreenContainer>
   );
 }

@@ -47,10 +47,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
   handleClose,
 }) => {
   const { user } = useUser();
-  const { data, isLoading, isError } = useApiQuery(
-    ["children"],
-    getChildren,
-  );
+  const { data, isLoading, isError } = useApiQuery(["children"], getChildren);
 
   const accounts = data
     ? user

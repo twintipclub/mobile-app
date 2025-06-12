@@ -1,4 +1,5 @@
 import React, { ReactNode, createContext, useContext, useState } from "react";
+import dayjs from "dayjs";
 import {
   BookedSession,
   Booking,
@@ -30,9 +31,17 @@ interface BookingContextType {
     bookingId: string,
   ) => "Full Day" | "Morning" | "Afternoon" | null;
   hasFullDayOverlap: () => boolean; // New method
+  hasOverlap: (
+    timing: "Full Day" | "Morning" | "Afternoon",
+    date: dayjs.Dayjs,
+  ) => boolean;
   paidSessions: BookedSessionWithStatus[];
   setPaidSessions: (type: any) => void;
-  addChildrenToSession: (booking: Booking, child: Partial<ChildUser>) => void;
+  addChildrenToSession: (
+    booking: Booking,
+    child: Partial<ChildUser>,
+    price: number,
+  ) => void;
   getSelectedChildren: (bookingId: string) => Partial<ChildUser>[];
   addMeetupPointToSession: (sessionId: string, meetupPoint: string) => void;
   getSelectedMeetupPoint: (bookingId: string) => string | undefined;
@@ -76,6 +85,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
           price: sessionPrice,
           title: booking.title,
           instructorName: booking.instructorName,
+          date: dayjs(booking.date),
           children,
           paid: false,
           isPending: false,
@@ -87,6 +97,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
   const addChildrenToSession = (
     booking: Booking,
     child: Partial<ChildUser>,
+    price: number,
   ) => {
     setBookedSessions((prev) => {
       if (!prev.some((session) => session.bookingId === booking.id)) {
@@ -98,8 +109,10 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
             title: booking.title,
             instructorName: booking.instructorName,
             paid: false,
+            date: dayjs(booking.date),
             isPending: true,
             children: [child],
+            price,
           },
         ];
       }
@@ -174,6 +187,27 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
     return fullDaySessions.length > 1; // More than one full-day session indicates an overlap
   };
 
+  const hasOverlap = (
+    timing: "Full Day" | "Morning" | "Afternoon",
+    date: dayjs.Dayjs,
+  ) => {
+    const bookedSessionsOnDate = bookedSessions.filter((session) =>
+      session.date.isSame(date, "day"),
+    );
+    const isThereFullDaySessionMoreThanOnce =
+      bookedSessionsOnDate.filter((session) => session.timing === "Full Day")
+        .length > 1;
+    if (isThereFullDaySessionMoreThanOnce) {
+      return true; // If there are multiple full-day sessions, return true
+    }
+    const timingExistsMoreThanOnce =
+      bookedSessionsOnDate.filter(
+        (session) => session.timing === timing || session.timing === "Full Day",
+      ).length > 1;
+
+    return timingExistsMoreThanOnce;
+  };
+
   const addMeetupPointToSession = (bookingId: string, meetupPoint: string) => {
     setBookedSessions((prev) =>
       prev.map((session) =>
@@ -208,6 +242,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
         isBookingSelected,
         getSelectedTiming,
         hasFullDayOverlap,
+        hasOverlap,
         paidSessions,
         setPaidSessions,
         addChildrenToSession,

@@ -5,6 +5,7 @@ import { getEmailValidationSchema } from "@/lib/validation-schemas/getEmailValid
 import { getPhoneValidationSchema } from "@/lib/validation-schemas/getPhoneNumberValidationSchema";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { Formik, FormikHelpers } from "formik";
+import Toast from "react-native-root-toast";
 import * as Yup from "yup";
 import OrDivider from "@/components/common/OrDivider";
 import InputField from "@/components/form/InputField";
@@ -82,6 +83,12 @@ export default function Form({ closeActionSheet }: Props) {
           [loginMethod === "email" ? "email" : "phone"]: "incorrect",
         });
         console.error("Failed to login:", error);
+        Toast.show("Failed to login, please try again later", {
+          duration: Toast.durations.LONG,
+          position: Toast.positions.BOTTOM,
+          backgroundColor: "red",
+          textColor: "white",
+        });
       },
     });
   };

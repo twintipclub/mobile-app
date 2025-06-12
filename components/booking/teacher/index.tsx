@@ -64,7 +64,7 @@ export default function TeacherBooking() {
 
       <ScreenContainer className="pt-4 gap-4 pb-2">
         <View
-          className="flex-1"
+          className="flex-1 h-full pb-12"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >

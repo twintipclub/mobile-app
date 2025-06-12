@@ -10,7 +10,12 @@ type WhoIsAttendingProps = {
   isPaid: boolean;
   isModifying: boolean;
   selectedChildren: Partial<ChildUser>[];
-  addChildrenToSession: (booking: Booking, child: Partial<ChildUser>) => void;
+  price: number;
+  addChildrenToSession: (
+    booking: Booking,
+    child: Partial<ChildUser>,
+    price: number,
+  ) => void;
   children: Partial<ChildUser>[];
   isSummary?: boolean;
 };
@@ -23,6 +28,7 @@ function WhoIsAttending({
   addChildrenToSession,
   children,
   isSummary,
+  price,
 }: WhoIsAttendingProps) {
   return (
     <View className={`gap-2 ${isPaid && !isModifying ? "opacity-40" : ""}`}>
@@ -40,7 +46,9 @@ function WhoIsAttending({
         {children.map((child) => (
           <TouchableOpacity
             key={child.id}
-            onPress={() => child.id && addChildrenToSession(booking, child)}
+            onPress={() =>
+              child.id && addChildrenToSession(booking, child, price)
+            }
             className={`w-fit flex-row items-center gap-2 rounded-full py-1 pl-1 pr-4 ${
               child.id && selectedChildren.find((c) => c.id === child.id)
                 ? "bg-[#0471af]"

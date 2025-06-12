@@ -1,3 +1,4 @@
+import { useState } from "react";
 import MyBookingFooter from "@/components/booking/MyBookings/MyBookingFooter";
 import MyBookingsList from "@/components/booking/MyBookings/MyBookingsList";
 import ScreenContainer from "@/components/common/ScreenContainer";
@@ -10,11 +11,14 @@ import { useApiQuery } from "@/hooks/useApiQuery";
 import DummyProfileImage from "@/assets/images/dummy-profile-image.jpg";
 
 function MyBookings() {
+  const [bookingsType, setBookingsType] = useState<"Private" | "Group">(
+    "Group",
+  );
   const { data, isError, isLoading } = useApiQuery(
     ["my-bookings"],
     getMyBookings,
   );
-  
+
   if (isLoading) return <Loading />;
 
   if (!data || isError) return <Error />;
@@ -23,11 +27,15 @@ function MyBookings() {
     return <NoData text="No Bookings Found" />;
   }
 
+
   return (
     <ScreenContainer className="bg-white relative">
       <TitleHeader title="My Bookings" className="mb-8" />
-      <MyBookingsList listData={data.listData} />
-      <MyBookingFooter />
+      <MyBookingsList listData={data.listData} bookingsType={bookingsType} />
+      <MyBookingFooter
+        bookingsType={bookingsType}
+        setBookingsType={setBookingsType}
+      />
     </ScreenContainer>
   );
 }

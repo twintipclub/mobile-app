@@ -10,12 +10,10 @@ const SkillUpdate = ({
   title,
   initialValue,
   onChangePercentage,
-
 }: {
   title: string;
   initialValue: number;
   onChangePercentage?: (value: number) => void; // Accepts the new percentage value
-
 }) => {
   const [panValue, setPanValue] = useState(0); // State for the slider position
   const [sliderWidth, setSliderWidth] = useState(0); // State for slider width
@@ -64,7 +62,7 @@ const SkillUpdate = ({
     <View className="mb-4">
       <Text className="font-semibold mb-2 text-lg">{title}</Text>
       <View
-        className="relative bg-[#C4C4C444] rounded-xl h-6 overflow-visible"
+        className="relative bg-[#C4C4C444] rounded-xl h-6 overflow-visible mx-4"
         onLayout={handleSliderLayout}
       >
         {/* Slider fill */}
@@ -91,14 +89,20 @@ const SkillUpdate = ({
               position: "absolute",
               top: -6,
               left: 2,
+              paddingEnd: 14,
+            },
+          ]}
+        >
+          <View
+            style={{
               width: 3,
               height: 32,
               backgroundColor: "#0077b6",
               borderRadius: 8,
               borderColor: "transparent",
-            },
-          ]}
-        />
+            }}
+          />
+        </Animated.View>
         {/* Percentage display */}
         <View className="absolute top-0 left-0 right-0 bottom-0 flex justify-center items-start pl-2">
           <Text className="text-white text-xs font-medium">

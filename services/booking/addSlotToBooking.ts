@@ -18,10 +18,12 @@ export const addSlotToBooking = async ({
   locationId,
   athletes,
 }: AddSlotToBookingData) => {
+  console.log("data before enter the api ", { slotId, locationId, athletes });
+
   const response = await api<AddSlotToBookingResponse>(`/booking/schedules`, {
     method: "POST",
     body: JSON.stringify({ data: { slotId, locationId, athletes } }),
   });
-
+  console.log("response after add slot to booking", response);
   return response;
 };

@@ -8,8 +8,10 @@ import { PrivateBookingCard as ParentPrivateBookingCard } from "@/components/boo
 import { Booking } from "@/components/booking/parent&child/booking-types";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import NoSessions from "../NoSessions";
 import { getBookableSlots } from "@/services/booking/getBookableSlots";
+import { getBookableSlotsBySearch } from "@/services/booking/getBookableSlotsBySearch";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
@@ -45,8 +47,8 @@ const BookingList = ({
   const { user } = useUser();
   const {
     data: children,
-    // isLoading,
-    // isError,
+    isLoading: isChildrenLoading,
+    isError: isChildrenError,
   } = useApiQuery(["children"], getChildren);
 
   // Select the CardComponent using bracket notation
@@ -61,12 +63,36 @@ const BookingList = ({
       getBookableSlots({
         date: selectedDate.format("YYYY-MM-DD"),
         type: bookingType.toLocaleLowerCase(),
+        searchParam: searchQuery ?? "",
       }),
   );
 
-  if (isLoading) return <Loading />;
+  // if (isChildrenLoading) return <Loading />;
+  // if (isChildrenError) return <Error />;
+  // if (!children || children.length === 0)
+  //   return <NoData />;
 
-  if (!data || isError) return <Error />;
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+  if (!data || data.length === 0)
+    return <NoSessions showGoToAvailability={false} />;
+  // get bookable slots by search query
+  // const bookableSlotsBySearch = useApiQuery(
+  //   ["bookable-slots-by-search", selectedDate.toString(), searchQuery ?? ""],
+  //   () =>
+  //     getBookableSlotsBySearch({
+  //       date: selectedDate.format("YYYY-MM-DD"),
+  //       searchParam: searchQuery ?? "",
+  //     }),
+  // );
+
+  // console.log("bookableSlotsBySearch", bookableSlotsBySearch.data);
+
+  // if (bookableSlotsBySearch.isLoading) return <Loading />;
+
+  // if (!bookableSlotsBySearch.data || bookableSlotsBySearch.isError)
+  // return <Error />;
+
   const bookableSlots: Booking[] = data.map((slot) => ({
     id: slot.id as string,
     title: slot.title as string,
@@ -78,17 +104,54 @@ const BookingList = ({
     level: slot.level as string,
     instructorImage: slot.instructorImage,
     locations: slot.locations,
+    locationsId: slot.locationsId,
     instructorAVGRate: slot.instructorAVGRate,
     coachId: slot.coachId,
-    numberOfSpots : slot.numberOfSpots,
+    numberOfSpots: slot.numberOfSpots,
     type: slot.type,
     date: slot.date,
     startTime: slot.startTime,
+    endTime: slot.endTime,
+    schedule: slot.schedule,
   }));
 
-  return data.length > 0 ? (
+  // const bookableSlotsFromSearch: Booking[] = bookableSlotsBySearch.data.map(
+  //   (slot) => ({
+  //     id: slot.id as string,
+  //     title: slot.title as string,
+  //     timing: slot.timing,
+  //     price: slot.price as number,
+  //     instructorName: slot.instructorName,
+  //     instructorLanguages: slot.instructorLanguages,
+  //     slope: slot.slope as string,
+  //     level: slot.level as string,
+  //     instructorImage: slot.instructorImage,
+  //     locations: slot.locations,
+  //     locationsId: slot.locationsId,
+  //     instructorAVGRate: slot.instructorAVGRate,
+  //     coachId: slot.coachId,
+  //     numberOfSpots: slot.numberOfSpots,
+  //     type: slot.type,
+  //     date: slot.date,
+  //     startTime: slot.startTime,
+  //     endTime: slot.endTime,
+  //     schedule: slot.schedule,
+  //   }),
+  // );
+
+  // const slotsToRender =
+  //   bookableSlotsFromSearch.length > 0
+  //     ? bookableSlotsFromSearch
+  //     : bookableSlots;
+
+  const slotsToRender = bookableSlots;
+
+  console.log("bookableSlots", bookableSlots);
+  // console.log("bookableSlotsFromSearch", bookableSlotsFromSearch);
+
+  return slotsToRender.length > 0 ? (
     <FlatList
-      data={bookableSlots}
+      data={slotsToRender}
       keyExtractor={(item) => item.id}
       contentContainerStyle={{
         padding: isSummary ? 0 : 16,

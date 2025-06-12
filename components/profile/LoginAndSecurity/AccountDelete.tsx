@@ -4,6 +4,7 @@ import ArrowPressable from "@/components/common/ArrowPressable";
 import { deleteUserAccount } from "@/services/user/deleteAccount/deleteUserAccount";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
+import Toast from "react-native-root-toast";
 
 export default function AccountDelete() {
   const { resetUser } = useUser();
@@ -19,9 +20,21 @@ export default function AccountDelete() {
         onSuccess: () => {
           resetUser();
           router.replace("/");
+          Toast.show("Account deleted successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
         },
         onError: (error) => {
           console.error("Some Thing went Wrong:", error);
+          Toast.show("Failed to delete account, please try again later", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "red",
+            textColor: "white",
+          });
         },
       },
     );

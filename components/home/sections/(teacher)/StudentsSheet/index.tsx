@@ -43,10 +43,18 @@ export const StudentsSheet: React.FC<ChangeAccountSheetProps> = ({
     >
       <SheetHeader onClose={handleClose} />
       <View className={`mt-4 p-4`}>
-        <StudentsCheckList />
-        <Divider size={12} />
-        <StudentsCheckList />
+        <StudentsCheckList childrenData={childrenData} />
+        {/* <Divider size={12} />
+        <StudentsCheckList childrenData={childrenData} /> */}
       </View>
     </ActionSheet>
   );
 };
+
+const childrenData: Partial<ChildUser>[] = accountData.map((account) => ({
+  id: Math.floor(Math.random() * 1000), // Fallback ID for demo purposes
+  firstName: account.name.split(" ")[0],
+  lastName: account.name.split(" ")[1],
+  avatar: account.profileImage,
+  level: account.level,
+}));

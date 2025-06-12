@@ -1,3 +1,5 @@
+import { Dayjs } from "dayjs";
+
 export interface Booking {
   id: string;
   title: string;
@@ -7,7 +9,7 @@ export interface Booking {
   instructorLanguages?: string[];
   slope: string;
   instructorAVGRate?: number | string;
-  instructorImage?: string;
+  instructorImage?: AvatarURLs;
   date?: string;
   startTime?: string;
   endTime?: string;
@@ -15,8 +17,9 @@ export interface Booking {
   numberOfSpots?: string | number;
   level?: string;
   locations?: string[];
+  locationsId?: string[] | number[];
   coachId?: string | number;
-
+  schedule: null | string | any;
 }
 
 export interface BookedSession {
@@ -25,6 +28,7 @@ export interface BookedSession {
   timing: "Full Day" | "Morning" | "Afternoon";
   price: number;
   title: string;
+  date: Dayjs;
   instructorName: string;
   children?: Partial<ChildUser>[];
   meetupPoint?: string;

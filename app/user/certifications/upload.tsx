@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -13,6 +14,8 @@ import { uploadCertificate } from "@/services/teacher/uploadCertificate";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
 import { UploadIcon } from "@/constants/icons";
+
+import Toast from "react-native-root-toast";
 
 interface FormValues {
   certificate: DocumentPicker.DocumentPickerAsset | null;
@@ -41,7 +44,9 @@ const validationSchema = Yup.object().shape({
 
 const handleFileUpload = async (setFieldValue: any) => {
   try {
-    const result = await DocumentPicker.getDocumentAsync({ type: "*/*" });
+    const result = await DocumentPicker.getDocumentAsync({
+      type: "application/pdf",
+    });
     if (!result.canceled && result.assets.length > 0) {
       setFieldValue("certificate", result.assets[0]);
       setFieldValue("CertificateFileName", result.assets[0].name);
@@ -55,6 +60,7 @@ export default function Upload() {
   const [loading, setLoading] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false); // Keep for certificate file error
   const { user } = useUser();
+  const queryClient = useQueryClient();
   const { mutate } = useApiMutation({
     mutationKey: ["upload-certificate", user?.id],
     mutationFn: uploadCertificate,
@@ -74,17 +80,36 @@ export default function Upload() {
         file: values.certificate,
         name: values.certificateName,
         issuer: values.certificateIssuer,
+        token: user?.token ?? "",
         issued_at: values.certificateIssueDate,
       },
       {
         onSuccess: () => {
           console.log("File uploaded successfully!");
           setLoading(false);
+          queryClient.invalidateQueries({
+            queryKey: ["certificates"],
+          });
+          Toast.show("Certificate uploaded successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
           handleGoBack();
         },
         onError: (error) => {
           console.log("Error while uploading certificate :", error);
           setLoading(false);
+          Toast.show(
+            "Something went wrong while uploading certificate, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
         },
       },
     );

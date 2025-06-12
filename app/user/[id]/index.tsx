@@ -52,9 +52,7 @@ const User = () => {
         <UserStats statistics={data} />
         <UserInfo
           isCurrentUser={isCurrentUser}
-          userData={
-            isCurrentUser ? (user ) : (data )
-          }
+          userData={isCurrentUser ? user : data}
         />
       </View>
     </ScrollView>

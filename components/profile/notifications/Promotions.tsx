@@ -10,18 +10,18 @@ export default function Reminders() {
     useFormikContext<NotificationsSettings>();
 
   const handleSmsChange = () => {
-    setFieldValue("smsReminders", !values.smsReminders);
+    setFieldValue("smsPromotions", !values.smsReminders);
     handleSubmit();
   };
 
   const handleEmailChange = () => {
-    setFieldValue("emailReminders", !values.emailReminders);
+    setFieldValue("emailPromotions", !values.emailReminders);
     handleSubmit();
   };
 
   const handlePushNotificationChange = () => {
     setFieldValue(
-      "pushNotificationReminders",
+      "pushNotificationPromotions",
       !values.pushNotificationReminders,
     );
     handleSubmit();

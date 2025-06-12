@@ -1,13 +1,17 @@
-import React, { RefObject, useCallback, useRef } from "react";
+import React, { RefObject } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
-import CardDetails from "@/components/booking/checkout/Modals/CardDetails/CardDetails";
+import Toast from "react-native-root-toast";
 import SheetHeader from "@/components/booking/checkout/Modals/PaymentMethod/SheetHeader";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import Divider from "@/components/common/Divider";
-import TwinButton from "@/components/common/TwinButton";
+// import TwinButton from "@/components/common/TwinButton";
 import LinkItem from "@/components/home/LinkItem";
+import { checkoutBooking } from "@/services/booking/checkoutBooking";
+import { getActiveBookingCart } from "@/services/booking/getActiveBookingCart";
+import { updatePaymentMethode } from "@/services/booking/updatePaymentMethode";
+import { useApiMutation } from "@/hooks/useApiMutation";
 import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
 import { CreditCardIcon, StoreIcon } from "@/constants/icons";
@@ -24,35 +28,105 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   handleClose,
 }) => {
   const { markSessionsAsPaid } = useBooking();
-  const { creditCard, setCreditCard } = useUser();
+  const { creditCard } = useUser();
+  const { clearSessions } = useBooking();
 
-  const InnerBottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { mutate } = useApiMutation({
+    mutationKey: ["active-session"],
+    mutationFn: getActiveBookingCart,
+  });
 
-  // Function to handle sheet change events
-  const InnerHandleSheetChanges = useCallback((index: number) => {
-    console.log("Bottom sheet index changed:", index);
-  }, []);
+  const PaymentMutate = useApiMutation({
+    mutationKey: ["update-payment"],
+    mutationFn: updatePaymentMethode,
+  });
 
-  // Function to open the ActionSheet
-  const InnerOpenActionSheet = () => {
+  const checkoutMutate = useApiMutation({
+    mutationKey: ["booking-checkout"],
+    mutationFn: checkoutBooking,
+  });
+
+  const handleNewPayment = () => {
     handleClose();
-    InnerBottomSheetModalRef.current?.present();
-  };
 
-  // Function to close the ActionSheet
-  const InnerCloseActionSheet = () => {
-    InnerBottomSheetModalRef.current?.close();
+    mutate(
+      {},
+      {
+        onError: (error: Error) => {
+          console.log("Error getting active booking:", error.message);
+          Toast.show(
+            "Some thing went wrong while getting cart, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
+        },
+        onSuccess: (data: { data: { id: number } }) => {
+          const cartId = data.data.id.toString();
+
+          PaymentMutate.mutate(
+            { id: cartId, type: "card" },
+            {
+              onError: (error: Error) => {
+                console.log("Error updating payment method:", error.message);
+                Toast.show(
+                  "Some thing went wrong during payment, please try again later",
+                  {
+                    duration: Toast.durations.LONG,
+                    position: Toast.positions.BOTTOM,
+                    backgroundColor: "red",
+                    textColor: "white",
+                  },
+                );
+              },
+              onSuccess: () => {
+                checkoutMutate.mutate(
+                  { id: data.data.id },
+                  {
+                    onError: (error: Error) => {
+                      console.log("Error during checkout:", error.message);
+                      Toast.show(
+                        "Some thing went wrong during checkout, please try again later",
+                        {
+                          duration: Toast.durations.LONG,
+                          position: Toast.positions.BOTTOM,
+                          backgroundColor: "red",
+                          textColor: "white",
+                        },
+                      );
+                    },
+                    onSuccess: (data) => {
+                      const sessionId = data.data.sessionId;
+                      console.log("Session ID:", sessionId);
+                      console.log("data.data.sessionId:", sessionId);
+                      clearSessions();
+                      router.push({
+                        pathname: "/PaymentWebView",
+                        params: { sessionId },
+                      });
+                    },
+                  },
+                );
+              },
+            },
+          );
+        },
+      },
+    );
   };
 
   const handleSubmit = () => {
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       try {
         markSessionsAsPaid();
         handleClose();
-        router.replace("/successful");
-        resolve(); // Resolve the promise after successful execution
+        router.replace("/(tabs)/booking/successful");
+        resolve();
       } catch (error) {
-        reject(error); // Reject if any of the functions throw an error
+        reject(error);
       }
     });
   };
@@ -63,6 +137,7 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
       handleSheetChanges={handleSheetChanges}
     >
       <SheetHeader onClose={handleClose} />
+
       {creditCard && (
         <>
           <Text className="text-black text-xl font-roboto-700 pl-4 pt-4">
@@ -88,22 +163,17 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
         <LinkItem
           title={"Debit or credit card"}
           icon={<CreditCardIcon />}
-          onPress={InnerOpenActionSheet}
+          onPress={handleNewPayment}
         />
         <Divider size={16} />
         <LinkItem
           title={"Pay at venue"}
           icon={<StoreIcon />}
-          onPress={InnerOpenActionSheet}
+          onPress={handleNewPayment}
         />
       </View>
-      <TwinButton onPress={handleSubmit}>Confirm</TwinButton>
-      <CardDetails
-        BottomSheetModalRef={InnerBottomSheetModalRef}
-        handleSheetChanges={InnerHandleSheetChanges}
-        handleClose={InnerCloseActionSheet}
-        setCreditCard={setCreditCard}
-      />
+
+      {/* <TwinButton onPress={handleSubmit}>Confirm</TwinButton> */}
     </ActionSheet>
   );
 };

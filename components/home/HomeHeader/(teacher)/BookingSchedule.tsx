@@ -5,14 +5,17 @@ import { BadgeIcon, ClassIcon, MeetingPointIcon } from "@/constants/icons";
 
 const BookingSchedule = ({
   activeBooking,
+  isFuture = false,
 }: {
   activeBooking: ACtiveBooking;
+  isFuture?: boolean;
 }) => {
   return (
     <View className="w-full rounded-lg bg-white p-4 shadow-md">
       <View className="mb-4 flex items-start">
         <Text className="mb-1 text-lg font-roboto-500 font-medium tracking-tight text-black">
-          {activeBooking.day}
+          {/* {activeBooking.day} // FIXME: add it when it integrated */}
+          {isFuture ? "Tomorrow" : "Last Session"}
         </Text>
         <View className="mt-2 w-full flex-row items-center justify-between gap-4">
           <Text className="text-3xl font-roboto-700 font-bold tracking-tight text-black">

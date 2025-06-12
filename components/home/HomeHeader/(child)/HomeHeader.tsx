@@ -9,12 +9,13 @@ import QrCodeSheet from "@/components/home/HomeHeader/(parent)/QrCodeSheet";
 import LinkItem from "@/components/home/LinkItem";
 import ProfileProgress from "@/components/home/ProfileProgress/ProfileProgress";
 import HeaderSection from "@/components/home/ProfileProgress/parts/HeaderSection";
-import { useUser } from "@/store/user-context";
-import { PebbleIcon, QRCodeIcon } from "@/constants/icons";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import { getACtiveBooking } from "@/services/booking/getActiveBooking";
 import { useApiQuery } from "@/hooks/useApiQuery";
-import Loading from "@/components/ui/Loading";
-import Error from "@/components/ui/Error";
+import { useUser } from "@/store/user-context";
+import { PebbleIcon, QRCodeIcon } from "@/constants/icons";
 
 interface HomeHeaderProps {
   booked?: boolean;
@@ -35,7 +36,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   }, []);
 
   if (isLoading) return <Loading />;
-  if (!data || isError) return <Error />;
+  if (isError) return <Error />;
+
+  //  if (!data || data.length === 0) return <NoData />;
   // Function to open the ActionSheet
   const openActionSheet = () => {
     BottomSheetModalRef.current?.present();
@@ -82,10 +85,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           className="mx-4"
           style={{ transform: [{ translateY: -45 }], width: width - 28 }}
         >
-          <BookingSchedule activeBooking={data[0]} />
+          <BookingSchedule activeBooking={data[0]} isFuture />
         </View>
       </GradientBackground>
-      <View
+      {/* <View
         className="mx-4 rounded-xl bg-white p-4"
         style={{ transform: [{ translateY: -25 }], marginBottom: -20 }}
       >
@@ -99,7 +102,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           handleSheetChanges={handleSheetChanges}
           handleClose={closeActionSheet}
         />
-      </View>
+      </View> */}
     </>
   );
 

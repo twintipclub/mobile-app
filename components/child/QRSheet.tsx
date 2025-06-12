@@ -1,17 +1,18 @@
 import { ForwardedRef, forwardRef } from "react";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import QRCode from "react-native-qrcode-svg";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import Button from "../ui/Button";
 import { CalendarIcon, ShareAccountIcon } from "@/constants/icons";
-import QRCodeImage from "@/assets/images/qrcode.svg";
 
 interface Props {
   firstName: string;
+  link: string;
 }
 
 export default forwardRef(function QRSheet(
-  { firstName }: Props,
+  { firstName, link }: Props,
   ref: ForwardedRef<BottomSheetModalMethods>,
 ) {
   return (
@@ -21,7 +22,8 @@ export default forwardRef(function QRSheet(
       snapPoints={["95%", "100%"]}
     >
       <View className="mb-6 mt-10 items-center">
-        <QRCodeImage />
+        {/* <QRCodeImage /> */}
+        <QRCode value={link} size={265} color="#0471AF" />
       </View>
 
       <Text className="mb-8 text-center text-[32px] font-roboto-700 font-bold leading-[37.5px]">
