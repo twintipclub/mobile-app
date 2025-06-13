@@ -119,11 +119,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           className="mx-4"
           style={{ transform: [{ translateY: -65 }], width: width - 28 }}
         >
-          {data && <BookingSchedule activeBooking={data} />}
+          {data.length > 0 && <BookingSchedule activeBooking={data[0]} />}
         </View>
       </GradientBackground>
+      
       <View
-        className="mx-4 rounded-xl bg-white p-4"
+        className="mx-4 rounded-xl bg-white p-4 mt-5"
         style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
       >
         <LinkItem
@@ -134,8 +135,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             router.push("/booking");
           }}
         />
-        <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
-        <LinkItem
+        {/* <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} /> */}
+        {/* <LinkItem
           title="Check-in with instructor"
           icon={<QRCodeIcon />}
           onPress={openActionSheet}
@@ -144,10 +145,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           BottomSheetModalRef={BottomSheetModalRef}
           handleSheetChanges={handleSheetChanges}
           handleClose={closeActionSheet}
-        />
+        /> */}
       </View>
     </>
   );
 
-  return data ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
+  return data.length > 0 ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
 };

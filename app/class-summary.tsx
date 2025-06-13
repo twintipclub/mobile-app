@@ -90,22 +90,22 @@ const ActionButtons = ({ id }: { id: string }) => {
         icon={<StarIcon fill="#0471af" />}
         onPress={openReviewInstructorSheet}
       />
-      <Divider size={16} />
+      {/* <Divider size={16} /> */}
       {/* </>
       )} */}
-      <LinkItem
+      {/* <LinkItem
         title="Check-in with instructor"
         icon={<QRCodeIcon />}
         onPress={openQrCodeSheet}
-      />
+      /> */}
       {!isChild && (
         <>
-          <Divider size={16} />
+          {/* <Divider size={16} />
           <LinkItem
             title="Repeat the booking"
             icon={<CalendarIcon />}
             onPress={openRepeatBookingSheet}
-          />
+          /> */}
           <Divider size={16} />
           <LinkItem
             title="Modify the booking"
@@ -114,7 +114,7 @@ const ActionButtons = ({ id }: { id: string }) => {
           />
           <Divider size={16} />
           <LinkItem title="Cancel Booking" icon={<CancelBookingIcon />} />
-          <RepeatBooking
+          {/* <RepeatBooking
             BottomSheetModalRef={RepeatBookingModalRef}
             handleSheetChanges={handleRepeatBookingSheetChanges}
             handleClose={closeRepeatBookingActionSheet}
@@ -123,7 +123,7 @@ const ActionButtons = ({ id }: { id: string }) => {
             BottomSheetModalRef={InstructorChangeModalRef}
             handleSheetChanges={handleInstructorChangeSheetChanges}
             handleClose={closeInstructorChangeActionSheet}
-          />
+          /> */}
         </>
       )}
       <ReviewInstructor

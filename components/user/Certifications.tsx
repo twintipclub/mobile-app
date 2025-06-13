@@ -1,9 +1,14 @@
-import { Text, View } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import { SocialLeaderboardIcon } from "@/constants/icons";
 
-interface Props {}
+interface Props {
+  data: {
+    certificationName: string;
+    certificationUrl: string;
+  }[];
+}
 
-export default function Certifications({}: Props) {
+export default function Certifications({ data }: Props) {
   return (
     <View className={`flex flex-row items-start justify-start gap-4 p-4`}>
       <View>
@@ -15,21 +20,19 @@ export default function Certifications({}: Props) {
         >
           Certifications
         </Text>
-        <Text
-          className={`text-lg font-roboto-400 font-normal tracking-tight text-black`}
-        >
-          Certificate 1
-        </Text>
-        <Text
-          className={`text-lg font-roboto-400 font-normal tracking-tight text-black`}
-        >
-          Certificate 2
-        </Text>
-        <Text
-          className={`text-lg font-roboto-400 font-normal tracking-tight text-black`}
-        >
-          Certificate 3
-        </Text>
+
+        {data.map((certificate) => {
+          return (
+            <Pressable
+              key={certificate.certificationName}
+              onPress={() => Linking.openURL(certificate.certificationUrl)}
+            >
+              <Text className="text-lg font-roboto-400 font-normal tracking-tight text-blue-500 underline">
+                {certificate.certificationName}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );

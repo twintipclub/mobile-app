@@ -20,12 +20,12 @@ interface PrivateBookingCardProps {
 export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   booking,
 }) => {
-  const { instructorName, instructorLanguages, price } = booking;
+  const { instructorName, instructorLanguages, price , numberOfSpots , level , instructorAVGRate} = booking;
 
   const handleShowProfile = () => {
     router.push({
       pathname: "/user/[id]",
-      params: { id: "1" },
+      params: { id: "1", isTeacher: "true" },
     });
   };
 
@@ -68,7 +68,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
                   <Text
                     className={`text-sm font-roboto-400 font-normal text-black/40`}
                   >
-                    4.50
+                    {instructorAVGRate}
                   </Text>
                   <EmptyStarIcon width={16} height={16} />
                 </View>

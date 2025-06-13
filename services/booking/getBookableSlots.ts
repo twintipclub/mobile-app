@@ -15,5 +15,6 @@ export const getBookableSlots = async ({
       method: "GET",
     },
   );
+  console.log("Bookable Slots Response", mapBookableSlotsResponseToBookableSlots(response));
   return mapBookableSlotsResponseToBookableSlots(response);
 };

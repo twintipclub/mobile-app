@@ -11,7 +11,7 @@ import { PlusIcon } from "@/constants/icons";
 
 export default function ChildrenProfilesSection() {
   const { user } = useUser();
-  const { data } = useApiQuery(["children"], getChildren());
+  const { data } = useApiQuery(["children"], getChildren);
 
   return (
     <SectionContainer title="Child Profile">

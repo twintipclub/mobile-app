@@ -6,6 +6,5 @@ export const getProfile = async ({ id }: { id: number | string }) => {
   const response = await api<ProfileResponse>(`/profiles/${id}`, {
     method: "GET",
   });
-
   return mapProfileResponseToUserProfile(response);
 };

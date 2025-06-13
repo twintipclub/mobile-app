@@ -47,7 +47,7 @@ const BookingList = ({
     data: children,
     // isLoading,
     // isError,
-  } = useApiQuery(["children"], getChildren());
+  } = useApiQuery(["children"], getChildren);
 
   // Select the CardComponent using bracket notation
   const CardComponent =
@@ -58,7 +58,6 @@ const BookingList = ({
   const { data, isLoading, isError } = useApiQuery(
     ["bookable-slots", selectedDate.toString(), bookingType],
     () =>
-      // TODO send the actual Date and type
       getBookableSlots({
         date: selectedDate.format("YYYY-MM-DD"),
         type: bookingType.toLocaleLowerCase(),
@@ -76,6 +75,15 @@ const BookingList = ({
     instructorName: slot.instructorName,
     instructorLanguages: slot.instructorLanguages,
     slope: slot.slope as string,
+    level: slot.level as string,
+    instructorImage: slot.instructorImage,
+    locations: slot.locations,
+    instructorAVGRate: slot.instructorAVGRate,
+    coachId: slot.coachId,
+    numberOfSpots : slot.numberOfSpots,
+    type: slot.type,
+    date: slot.date,
+    startTime: slot.startTime,
   }));
 
   return data.length > 0 ? (

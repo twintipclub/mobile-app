@@ -2,8 +2,8 @@ interface MediaItem {
   type: string;
   id: number;
   attributes: {
-    thumb: string;
-    fullsize: string;
+    fullsize_url: string;
+    thumb_url: string;
   };
 }
 

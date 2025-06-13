@@ -18,6 +18,8 @@ export type BookableSlots = {
   type?: string;
   numberOfSpots?: string | number;
   level?: string;
+  locations?: string[];
+  coachId?: string | number;
 };
 export const mapBookableSlotsResponseToBookableSlots = (
   bookableSlotsResponse: BookableAPIResponse,
@@ -33,18 +35,25 @@ export const mapBookableSlotsResponseToBookableSlots = (
         convertHoursTo12(slot.attributes.endTime)) as string,
       price: slot.attributes.price,
       date: slot.attributes.date,
-      instructorName: slot.relationships.coach.attributes.name,
+      instructorName: slot.relationships.coach.attributes.name ?? "",
       instructorAVGRate: slot.relationships.coach.attributes.averageRating,
-      instructorImage: DummyProfileImage,
-      instructorLanguages: slot.relationships.coach.attributes.spokenLanguages,
-      slope: slot.relationships.locations[0].attributes.name,
+      instructorImage: slot.relationships.coach.relationships.avatar || undefined,
+      instructorLanguages:
+        slot.relationships.coach.attributes.spokenLanguages || [],
+      slope: slot.relationships.locations[0]?.attributes.name ?? "",
       type: slot.attributes.type,
-      numberOfSpots: slot.attributes.maxParticipants,
-      level: "",
+      numberOfSpots: slot.attributes.availableSpots,
+      level: slot.relationships.sportLevel.attributes.name,
+      locations:
+        slot.relationships.locations?.map(
+          (location) => location.attributes.name,
+        ) || [],
+      coachId: slot.relationships.coach.id,
     }));
+ 
     return mappedData;
   } catch (error) {
-    console.error("Error mapping active booking:", error);
+    console.error("Error mapping bookable slots:", error);
     return [];
   }
 };

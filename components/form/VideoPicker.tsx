@@ -13,6 +13,7 @@ interface Props {
   name: string;
   instructions?: string;
   videoSizeLimit?: number;
+  onChangeVideo?: (video: ImagePicker.ImagePickerSuccessResult) => void;
 }
 
 interface Video {
@@ -25,6 +26,7 @@ export default function VideoPicker<FormValues>({
   name,
   instructions,
   videoSizeLimit = defaultVideoSizeLimit,
+  onChangeVideo,
 }: Props) {
   const { handleChange } = useFormikContext<FormValues>();
   const [thumbnailUri, setThumbnailUri] = useState("");
@@ -57,9 +59,17 @@ export default function VideoPicker<FormValues>({
           `Video size should be less than ${videoSizeLimit / BYTE_PER_MB}MB`,
         );
 
+      console.log("Video URI:", preparedVideo.uri);
+      console.log("Thumbnail URI:", thumbnailUri);
+      console.log("Video Data:", videoData);
+
       generateThumbnail(preparedVideo.uri);
       setVideoData(preparedVideo);
       handleChange(name)(preparedVideo.uri);
+
+      if (onChangeVideo) {
+        onChangeVideo(result);
+      }
     }
   };
 

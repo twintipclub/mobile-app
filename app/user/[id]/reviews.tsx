@@ -18,11 +18,7 @@ export default function Reviews({}: Props) {
     ["teacher-reviews", id],
     () => getTeacherReviews({ id: 1 }),
   );
-  let averageRating = 0;
-  if (data) {
-    averageRating =
-      data.reduce((acc, item) => acc + item.rating, 0) / data.length;
-  }
+
   if (isLoading) {
     return <Loading />;
   }
@@ -31,10 +27,15 @@ export default function Reviews({}: Props) {
     return <Error />;
   }
 
-  if (!data) {
+  if (!data?.length) {
     return <NoData text="No Reviews Found" />;
   }
-  console.log("from the component", data);
+
+  let averageRating = 0;
+  if (data?.length > 0) {
+    averageRating =
+      data.reduce((acc, item) => acc + item.rating, 0) / data.length;
+  }
 
   return (
     <ScreenContainer className="gap-8 pb-0">

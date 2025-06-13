@@ -1,44 +1,93 @@
+import { useState } from "react";
 import { router } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import * as DocumentPicker from "expo-document-picker";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
-import ImagePicker from "@/components/form/GalleryPicker";
 import InputField from "@/components/form/InputField";
 import Button from "@/components/ui/Button";
+import Loading from "@/components/ui/Loading";
+import { uploadCertificate } from "@/services/teacher/uploadCertificate";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { useUser } from "@/store/user-context";
+import { UploadIcon } from "@/constants/icons";
 
 interface FormValues {
-  certificateImage: string;
+  certificate: DocumentPicker.DocumentPickerAsset | null;
   certificateName: string;
   certificateIssuer: string;
   certificateIssueDate: string;
-  isValidationTriggered?: boolean;
+  CertificateFileName: string;
 }
 
-interface Props {}
-
 const validationSchema = Yup.object().shape({
-  certificateImage: Yup.string().trim().required("required"),
-  certificateName: Yup.string().trim().min(3, "To Short").required("required"),
+  certificate: Yup.mixed()
+    .required("Certificate is required")
+    .test("file", "A valid file is required", (value) => !!value),
+  certificateName: Yup.string().trim().min(3, "Too short").required("Required"),
   certificateIssuer: Yup.string()
     .trim()
-    .min(3, "To Short")
-    .required("required"),
+    .min(3, "Too short")
+    .required("Required"),
   certificateIssueDate: Yup.string()
-    .trim()
-    .min(3, "To Short")
-    .required("required"),
+    .required("Required")
+    .matches(
+      /^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4})$/,
+      "Date must be in the format yyyy-mm-dd",
+    ),
 });
 
-export default function upload({}: Props) {
+const handleFileUpload = async (setFieldValue: any) => {
+  try {
+    const result = await DocumentPicker.getDocumentAsync({ type: "*/*" });
+    if (!result.canceled && result.assets.length > 0) {
+      setFieldValue("certificate", result.assets[0]);
+      setFieldValue("CertificateFileName", result.assets[0].name);
+    }
+  } catch (error) {
+    console.error("Error in choosing file:", error);
+  }
+};
+
+export default function Upload() {
+  const [loading, setLoading] = useState(false);
+  const [hasSubmitted, setHasSubmitted] = useState(false); // Keep for certificate file error
+  const { user } = useUser();
+  const { mutate } = useApiMutation({
+    mutationKey: ["upload-certificate", user?.id],
+    mutationFn: uploadCertificate,
+  });
+
   const handleGoBack = () => {
     router.back();
   };
+  console.log(user?.id, "user id from upload certificate ");
 
-  const handleSubmit = (values: FormValues) => {
-    console.log(values);
-    handleGoBack();
+  const handleSubmit = async (values: FormValues) => {
+    setHasSubmitted(true); // For certificate file error on submit
+    setLoading(true);
+    mutate(
+      {
+        coachId: user?.id.toString() ?? "",
+        file: values.certificate,
+        name: values.certificateName,
+        issuer: values.certificateIssuer,
+        issued_at: values.certificateIssueDate,
+      },
+      {
+        onSuccess: () => {
+          console.log("File uploaded successfully!");
+          setLoading(false);
+          handleGoBack();
+        },
+        onError: (error) => {
+          console.log("Error while uploading certificate :", error);
+          setLoading(false);
+        },
+      },
+    );
   };
 
   return (
@@ -57,28 +106,57 @@ export default function upload({}: Props) {
               </Text>
               <Text className="text-base font-roboto-400 leading-normal">
                 Your uploaded certificate will be verified before being
-                accepted. Your are responsible for the legitimacy of the
-                information
+                accepted. You are responsible for the legitimacy of the
+                information.
               </Text>
             </View>
 
             <Formik
               initialValues={{
-                certificateImage: "",
+                certificate: null,
                 certificateName: "",
                 certificateIssuer: "",
                 certificateIssueDate: "",
-                isValidationTriggered: false,
+                CertificateFileName: "",
               }}
               onSubmit={handleSubmit}
               validationSchema={validationSchema}
+              validateOnBlur={true} // Validate on blur
+              validateOnChange={true} // Validate on change
+              validateOnMount={false}
             >
-              {({ handleSubmit, setFieldValue }) => (
+              {({ handleSubmit, setFieldValue, errors, values, touched }) => (
                 <>
-                  <ImagePicker
-                    name="certificateImage"
-                    instructions="Upload certificate"
-                  />
+                  {!values.certificate ? (
+                    <TouchableOpacity
+                      onPress={() => handleFileUpload(setFieldValue)}
+                      className={`border ${
+                        hasSubmitted && errors.certificate
+                          ? "border-error-500"
+                          : "border-primary-500"
+                      } p-8 items-center justify-center transition-colors gap-2 rounded-xl`}
+                    >
+                      <UploadIcon width={48} height={48} />
+                      <Text className="text-center font-roboto-400 text-base leading-normal">
+                        Tap to upload certificate
+                      </Text>
+                      {hasSubmitted && errors.certificate && (
+                        <Text className="text-red-500">
+                          {errors.certificate}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => handleFileUpload(setFieldValue)}
+                    >
+                      <View className="border m-0 border-primary-500 w-[340px] h-[140px] p-8 items-center justify-center transition-colors rounded-xl">
+                        <Text className="text-center text-[18px] font-roboto-400 text-base leading-normal font-bold">
+                          {values.CertificateFileName}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  )}
                   <View>
                     <Text className="text-lg font-bold font-roboto-700 leading-normal mb-4">
                       Certificate information
@@ -86,32 +164,63 @@ export default function upload({}: Props) {
                     <InputField<FormValues>
                       label="Certificate name"
                       name="certificateName"
-                      className="rounded-b-none"
+                      className={`rounded-b-none border ${
+                        touched.certificateName && errors.certificateName
+                          ? "border-error-500"
+                          : ""
+                      }`}
                     />
+                    {touched.certificateName && errors.certificateName && (
+                      <Text className="text-red-500">
+                        {errors.certificateName}
+                      </Text>
+                    )}
+
                     <InputField<FormValues>
                       label="Certificate issuer"
                       name="certificateIssuer"
-                      className="-my-0.5 rounded-none"
+                      className={`-my-0.5 rounded-none ${
+                        touched.certificateIssuer && errors.certificateIssuer
+                          ? "border-error-500"
+                          : ""
+                      }`}
                     />
+                    {touched.certificateIssuer && errors.certificateIssuer && (
+                      <Text className="text-red-500">
+                        {errors.certificateIssuer}
+                      </Text>
+                    )}
 
                     <InputField<FormValues>
-                      label="Certificate issue date"
+                      label="Certificate issue date  yyyy-mm-dd"
                       name="certificateIssueDate"
-                      className="rounded-t-none"
+                      className={`rounded-t-none ${
+                        touched.certificateIssueDate &&
+                        errors.certificateIssueDate
+                          ? "border-error-500"
+                          : ""
+                      }`}
                       labelClassName="w-80"
                     />
+                    {touched.certificateIssueDate &&
+                      errors.certificateIssueDate && (
+                        <Text className="text-red-500">
+                          {errors.certificateIssueDate}
+                        </Text>
+                      )}
                   </View>
 
-                  <View className="mt-14">
+                  <View className="mt-8">
                     <Button
                       mode="contained"
                       containerClassName="bg-primary-500"
-                      onPress={() => {
-                        setFieldValue("isValidationTriggered", true);
-                        handleSubmit();
-                      }}
+                      onPress={() => handleSubmit()}
                     >
-                      Upload
+                      {loading ? (
+                        <Loading size={"small"} color="white" />
+                      ) : (
+                        "Upload"
+                      )}
                     </Button>
                   </View>
                 </>

@@ -14,11 +14,11 @@ const BookingHeader = () => {
           October 2024
         </Text>
       </View>
-      <Link className={`btn px-4 py-2`} href="/booking/season-pass">
+      {/* <Link className={`btn px-4 py-2`} href="/booking/season-pass">
         <Text className="text-center font-roboto-500 font-medium text-white">
           Season Pass
         </Text>
-      </Link>
+      </Link> */}
     </View>
   );
 };

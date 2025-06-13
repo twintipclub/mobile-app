@@ -1,18 +1,4 @@
-// Coach type
-interface Coach {
-  type: string;
-  id: number;
-  attributes: {
-    name: string;
-    approvedAt: string | null;
-    averageRating: number;
-    spokenLanguages: string[];
-    position: string | null;
-    sessionsGiven: number;
-  };
-}
-
-// Location type
+// Represents a location
 interface Location {
   type: string;
   id: number;
@@ -21,31 +7,76 @@ interface Location {
   };
 }
 
-// Slot Attributes
-interface SlotAttributes {
-  label: string;
-  type: string; // you can replace with literal union: 'group' | 'private' | etc.
-  date: string; // could use Date but it's a string here (ISO date format)
-  startTime: string; // same here
-  endTime: string;
-  price: number;
-  maxParticipants: number;
+// Represents a job position
+interface JobPosition {
+  type: string;
+  id: number;
+  attributes: {
+    approvedAt: string; // ISO date string (e.g., "2025-04-17")
+    position: string; // e.g., "ski coach" or "snowboard coach"
+  };
+  relationships: [];
 }
 
-// Slot Relationships
-interface SlotRelationships {
-  locations: Location[];
-  coach: Coach;
-  schedule: any | null; 
+// Represents a coach
+interface Coach {
+  type: string;
+  id: number;
+  attributes: {
+    name: string;
+    averageRating: number;
+    spokenLanguages: string[];
+    sessionsGiven: number;
+  };
+  relationships: {
+    avatar: null; // Assuming avatar is always null based on the data
+    jobPosition: JobPosition;
+  };
 }
 
-// Main Slot type
+// Represents a sport level
+interface SportLevel {
+  type: string;
+  id: number;
+  attributes: {
+    name: string; // e.g., "Level 1"
+  };
+}
+
+// Represents a schedule
+interface Schedule {
+  type: string;
+  id: number;
+  attributes: {
+    status: string;
+    number: string; // e.g., "Y338065"
+  };
+  relationships: [];
+}
+
+// Represents a slot
 interface Slot {
   type: string;
   id: number;
-  attributes: SlotAttributes;
-  relationships: SlotRelationships;
+  attributes: {
+    label: string;
+    type: string; // Based on data, only "private" is present
+    date: string; // ISO date string (e.g., "2025-04-28")
+    startTime: string; // Time string (e.g., "12:23")
+    endTime: string; // Time string (e.g., "15:44")
+    price: number;
+    maxParticipants: number;
+    availableSpots: number;
+  };
+  relationships: {
+    locations: Location[];
+    coach: Coach;
+    sportLevel: SportLevel;
+    schedule: Schedule | null;
+  };
 }
 
-// If you want a list of slots:
-export type BookableAPIResponse = { data: Slot[]};
+// Represents the full API response
+export interface BookableAPIResponse {
+  data: Slot[];
+}

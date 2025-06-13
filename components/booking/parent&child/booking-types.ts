@@ -6,7 +6,17 @@ export interface Booking {
   instructorName?: string;
   instructorLanguages?: string[];
   slope: string;
-  
+  instructorAVGRate?: number | string;
+  instructorImage?: string;
+  date?: string;
+  startTime?: string;
+  endTime?: string;
+  type?: string;
+  numberOfSpots?: string | number;
+  level?: string;
+  locations?: string[];
+  coachId?: string | number;
+
 }
 
 export interface BookedSession {
@@ -18,4 +28,5 @@ export interface BookedSession {
   instructorName: string;
   children?: Partial<ChildUser>[];
   meetupPoint?: string;
+  numberOfSpots?: string | number;
 }

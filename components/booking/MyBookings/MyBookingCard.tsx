@@ -45,7 +45,7 @@ function MyBookingCard({ data }: MyBookingCardProps) {
       <Link
         href={{
           pathname: "/user/[id]",
-          params: { id: data.coach.id },
+          params: { id: data.coach.id, isTeacher: "true" },
         }}
       >
         <View className="flex-row gap-2">

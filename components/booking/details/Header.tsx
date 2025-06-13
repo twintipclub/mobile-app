@@ -18,10 +18,10 @@ export default function Header({ title }: Props) {
           <ArrowBackIcon />
         </Pressable>
 
-        <View className="flex-row gap-4 items-center">
+        {/* <View className="flex-row gap-4 items-center">
           <Text className="text-sm font-medium font-roboto-500">Check-in</Text>
           <QRCodeIcon />
-        </View>
+        </View> */}
       </View>
       <Text className="text-[32px] font-bold font-roboto-700">{title}</Text>
     </View>

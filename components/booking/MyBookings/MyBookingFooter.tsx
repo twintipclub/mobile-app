@@ -15,7 +15,7 @@ function MyBookingFooter() {
   const { user } = useUser();
   const { data: children, isLoading } = useApiQuery(
     ["children"],
-    getChildren(),
+    getChildren,
   );
 
   const handleOptionChange = (option: BookingType) => {

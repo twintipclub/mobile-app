@@ -4,6 +4,7 @@ import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import { getMyBookings } from "@/services/profile/getMyBookings";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import DummyProfileImage from "@/assets/images/dummy-profile-image.jpg";
@@ -13,10 +14,14 @@ function MyBookings() {
     ["my-bookings"],
     getMyBookings,
   );
-
+  
   if (isLoading) return <Loading />;
 
   if (!data || isError) return <Error />;
+
+  if (!data.listData || data.listData.length === 0) {
+    return <NoData text="No Bookings Found" />;
+  }
 
   return (
     <ScreenContainer className="bg-white relative">
