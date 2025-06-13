@@ -1,12 +1,12 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { cn } from "@/lib/cn";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import Avatar from "@/components/common/Avatar";
-import AvatarPlaceholder from "@/assets/images/avatar-placeholder.png";
 
 type ProfileInfoProps = {
   info: {
-    avatarUrl?: string;
+    avatarUrl?: AvatarURLs;
     name: string;
     specialty?: string;
   };
@@ -17,11 +17,7 @@ type ProfileInfoProps = {
 const ProfileInfo = ({ info, isPaid = false, className }: ProfileInfoProps) => {
   return (
     <View className={cn("flex flex-row items-center gap-4", className)}>
-      <Avatar
-        uri={info?.avatarUrl}
-        source={info?.avatarUrl ? undefined : AvatarPlaceholder}
-        size={48}
-      />
+      <Avatar source={getAvatarImage(info?.avatarUrl)} size={48} />
       <View>
         <Text
           className={`text-base font-roboto-700 font-bold tracking-tight ${!isPaid ? "text-black" : "text-black/40"}`}

@@ -7,8 +7,9 @@ import {
   useEffect,
   useState,
 } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Toast from "react-native-root-toast";
 import { getMe } from "@/services/profile/getMe";
 // import { getProfile } from "@/services/profile/getProfile";
 import { useApiMutation } from "@/hooks/useApiMutation";
@@ -54,6 +55,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     mutationKey: ["current-user"],
     mutationFn: getMe,
   });
+  const { token: paramToken } = useLocalSearchParams<{ token: string }>();
 
   const resetUser = () => {
     setUser(null);
@@ -63,6 +65,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   // Load user token from AsyncStorage on mount
   useEffect(() => {
     const loadUser = async () => {
+      if (paramToken) return;
+
       try {
         const [storedToken, storedId] = (
           await AsyncStorage.multiGet(["token", "id"])
@@ -74,6 +78,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             {},
             {
               onSuccess: (data) => {
+                console.log("User data loaded successfully:", data);
                 patchUser({
                   id: JSON.parse(storedId),
                   token: JSON.parse(storedToken),
@@ -88,10 +93,19 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                   homeCity: data.homeCity,
                   homeAddress: data.homeAddress,
                 });
+                /*
+                  {"avatar": null, "email": "Badr@ynsil.com", "firstName": "", "homeAddress": "", "homeCity": "", "homeDistrict": "", "id": 123, "lastName": "", "nationality": "United Kingdom", "phone": "123456789", "role": "user", "spokenLanguages": null, "statistics": {"avgSessionDuration": "-8,314.88h", "currentLevel": 1, "sessionsAttended": 8}}
+                */
                 router.replace("/home");
               },
               onError: (error) => {
                 console.error("Failed to load user:", error);
+                Toast.show("Failed to load user, please try again later", {
+                  duration: Toast.durations.LONG,
+                  position: Toast.positions.BOTTOM,
+                  backgroundColor: "red",
+                  textColor: "white",
+                });
                 resetUser();
                 router.replace("/");
               },

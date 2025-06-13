@@ -19,7 +19,9 @@ export default function PrivateSessionsList({ selectedDate }: Props) {
 
   if (isLoading) return <Loading />;
 
-  if (!data || isError) return <Error />;
+  if (isError) return <Error />;
+
+  // if (!data || data.length === 0) return <NoSessions />;
 
   const filterDate = selectedDate.format("YYYY-MM-DD");
 

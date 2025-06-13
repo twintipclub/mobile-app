@@ -5,6 +5,7 @@ import {
   router,
   useLocalSearchParams,
 } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import OTP from "@/components/auth/otp/ui";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
@@ -41,8 +42,15 @@ export default function EmailOTP({
       mutate(
         { otp, email },
         {
-          onSuccess: (data) => {
+          onSuccess: async (data) => {
             console.log(data);
+            if (data.token) {
+              await AsyncStorage.setItem(
+                "userToken",
+                JSON.stringify(data.token),
+              );
+              await AsyncStorage.setItem("token", JSON.stringify(data.token));
+            }
             patchUser(data);
             setShowProceedButton(true);
             setIsValid(true);

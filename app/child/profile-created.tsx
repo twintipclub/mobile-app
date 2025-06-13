@@ -1,13 +1,19 @@
-import { useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { Share, Text, View } from "react-native";
 import { IconButton } from "react-native-paper";
+import { createQueryString } from "@/lib/updateTheQueryParams";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+// import * as Linking from "expo-linking";
+import Toast from "react-native-root-toast";
 import QRSheet from "@/components/child/QRSheet";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import Button from "@/components/ui/Button";
+import { createQRLoginToken } from "@/services/QR-Login/createQRLoginToken";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { APK_URL } from "@/constants/constants";
 import {
   CloseIcon,
   IosShareIcon,
@@ -16,18 +22,56 @@ import {
 } from "@/constants/icons";
 
 export default function ProfileCreated() {
-  const { childId, firstName } = useLocalSearchParams<{
-    childId: string;
+  const { id, firstName } = useLocalSearchParams<{
+    id: string;
     firstName: string;
   }>();
   const qrCodeRef = useRef<BottomSheetModalMethods>(null);
+  const [qrToken, setQrToken] = useState<string | null>(null);
+  const { mutate } = useApiMutation({
+    mutationKey: ["createQRLoginToken"],
+    mutationFn: createQRLoginToken,
+  });
+  const loginUrl = useMemo(() => {
+    const params = createQueryString({
+      token: qrToken,
+    });
+    return `${APK_URL}?${params}`;
+  }, [qrToken]);
+
+  useEffect(() => {
+    if (id) {
+      mutate(
+        {
+          childId: id,
+        },
+        {
+          onSuccess: (data) => {
+            console.log(
+              "QR Login Token created successfully:",
+              data.data.token,
+            );
+            setQrToken(data.data.token);
+          },
+          onError: (error) => {
+            Toast.show(
+              "Something went wrong while creating QR, please try again later",
+              {
+                duration: Toast.durations.LONG,
+                position: Toast.positions.BOTTOM,
+                backgroundColor: "red",
+                textColor: "white",
+              },
+            );
+            console.error("Error creating QR Login Token:", error);
+          },
+        },
+      );
+    }
+  }, [id, mutate]);
 
   const handleClose = () => {
     router.push("/home");
-  };
-
-  const handleScanToShare = () => {
-    qrCodeRef.current?.present();
   };
 
   const handleGoHome = () => {
@@ -38,11 +82,27 @@ export default function ProfileCreated() {
     router.push("/child/create-account");
   };
 
+  const handleScanToShare = () => {
+    qrCodeRef.current?.present();
+  };
+
   const shareAccountLink = async () => {
     try {
+      if (!qrToken) {
+        Toast.show("User Token is not available yet.", {
+          duration: Toast.durations.LONG,
+          position: Toast.positions.BOTTOM,
+          backgroundColor: "red",
+          textColor: "white",
+        });
+        return;
+      }
+
       const result = await Share.share({
-        message: "Hey, check out my account: https://example.com/account/12345",
-        url: "https://example.com/account/12345",
+        title: `${firstName}'s Account Link`,
+        message: `Hey, check out ${firstName}'s account in the app: 
+        ${loginUrl}`,
+        url: `${loginUrl}`,
       });
 
       if (result.action === Share.sharedAction) {
@@ -89,7 +149,7 @@ export default function ProfileCreated() {
       </View>
 
       <View className="gap-4">
-        <QRSheet ref={qrCodeRef} firstName={firstName} />
+        <QRSheet link={loginUrl} ref={qrCodeRef} firstName={firstName} />
         <Button
           mode="contained"
           containerClassName="bg-primary-500"

@@ -26,14 +26,11 @@ export async function api<T>(
     ...options,
   });
 
-  // Check for any HTTP errors
   if (!response.ok) {
     const errorBody = await response.json();
-    console.log("errorBody", errorBody);
     throw new Error(errorBody || "An error occurred");
   }
 
   const data = await response.json();
-
   return data;
 }

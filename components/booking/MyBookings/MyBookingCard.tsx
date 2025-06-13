@@ -1,5 +1,7 @@
 import { Link } from "expo-router";
 import { Text, View } from "react-native";
+import { Image } from "react-native";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 import Avatar from "@/components/common/Avatar";
 import { MyBooking } from "./MyBookings";
 import { LandScapIcon } from "@/constants/icons";
@@ -12,15 +14,18 @@ function MyBookingCard({ data }: MyBookingCardProps) {
   return (
     <View className="p-4 rounded-xl bg-[#F5F5F5]">
       <View className="flex-row justify-between items-center gap-2">
-        <Text className="text-xl font-bold font-roboto-700">{data.class}</Text>
+        <Text className="text-xl font-bold font-roboto-700">{data.label}</Text>
         <View className="h-full flex-row items-center gap-1 rounded-full bg-[#E7E7E7] p-1">
           {!!data.children?.at(0) && (
-            <Avatar size={32} source={data.children.at(0)?.avatar} />
+            <Avatar
+              size={32}
+              source={getAvatarImage(data.children.at(0)?.avatar)}
+            />
           )}
           {!!data.children?.at(1) && (
             <Avatar
               size={34}
-              source={data.children.at(1)?.avatar}
+              source={getAvatarImage(data.children.at(1)?.avatar)}
               className="border-white border-2 -ms-3"
             />
           )}

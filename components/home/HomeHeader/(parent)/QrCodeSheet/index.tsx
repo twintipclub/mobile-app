@@ -1,6 +1,7 @@
 import React, { RefObject } from "react";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import QRCode from "react-native-qrcode-svg";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
 import SheetHeader from "@/components/home/HomeHeader/(parent)/QrCodeSheet/SheetHeader";
 import QRCodeImage from "@/assets/images/qrcode.svg";
@@ -9,12 +10,14 @@ interface QrCodeSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   handleClose: () => void;
+  link: string;
 }
 
 const QrCodeSheet: React.FC<QrCodeSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
+  link,
 }) => {
   return (
     <ActionSheet
@@ -29,7 +32,7 @@ const QrCodeSheet: React.FC<QrCodeSheetProps> = ({
         </Text>
       </View>
       <View className={`mb-8 items-center`}>
-        <QRCodeImage />
+        <QRCode value={link} size={265} color="#0471AF" />
       </View>
       <View className={`rounded-xl bg-[#f5f5f5] p-4`}>
         <Text className="text-base font-roboto-500 font-medium text-black">

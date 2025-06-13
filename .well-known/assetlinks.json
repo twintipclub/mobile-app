@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.softigital.twintip",
+      "sha256_cert_fingerprints": [
+        "31:FF:42:51:54:FB:9E:FA:FD:6B:41:60:BA:77:DD:33:79:3F:A6:AF:47:C0:AB:F3:07:68:86:CF:7D:A4:B0:4B"
+      ]
+    }
+  }
+]

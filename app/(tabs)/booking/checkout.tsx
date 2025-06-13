@@ -8,8 +8,10 @@ import PromoCode from "@/components/booking/checkout/PromoCode";
 import SummaryFooter from "@/components/booking/checkout/SummaryFooter";
 import Divider from "@/components/common/Divider";
 import ScreenHeader from "@/components/common/ScreenHeader";
+import { useBooking } from "@/store/booking-context";
 
 const Checkout = () => {
+  const { getTotalPrice, bookedSessions } = useBooking();
   return (
     <>
       <ScreenHeader
@@ -31,7 +33,7 @@ const Checkout = () => {
           <ClassSummary />
         </View>
       </ScrollView>
-      <SummaryFooter />
+      <SummaryFooter total={getTotalPrice()}/>
     </>
   );
 };

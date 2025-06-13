@@ -27,7 +27,7 @@ const SheetHeader = ({
 
   if (isError) return <Error />;
 
-  if (!data || data.length === 0) return <NoData text="No Levels Found!" />;
+  // if (!data || data.length === 0) return <NoData text="No Skills Found!" />;
 
   const levels = data;
 

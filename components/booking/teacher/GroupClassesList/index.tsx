@@ -15,17 +15,20 @@ export default function GroupSessionsList({ selectedDate }: Props) {
   const { user } = useUser();
   const { data, isLoading, isError } = useApiQuery(["teacher-Schedules"], () =>
     //TODO put the real user id
-    getTeacherSchedules({ id: 1}),
+    getTeacherSchedules({ id: 1 }),
   );
 
   if (isLoading) return <Loading />;
 
-  if (!data || isError) return <Error />;
+  if (isError) return <Error />;
+
+  // if (!data || data.length === 0) return <NoSessions />;
 
   const filterDate = selectedDate.format("YYYY-MM-DD");
 
   const filteredGroupSchedules = data.filter(
-    (schedule) => schedule.classType === "group" && schedule.date === filterDate,
+    (schedule) =>
+      schedule.classType === "group" && schedule.date === filterDate,
   );
   return filteredGroupSchedules.length > 0 ? (
     <SessionsList sessions={filteredGroupSchedules} />

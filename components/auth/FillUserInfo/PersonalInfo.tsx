@@ -91,8 +91,8 @@ export default function PersonalInfo() {
                 >
                   <View className="flex-row items-center gap-2">
                     <nationality.Icon />
-                    <Text className="text-base font-roboto-400 capitalize leading-[18.75px]">
-                      {nationality.name}
+                    <Text className="text-base font-roboto-400 leading-[18.75px]">
+                      {nationality.name}{" "}
                     </Text>
                   </View>
                   <View

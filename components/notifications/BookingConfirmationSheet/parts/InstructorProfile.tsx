@@ -9,6 +9,9 @@ export const InstructorProfile: React.FC<{
   instructor: BookingConfirmationSheetProps["instructor"];
 }> = ({ instructor }) => (
   <View className="gap-4">
+    <Text className="text-base text-[20px] font-roboto-700 font-medium text-black">
+      About the instructor
+    </Text>
     <ProfileInfo info={instructor} />
     <View className="gap-2">
       <View className="flex flex-row gap-4">

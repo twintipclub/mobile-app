@@ -2,23 +2,22 @@ import { api } from "../api";
 
 export type CheckoutBookingData = {
   id: string | number;
-  type: string;
-  token: string;
 };
 
-export type CheckoutBookingResponse = {};
-export const checkoutBooking = async ({
-  id,
-  type,
-  token,
-}: CheckoutBookingData) => {
+export type CheckoutBookingResponse = {
+  data: {
+    sessionId: string;
+  };
+};
+export const checkoutBooking = async ({ id }: CheckoutBookingData) => {
+  console.log("id before enter the checkouttt api " , id);
+  
   const response = await api<CheckoutBookingResponse>(
     `/bookings/${id}/checkout`,
     {
       method: "POST",
-      body: JSON.stringify({ data: { type, token } }),
     },
   );
-
+  console.log("response from api" , response.data);
   return response;
 };

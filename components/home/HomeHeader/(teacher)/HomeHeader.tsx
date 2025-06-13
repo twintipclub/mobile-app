@@ -12,7 +12,12 @@ import QrCodeSheet from "../(teacher)/QrCodeSheet";
 import { getACtiveBooking } from "@/services/booking/getActiveBooking";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useUser } from "@/store/user-context";
-import { CalendarIcon, PebbleIcon, QRCodeIcon } from "@/constants/icons";
+import {
+  CalendarIcon,
+  PebbleIcon,
+  QRCodeIcon,
+  SocialLeaderboardIcon,
+} from "@/constants/icons";
 
 interface HomeHeaderProps {
   booked?: boolean;
@@ -28,8 +33,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     console.log("Bottom sheet index changed:", index);
   }, []);
 
-  const openActionSheet = () => {
-    BottomSheetModalRef.current?.present();
+  const navigateToCertifications = () => {
+    router.push("/user/certifications");
   };
 
   const closeActionSheet = () => {
@@ -48,9 +53,11 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     ["active-booking"],
     getACtiveBooking,
   );
-  if (isLoading) return <Loading />;
 
-  if (!data || isError) return <Error />;
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+
+  //  if (!data || data.length === 0) return <NoData />;
 
   const UnBookedHomeHeader = () => (
     <>
@@ -85,14 +92,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
         <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
         <LinkItem
           title="Submit your certificates"
-          icon={<QRCodeIcon />}
-          onPress={openActionSheet}
+          icon={<SocialLeaderboardIcon />}
+          onPress={navigateToCertifications}
         />
-        <QrCodeSheet
+        {/* <QrCodeSheet
           BottomSheetModalRef={BottomSheetModalRef}
           handleSheetChanges={handleSheetChanges}
           handleClose={closeActionSheet}
-        />
+        /> */}
       </View>
     </>
   );
@@ -112,7 +119,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             width: width - 28,
           }}
         >
-          {data && <BookingSchedule activeBooking={data[0]} />}
+          {data && (
+            <BookingSchedule
+              activeBooking={data[0]}
+              isFuture={userStatus !== "review"}
+            />
+          )}
         </View>
       </GradientBackground>
       {userStatus !== "review" && (
@@ -139,7 +151,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
 
   return (
     <>
-      {data.length > 0 ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
+      {booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />}
       <Modal visible={scannerVisible} animationType="slide">
         <QrCodeScanner onClose={closeScanner} />
       </Modal>

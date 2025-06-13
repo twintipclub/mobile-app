@@ -1,0 +1,16 @@
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Deploy
+          script:
+            - pipe: atlassian/rsync-deploy:0.12.0
+              variables:
+                USER: '$SERVER_USER'
+                SERVER: '$SERVER_IP'
+                REMOTE_PATH: '$REMOTE_PATH'
+                LOCAL_PATH: '.well-known'
+                EXTRA_ARGS: 
+                  - '-avzL'
+                  - '--exclude=node_modules --exclude=.git'
+                DELETE_FLAG: 'false'

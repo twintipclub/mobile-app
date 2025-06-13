@@ -13,6 +13,7 @@ export default function _layout() {
       <Stack.Screen name="add-guest" />
       <Stack.Screen name="booking-summary" />
       <Stack.Screen name="checkout" />
+      <Stack.Screen name="successful" />
     </Stack>
   );
 }

@@ -2,6 +2,7 @@ import React, { useCallback, useRef } from "react";
 import { View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import Divider from "@/components/common/Divider";
+import { accountData } from "@/components/home/HomeHeader/(parent)/ChangeAccountSheet";
 import HomeSection from "@/components/home/HomeSection";
 import LinkItem from "@/components/home/LinkItem";
 import { StudentsCheckList } from "@/components/home/sections/(teacher)/StudentsCheckList";
@@ -31,7 +32,7 @@ export const StudentsAttending = () => {
       subtitle="Learn about your students and check them in"
     >
       <View className="mt-4 rounded-2xl bg-white p-4">
-        <StudentsCheckList />
+        <StudentsCheckList childrenData={childrenData} />
         <Divider size={12} />
         <LinkItem title="View All 8 Students" onPress={openActionSheet} />
       </View>
@@ -43,3 +44,11 @@ export const StudentsAttending = () => {
     </HomeSection>
   );
 };
+
+const childrenData: Partial<ChildUser>[] = accountData.map((account) => ({
+  id: Math.floor(Math.random() * 1000), // Fallback ID for demo purposes
+  firstName: account.name.split(" ")[0],
+  lastName: account.name.split(" ")[1],
+  avatar: account.profileImage,
+  level: account.level,
+}));

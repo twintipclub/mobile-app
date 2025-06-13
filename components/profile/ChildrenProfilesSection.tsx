@@ -4,6 +4,9 @@ import { getAvatarImage } from "@/lib/getAvatarImage";
 import ArrowPressable from "@/components/common/ArrowPressable";
 import Divider from "@/components/common/Divider";
 import SectionContainer from "@/components/profile/SectionContainer";
+import Error from "../ui/Error";
+import Loading from "../ui/Loading";
+import NoData from "../ui/NoData";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useUser } from "@/store/user-context";
@@ -11,7 +14,11 @@ import { PlusIcon } from "@/constants/icons";
 
 export default function ChildrenProfilesSection() {
   const { user } = useUser();
-  const { data } = useApiQuery(["children"], getChildren);
+  const { data, isError, isLoading } = useApiQuery(["children"], getChildren);
+
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+  // if (!data || data.length === 0) return <NoData text="No children found" />;
 
   return (
     <SectionContainer title="Child Profile">

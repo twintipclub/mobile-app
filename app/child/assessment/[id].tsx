@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { ImagePickerSuccessResult } from "expo-image-picker";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import QuestionsRadioGroups from "@/components/child/assessment/QuestionsRadioGroups";
 import OrDivider from "@/components/common/OrDivider";
 import ScreenContainer from "@/components/common/ScreenContainer";
@@ -10,6 +11,7 @@ import VideoPicker from "@/components/form/VideoPicker";
 import Button from "@/components/ui/Button";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import { getAssessments } from "@/services/child/getAssessments";
 import { updateAssessment } from "@/services/child/updateAssessment";
 import { uploadAssessmentVideo } from "@/services/child/uploadAssessmentVideo";
@@ -34,6 +36,7 @@ export default function Assessment({}: Props) {
     ["get-assessments", id],
     () => getAssessments({ id }),
   );
+
   console.log(data);
 
   const { mutate } = useApiMutation({
@@ -45,6 +48,10 @@ export default function Assessment({}: Props) {
     mutationKey: ["upload-gallery-image"],
     mutationFn: uploadAssessmentVideo,
   });
+
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+  if (data?.length === 0 || !data) return <NoData />;
 
   const handleSubmit = (values: FormValues) => {
     console.log(values.questions);
@@ -60,7 +67,18 @@ export default function Assessment({}: Props) {
             params: { id, firstName },
           });
         },
-        onError: () => {},
+        onError: (error) => {
+          console.error("Error updating assessment", error.message);
+          Toast.show(
+            "Something went wrong while updating assessment, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
+        },
       },
     );
     mutateUploadVideoAssessment.mutate(
@@ -71,6 +89,15 @@ export default function Assessment({}: Props) {
         },
         onError: (error) => {
           console.error("Error adding video", error.message);
+          Toast.show(
+            "Something went wrong while adding video, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
         },
       },
     );
@@ -160,7 +187,7 @@ export default function Assessment({}: Props) {
                     containerClassName="bg-primary-500"
                     onPress={() => handleSubmit()}
                     disabled={
-                      values.skiVideo === "" ||
+                      !values.skiVideo ||
                       Object.values(values.questions).some(
                         (q) => q.answer === null,
                       )

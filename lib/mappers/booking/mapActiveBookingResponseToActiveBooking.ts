@@ -34,7 +34,6 @@ export const mapActiveBookingResponseToActiveBooking = (
 
       const closestSchedule = sorted[0];
       const slot = closestSchedule.relationships.slot.attributes;
-
       const bookingDate = dayjs(slot.date);
       const today = dayjs();
       const day: "Tomorrow" | "Today" | "Last Session" = bookingDate.isSame(
@@ -50,8 +49,8 @@ export const mapActiveBookingResponseToActiveBooking = (
         day,
         startTime: convertTimeToAMOrPM(slot.startTime),
         endTime: convertTimeToAMOrPM(slot.endTime),
-        meetPoint: `Location`,
-        instructor: "Instructor",
+        meetPoint: closestSchedule.relationships.location.attributes.name,
+        instructor: closestSchedule.relationships.slot.relationships.coach.attributes.name,
         type: slot.type,
         numberOfStudents: closestSchedule.relationships.athletes.length,
       };

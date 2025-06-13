@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import * as Yup from "yup";
 import AdditionalInfo from "@/components/child/AdditionalInfo";
 import PersonalInfo from "@/components/child/PersonalInfo";
@@ -73,6 +74,15 @@ export default function CreateAccount() {
           });
         },
         onError: (error) => {
+          Toast.show(
+            "Something went wrong while creating a child, please try again later",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
           console.log(error);
         },
       },
@@ -80,8 +90,8 @@ export default function CreateAccount() {
   };
 
   return (
-    <ScrollView>
-      <ScreenContainer>
+    <ScrollView className="">
+      <ScreenContainer className="!h-screen !pb-[24px] !pt-[24px] flex-grow">
         <TitleHeader title="Create a Child Account" handleClose={() => {}} />
 
         <View className="relative my-4">

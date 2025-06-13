@@ -5,13 +5,22 @@ import SectionTitle from "@/components/common/SectionTitle";
 import StudentReviewItem from "./StudentReviewItem";
 import AvatarPlaceholder from "@/assets/images/avatar-placeholder.png";
 import DummyProfileImage from "@/assets/images/dummy-profile-image.jpg";
+import { getAvatarImage } from "@/lib/getAvatarImage";
 
 interface Props {
   studentNum?: number;
+   scheduleStudents: {
+    firstName: string;
+    lastName: string;
+    currentLevel: string;
+    avatar: string | Avatar | any;
+    isAttended: boolean;
+    id: number;
+  }[];
 }
 
-export default function ReviewStudents({ studentNum }: Props) {
-  const [students, setStudents] = useState<(typeof DATA)[0][]>(DATA);
+export default function ReviewStudents({ studentNum , scheduleStudents }: Props) {
+  const [students, setStudents] = useState(scheduleStudents);
 
   const markStudentAsNoShow = (index: number) => () => {
     setStudents((prev) =>
@@ -28,6 +37,7 @@ export default function ReviewStudents({ studentNum }: Props) {
   };
 
   const markStudentAsUpdated = (index: number) => () => {
+
     setStudents((prev) =>
       prev.map((student, i) => {
         if (i === index) {
@@ -39,6 +49,7 @@ export default function ReviewStudents({ studentNum }: Props) {
         return student;
       }),
     );
+    
   };
 
   return (
@@ -52,11 +63,11 @@ export default function ReviewStudents({ studentNum }: Props) {
         {students.slice(0, studentNum).map((item, index) => (
           <View key={index}>
             <StudentReviewItem
-              image={item.image}
+              image={getAvatarImage(item.avatar)}
               isNoShow={item.isNoShow}
-              isUpdated={item.isUpdated}
-              level={item.level}
-              name={item.name}
+              isUpdated={false}
+              level={item.currentLevel}
+              name={item.firstName}
               onNoShow={markStudentAsNoShow(index)}
               onUpdate={markStudentAsUpdated(index)}
             />

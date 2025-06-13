@@ -4,7 +4,7 @@ import { getAvatarImage } from "@/lib/getAvatarImage";
 import Avatar from "@/components/common/Avatar";
 
 interface AccountCardProps {
-  profileImage?: ImageURLs | null;
+  profileImage?: AvatarURLs | null;
   name: string;
   level: string;
 }

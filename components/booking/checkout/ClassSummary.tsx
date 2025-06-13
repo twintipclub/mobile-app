@@ -45,7 +45,7 @@ const ClassSummary = () => {
           Classes summary
         </Text>
         <Pressable
-          onPress={() => router.push("/booking/booking-summary")}
+          onPress={() => router.push("/booking")}
           className="flex flex-row items-center gap-2"
         >
           <Text className="text-base font-medium font-roboto-500 tracking-wide">

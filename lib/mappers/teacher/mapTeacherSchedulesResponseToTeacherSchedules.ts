@@ -18,7 +18,7 @@ export const mapTeacherSchedulesResponseToTeacherSchedules = (
         ),
         meetingPoint: schedule.relationships.location.attributes.name ?? "",
         studentsNum: schedule.relationships.athletes.length ?? 0,
-        classType: schedule.relationships.slot.attributes.label ?? "",
+        classType: schedule.relationships.slot.attributes.type ?? "",
         date: schedule.relationships.slot.attributes.date ?? "",
       };
     });

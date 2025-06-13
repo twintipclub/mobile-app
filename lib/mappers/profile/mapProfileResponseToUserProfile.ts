@@ -1,9 +1,6 @@
-import { ProfileResponse } from "@/services/profile/ProfileResponse";
-
 export const mapProfileResponseToUserProfile = (
-  profileResponse: ProfileResponse,
+  profileResponse: MeResponse,
 ): Partial<User> => {
-  console.log(profileResponse);
   try {
     const mappedData = {
       phone: profileResponse.data.attributes.phoneNumber,
@@ -15,17 +12,9 @@ export const mapProfileResponseToUserProfile = (
       nationality: profileResponse.data.attributes.nationality || "",
       homeDistrict: profileResponse.data.attributes.district || "",
       homeCity: profileResponse.data.attributes.city || "",
-      spokenLanguages:
-        typeof profileResponse.data.attributes.spokenLanguages === "string"
-          ? profileResponse.data.attributes.spokenLanguages
-          : profileResponse.data.attributes.spokenLanguages?.join(", "),
+      spokenLanguages: profileResponse.data.attributes.spokenLanguages,
       homeAddress: profileResponse.data.attributes.address || "",
-      avatar: {
-        original:
-          profileResponse.data.relationships.avatar?.attributes.avatar || "",
-        thumbnail:
-          profileResponse.data.relationships.avatar?.attributes.thumb || "",
-      },
+      avatar: profileResponse.data.relationships.avatar,
       statistics: {
         currentLevel: profileResponse.data.attributes.statistics.currentLevel,
         sessionsAttended:

@@ -30,7 +30,7 @@ export default function SessionCard({
 }: Props) {
   const handleViewBooking = () => {
     router.push({
-      pathname: "/booking/[id]",
+      pathname: "/booking/[id]", 
       params: { id: session.id },
     });
   };

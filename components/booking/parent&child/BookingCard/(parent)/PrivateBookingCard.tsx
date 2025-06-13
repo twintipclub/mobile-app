@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import {
   Pressable,
@@ -8,18 +8,22 @@ import {
   View,
 } from "react-native";
 import { getAvatarImage } from "@/lib/getAvatarImage";
+import dayjs from "dayjs";
+import Toast from "react-native-root-toast";
 import RemoveSessionButton from "@/components/booking/RemoveSessionButton";
 import { Booking } from "@/components/booking/parent&child/booking-types";
 import Avatar from "@/components/common/Avatar";
 import Divider from "@/components/common/Divider";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
+import NoData from "@/components/ui/NoData";
 import WhoIsAttending from "./WhoIsAttending";
+import { addSlotToBooking } from "@/services/booking/addSlotToBooking";
 import { getChildren } from "@/services/child/getChildren";
+import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
-import { profileImage } from "@/constants/assets";
 import {
   BlackVerifiedIcon,
   CheckMarkIcon,
@@ -54,14 +58,16 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   const {
     removeSession,
     paidSessions,
-    hasFullDayOverlap,
+    hasOverlap,
     isModifying,
     addChildrenToSession,
     getSelectedChildren,
     addMeetupPointToSession,
     getSelectedMeetupPoint,
   } = useBooking();
+
   const [isFavorite, setIsFavorite] = useState(false);
+
   const {
     title,
     price,
@@ -71,78 +77,193 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     instructorAVGRate,
     instructorImage,
     locations,
-    numberOfSpots
+    numberOfSpots,
+    locationsId,
+    id,
+    schedule,
   } = booking;
+
+  // Timing options:
   const timingOptions = [
     { label: "Full Day", price: price },
     { label: "Morning", price: price * 0.5 },
     { label: "Afternoon", price: price * 0.5 },
   ];
-  const meetupPoints = ["Refuge", "Mzaar", "Junction"];
-  const selectedMeetupPoint = getSelectedMeetupPoint(booking.id);
 
-  const isPaid = paidSessions?.some(
-    (session) => session.bookingId === booking.id,
-  );
+  // Map each location name to its ID:
+  const fullLocations =
+    locations?.map((loc, idx) => ({
+      name: loc,
+      id: locationsId?.[idx]?.toString() ?? "",
+    })) || [];
+
+  const isPaid = Boolean(schedule);
+
+  const [pendingTiming, setPendingTiming] = useState<{
+    timing: "Full Day" | "Morning" | "Afternoon";
+    price: number;
+  } | null>(null);
+
+  // Which meetup point is selected in local state:
+  const [meetupPointId, setMeetupPointId] = useState<string>("");
+
+  // If we are editing an existing (paid) session, prefill:
   useEffect(() => {
     if (isModifying) {
       const paidSession = paidSessions.find(
         (session) => session.bookingId === booking.id,
       );
       if (!paidSession) return;
+
+      // Restore timing + price + children in context:
       onSelectTiming(
         paidSession.timing,
         paidSession.price,
         paidSession.children,
       );
+
+      // Restore meetupPoint in context & local state if needed:
+      if (paidSession.meetupPoint) {
+        addMeetupPointToSession(booking.id, paidSession.meetupPoint);
+        const matched = fullLocations.find(
+          (l) => l.name === paidSession.meetupPoint,
+        );
+        if (matched) {
+          setMeetupPointId(matched.id);
+        }
+      }
     }
   }, [booking.id, isModifying]);
 
   const { user } = useUser();
-  const { data, isError, isLoading } = useApiQuery(
-    ["children", user?.id?.toString() || ""],
-    getChildren,
-  );
-  if (isLoading) return <Loading />;
+  const {
+    data: childrenFromApi,
+    isError,
+    isLoading,
+  } = useApiQuery(["children", user?.id?.toString() || ""], getChildren);
 
-  if (!data || isError) return <Error />;
+  const { mutate } = useApiMutation({
+    mutationKey: ["add-slot-to-booking"],
+    mutationFn: addSlotToBooking,
+  });
 
+  // Who is currently selected (from context):
   const selectedChildren = getSelectedChildren(booking.id);
+
+  // -------------------
+  const lastSessionKey = useRef<string | null>(null);
+
+  const makeSessionKey = () => {
+    if (!pendingTiming) return null;
+    if (selectedChildren.length === 0) return null;
+    if (!meetupPointId) return null;
+
+    // Sort child IDs so ordering doesn't matter:
+    const childIds = selectedChildren
+      .map((c) => c.id?.toString() ?? "")
+      .sort()
+      .join(",");
+
+    return `${pendingTiming.timing}_${childIds}_${meetupPointId}`;
+  };
+
+  useEffect(() => {
+    const key = makeSessionKey();
+
+    if (key === null) {
+      removeSession(booking.id);
+      lastSessionKey.current = null;
+      return;
+    }
+
+    if (key !== lastSessionKey.current) {
+      const priceToUse = pendingTiming!.price;
+      onSelectTiming(pendingTiming!.timing, priceToUse, selectedChildren);
+      lastSessionKey.current = key;
+    }
+  }, [pendingTiming, selectedChildren.length, meetupPointId, booking.id]);
+
+  useEffect(() => {
+    if (selectedTiming && selectedChildren.length > 0 && meetupPointId) {
+      mutate(
+        {
+          slotId: id,
+          athletes: selectedChildren.map((child) => ({
+            id: child.id?.toString() ?? "",
+          })),
+          locationId: meetupPointId,
+        },
+        {
+          onError: (error) => {
+            Toast.show(
+              "Something went wrong while booking a session, please try again later",
+              {
+                duration: Toast.durations.LONG,
+                position: Toast.positions.BOTTOM,
+                backgroundColor: "red",
+                textColor: "white",
+              },
+            );
+            console.log("error", error.message);
+          },
+          onSuccess: () => {
+            console.log("Session added to cart successfully");
+          },
+        },
+      );
+    }
+  }, [
+    selectedTiming,
+    selectedChildren.length,
+    getSelectedMeetupPoint(booking.id),
+  ]);
+
+  if (isLoading) return <Loading />;
+  if (isError) return <Error />;
+
   const preparedChildren = isPaid
     ? !isModifying
       ? paidSessions.find((session) => session.bookingId === booking.id)
           ?.children
-      : data
-    : data;
+      : childrenFromApi
+    : childrenFromApi;
 
-  const isOverlapping = selectedTiming === "Full Day" && hasFullDayOverlap();
+  const isOverlapping = selectedTiming
+    ? hasOverlap(selectedTiming, dayjs(booking.date))
+    : false;
 
   const getBadgeText = () => {
     if (isModifying) return "Current";
     if (isPaid) return "Booked";
     if (isOverlapping) return "Overlap";
-    return "Added";
+    // Show “Added” only if context has timing + meetupPoint + ≥1 child
+    return selectedTiming &&
+      getSelectedChildren(booking.id).length > 0 &&
+      meetupPointId
+      ? "Added"
+      : "";
   };
 
   const handleTimingPress = (
     option: "Full Day" | "Morning" | "Afternoon",
-    price: number,
+    optPrice: number,
   ) => {
-    if (selectedTiming === option) {
-      removeSession(booking.id);
-      handleMeetupPointSelect("");
-    } else {
-      onSelectTiming(option, price, selectedChildren);
-
-      // If no meetup point is selected, automatically select the first point
-      if (!selectedMeetupPoint) {
-        handleMeetupPointSelect(meetupPoints[0]);
-      }
+    // If the user presses the same time again → we cancel the selection and clear the meeting point
+    if (pendingTiming?.timing === option) {
+      setPendingTiming(null);
+      setMeetupPointId("");
+      addMeetupPointToSession(booking.id, "");
+      return;
     }
+
+    // Otherwise we set only pendingTiming (without automatically choosing a meeting point)
+    setPendingTiming({ timing: option, price: optPrice });
+    // We don't specify a meeting point here. The user will manually select the location below.
   };
 
-  const handleMeetupPointSelect = (point: string) => {
-    addMeetupPointToSession(booking.id, point);
+  const handleMeetupPointSelect = (loc: { name: string; id: string }) => {
+    setMeetupPointId(loc.id);
+    addMeetupPointToSession(booking.id, loc.name);
   };
 
   const handleShowProfile = () => {
@@ -163,15 +284,34 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           ? "bg-[#F5F5F5]"
           : isOverlapping
             ? "bg-[#f2dd6d]"
-            : isSelected && !isPaid
+            : isSelected &&
+                !isPaid &&
+                selectedTiming &&
+                meetupPointId &&
+                selectedChildren.length > 0
               ? "bg-[#a5d4ef]"
               : "bg-white"
       } ${isModifying && isPaid ? "border-black" : "border-transparent"}`}
     >
-      {/* Badge or Favorite Heart */}
+      {/* Badge / Favorite */}
       {isSelected || isOverlapping || isPaid ? (
-        <View
-          className={`absolute right-4 top-4 rounded-full px-4 py-2 ${
+        <Pressable
+          onPress={() => {
+            if (!isPaid) {
+              // If the session has not been pushed yet: Remove the session locally and from the context
+              removeSession(booking.id);
+              setPendingTiming(null);
+              setMeetupPointId("");
+              addMeetupPointToSession(booking.id, "");
+            }
+            if (isPaid && !isModifying) {
+              router.push({
+                pathname: "/class-summary",
+                params: { scheduleId: schedule.id },
+              });
+            }
+          }}
+          className={`absolute right-4 top-4 rounded-full px-4 py-2 z-[9999] ${
             isSummary
               ? ""
               : isPaid
@@ -184,11 +324,13 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           {isSummary ? (
             <RemoveSessionButton sessionId={booking.id} />
           ) : (
-            <Text className={`font-medium font-roboto-500 text-black`}>
-              {getBadgeText()}
-            </Text>
+            getBadgeText() && (
+              <Text className="font-medium font-roboto-500 text-black">
+                {getBadgeText()}
+              </Text>
+            )
           )}
-        </View>
+        </Pressable>
       ) : (
         <Pressable
           onPress={handleFavoritePress}
@@ -199,43 +341,49 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
       )}
 
       {/* Instructor Info */}
-      <Pressable onPress={handleShowProfile}>
-        <View className="flex flex-row gap-4">
-          <Avatar source={getAvatarImage(instructorImage)} size={48} />
-          <View>
-            <View className={`flex flex-row justify-start items-center gap-2`}>
-              <Text
-                className={`text-xl font-roboto-700 font-bold tracking-tight ${!isPaid ? "text-black" : "text-black/40"}`}
-              >
-                {instructorName}
-              </Text>
-              {isSelected ? <BlackVerifiedIcon /> : <VerifiedIcon />}
-            </View>
-
-            <View className={` flex flex-row justify-start items-center gap-1`}>
-              <Text
-                className={`text-sm font-roboto-400 font-normal ${!isPaid ? "text-black" : "text-black/40"}`}
-              >
-                {instructorAVGRate}
-              </Text>
-              <EmptyStarIcon width={16} height={16} />
-            </View>
+      <Pressable onPress={handleShowProfile} className="flex-row gap-4">
+        <Avatar source={getAvatarImage(instructorImage)} size={48} />
+        <View>
+          <View className="flex-row items-center gap-2">
+            <Text
+              className={`text-xl font-roboto-700 ${
+                !isPaid ? "text-black" : "text-black/40"
+              }`}
+            >
+              {instructorName}
+            </Text>
+            {isSelected ? <BlackVerifiedIcon /> : <VerifiedIcon />}
+          </View>
+          <View className="flex-row items-center gap-1">
+            <Text
+              className={`text-sm font-roboto-400 ${
+                !isPaid ? "text-black" : "text-black/40"
+              }`}
+            >
+              {instructorAVGRate}
+            </Text>
+            <EmptyStarIcon width={16} height={16} />
           </View>
         </View>
       </Pressable>
-      <View className={`mt-4 gap-2`}>
-        <View className={` flex flex-row justify-start items-center gap-4`}>
+
+      <View className="mt-4 gap-2">
+        <View className="flex-row items-center gap-4">
           <TranslateIcon />
           <Text
-            className={`font-medium ${!isPaid ? "text-black" : "text-black/40"}`}
+            className={`font-medium ${
+              !isPaid ? "text-black" : "text-black/40"
+            }`}
           >
             {instructorLanguages?.join(" | ")}
           </Text>
         </View>
-        <View className={` flex flex-row justify-start items-center gap-4`}>
+        <View className="flex-row items-center gap-4">
           <SkiingIcon />
           <Text
-            className={`font-medium ${!isPaid ? "text-black" : "text-black/40"}`}
+            className={`font-medium ${
+              !isPaid ? "text-black" : "text-black/40"
+            }`}
           >
             {title}
           </Text>
@@ -245,8 +393,8 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
       {(!isPaid || isModifying) && (
         <>
           {/* Divider */}
-
           <View className="my-6 h-[1px] bg-gray-200" />
+
           {/* Timing Options */}
           <Text className="font-roboto-700 mb-2">Time</Text>
           <ScrollView
@@ -260,24 +408,24 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             {timingOptions.map((option) => (
               <TouchableOpacity
                 key={option.label}
-                onPress={() =>
+                onPress={() => {
                   handleTimingPress(
                     option.label as "Full Day" | "Morning" | "Afternoon",
                     option.price,
-                  )
-                }
-                className={`w-fit flex-row items-center gap-2 rounded-xl px-4 py-3 ${
-                  selectedTiming === option.label
+                  );
+                }}
+                className={`flex-row items-center gap-2 rounded-xl px-4 py-3 ${
+                  pendingTiming?.timing === option.label
                     ? "bg-[#0471af]"
                     : isSummary
                       ? "bg-white"
                       : "bg-gray-100"
                 }`}
               >
-                {selectedTiming === option.label && <CheckMarkIcon />}
+                {pendingTiming?.timing === option.label && <CheckMarkIcon />}
                 <Text
                   className={`text-sm font-roboto-500 ${
-                    selectedTiming === option.label
+                    pendingTiming?.timing === option.label
                       ? "text-white"
                       : "text-black"
                   }`}
@@ -298,25 +446,25 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
               gap: 12,
             }}
           >
-            {locations?.map((point, index) => (
+            {fullLocations.map((loc) => (
               <TouchableOpacity
-                key={index}
-                onPress={() => handleMeetupPointSelect(point)}
-                className={`w-fit flex-row items-center gap-2 rounded-xl px-4 py-3 ${
-                  selectedMeetupPoint === point
+                key={loc.id}
+                onPress={() => handleMeetupPointSelect(loc)}
+                className={`flex-row items-center gap-2 rounded-xl px-4 py-3 ${
+                  meetupPointId === loc.id
                     ? "bg-[#0471af]"
                     : isSummary
                       ? "bg-white"
                       : "bg-gray-100"
                 }`}
               >
-                {selectedMeetupPoint === point && <CheckMarkIcon />}
+                {meetupPointId === loc.id && <CheckMarkIcon />}
                 <Text
                   className={`text-sm font-roboto-500 ${
-                    selectedMeetupPoint === point ? "text-white" : "text-black"
+                    meetupPointId === loc.id ? "text-white" : "text-black"
                   }`}
                 >
-                  {point}
+                  {loc.name}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -334,6 +482,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
               isPaid={isPaid}
               isModifying={isModifying}
               selectedChildren={selectedChildren}
+              price={pendingTiming?.price || price}
               addChildrenToSession={addChildrenToSession}
               children={preparedChildren}
               isSummary={isSummary}

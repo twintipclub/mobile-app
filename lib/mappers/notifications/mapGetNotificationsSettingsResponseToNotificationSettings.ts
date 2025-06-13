@@ -6,16 +6,20 @@ export const mapGetNotificationsSettingsResponseToNotificationSettings = (
 ): NotificationsSettings => {
   try {
     const mappedData = {
-      loginSms: GetNotificationsSettingsResponse.data.otp.sms,
-      loginEmail: GetNotificationsSettingsResponse.data.otp.email,
-      smsReminders: GetNotificationsSettingsResponse.data.reminders.sms,
-      emailReminders: GetNotificationsSettingsResponse.data.reminders.email,
+      loginSms: GetNotificationsSettingsResponse.data.attributes.otp.sms,
+      loginEmail: GetNotificationsSettingsResponse.data.attributes.otp.email,
+      smsReminders:
+        GetNotificationsSettingsResponse.data.attributes.reminders.sms,
+      emailReminders:
+        GetNotificationsSettingsResponse.data.attributes.reminders.email,
       pushNotificationReminders:
-        GetNotificationsSettingsResponse.data.reminders.push,
-      smsPromotions: GetNotificationsSettingsResponse.data.promotion.sms,
-      emailPromotions: GetNotificationsSettingsResponse.data.promotion.email,
+        GetNotificationsSettingsResponse.data.attributes.reminders.push,
+      smsPromotions:
+        GetNotificationsSettingsResponse.data.attributes.promotion.sms,
+      emailPromotions:
+        GetNotificationsSettingsResponse.data.attributes.promotion.email,
       pushNotificationPromotions:
-        GetNotificationsSettingsResponse.data.promotion.push,
+        GetNotificationsSettingsResponse.data.attributes.promotion.push,
     };
     return mappedData;
   } catch (error) {

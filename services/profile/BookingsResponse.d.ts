@@ -1,49 +1,51 @@
 import { Avatar } from "../@types/Avatar";
 
-export type BookingResponse = {
+export interface BookingResponse {
   data: Booking[];
-};
+}
 
-type Booking = {
-  type: string;
+export interface Booking {
+  type: "booking";
   id: number;
   attributes: {
     number: string;
     status: string;
     date: string;
+    notes: string | null;
   };
   relationships: {
-    client: Profile;
+    client: Client;
     schedules: Schedule[];
   };
-};
+}
 
-type Profile = {
-  type: string;
+export interface Client {
+  type: "profile";
   id: number;
   attributes: {
-    firstname: string | null;
-    lastname: string | null;
-    email: string | null;
-    phoneNumber: string | null;
-    spokenLanguages: string[] | null;
-    nationality: string | null;
+    firstname: string;
+    lastname: string;
+    email: string;
+    phoneNumber: string;
+    spokenLanguages: string[] | string | null;
+    nationality: string;
     district: string | null;
     city: string | null;
     address: string | null;
     statistics: {
-      currentLevel: number;
+      currentLevel: string | number;
       sessionsAttended: number;
       avgSessionDuration: string;
     };
+    roles: string[];
   };
   relationships: {
-    avatar: Avatar | null;
+    avatar: any | Avatar | null;
   };
-};
+}
 
-type Schedule = {
-  type: string;
+export interface Schedule {
+  type: "schedule";
   id: number;
   attributes: {
     status: string;
@@ -53,30 +55,34 @@ type Schedule = {
     athletes: Athlete[];
     slot: Slot;
   };
-};
+}
 
-type Athlete = {
-  type: string;
+export interface Athlete {
+  type: "athlete";
   id: number;
   attributes: {
     gender: string;
     firstname: string;
     lastname: string;
-    spokenLanguages: string[];
+    spokenLanguages: string[] | string | null;
     school: string | null;
     statistics: {
-      currentLevel: string;
+      currentLevel: string | number;
       sessionsAttended: number;
       avgSessionDuration: string;
     };
+    pivot: {
+      id: number;
+      attended_at: string | null;
+    };
   };
   relationships: {
-    avatar: Avatar | null;
+    avatar: any | Avatar | null;
   };
-};
+}
 
-type Slot = {
-  type: string;
+export interface Slot {
+  type: "slot";
   id: number;
   attributes: {
     label: string;
@@ -86,18 +92,7 @@ type Slot = {
     endTime: string;
     price: number;
     maxParticipants: number;
+    availableSpots: number;
   };
-  relationships: {
-    schedule: ScheduleMinimal;
-  };
-};
-
-type ScheduleMinimal = {
-  type: string;
-  id: number;
-  attributes: {
-    status: string;
-    number: string;
-  };
-  relationships: [];
-};
+  relationships: any[];
+}

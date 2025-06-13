@@ -25,10 +25,11 @@ const ReviewInstructor: React.FC<ReviewInstructorSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
-  scheduleId = "2",
+  scheduleId,
 }) => {
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-
+  console.log("ReviewInstructor rendered with scheduleId:", scheduleId);
+  
   const instructor = {
     name: "Charbel Doe",
     specialty: "Alpine Ski",
@@ -49,16 +50,24 @@ const ReviewInstructor: React.FC<ReviewInstructorSheetProps> = ({
       },
       {
         onError: (error) => {
-          console.log("Something went wrong:", error);
-          Toast.show("Incorrect, please try again later", {
+          console.log("Something went wrong:", error.message);
+          Toast.show("Something went wrong, please try again later", {
             duration: Toast.durations.LONG,
             position: Toast.positions.BOTTOM,
             backgroundColor: "red",
             textColor: "white",
           });
+          handleClose();
         },
-        onSuccess: () => {
+        onSuccess: (data) => {
+          console.log("Review submitted successfully:", data);
           setIsSubmitted(true);
+          Toast.show("Review submitted successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
           handleClose();
         },
       },

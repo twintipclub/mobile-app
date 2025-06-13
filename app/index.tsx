@@ -1,10 +1,17 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
 import { Dimensions, Image, Pressable, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Carousel, { ICarouselInstance } from "react-native-reanimated-carousel";
+import Toast from "react-native-root-toast";
 import Tab from "@/components/WelcomeTabs/Tab";
 import LoginSignupActionSheet from "@/components/auth/LoginSignupActionSheet";
+import SplashScreenComponent from "@/components/common/SplashScreen";
 import Button from "@/components/ui/Button";
+import { loginWithQRWithToken } from "@/services/QR-Login/loginWithQRWithToken";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { useUser } from "@/store/user-context";
 import BookYourSessions from "@/assets/images/book-your-session.jpg";
 import Logo from "@/assets/images/logo.png";
 import StayOnTrack from "@/assets/images/stay-on-track.jpg";
@@ -17,6 +24,42 @@ export default function Index() {
   const ref = useRef<ICarouselInstance>(null);
   const [tab, setTab] = useState(0);
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const { token } = useLocalSearchParams<{ token: string }>();
+  const { mutate, isPending } = useApiMutation({
+    mutationFn: loginWithQRWithToken,
+  });
+  const { patchUser } = useUser();
+
+  useEffect(() => {
+    if (token) {
+      mutate(
+        { token: token },
+        {
+          onSuccess: async (data) => {
+            if (data.token) {
+              const stringifiedUserToken = JSON.stringify(data.token);
+              await AsyncStorage.setItem("userToken", data.token);
+              await AsyncStorage.setItem("token", data.token);
+            }
+            patchUser(data);
+            router.push("/(tabs)/home");
+          },
+          onError: (error) => {
+            console.log("token" , token);
+            console.error("Login failed:", error);
+            Toast.show(`Invalid login link. ${error}`, {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            });
+          },
+        },
+      );
+    }
+  }, [token, mutate, patchUser]);
+
+  if (isPending) return <SplashScreenComponent />;
 
   const onPressPagination = (index: number) => () => {
     ref.current?.scrollTo({

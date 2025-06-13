@@ -62,7 +62,11 @@ const ParentChildBooking = () => {
           />
         </View>
       )}
-      <View className="flex-1 h-full " onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <View
+        className="flex-1 h-full pb-12"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <BookingList searchQuery={querySearch} selectedDate={selectedDate} />
       </View>
       <BookingFooter />

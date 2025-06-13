@@ -29,7 +29,7 @@ interface HomeHeaderProps {
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
-  const { user } = useUser();
+  const { user, userStatus } = useUser();
   const { width } = useWindowDimensions();
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
   const { setBookingType, setIsModifying } = useBooking();
@@ -53,10 +53,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     ["active-booking"],
     getACtiveBooking,
   );
+  console.log("Active Booking Data:", data);
 
   if (isLoading) return <Loading />;
+  if (isError) return <Error />;
 
-  if (!data || isError) return <Error />;
+  //  if (!data || data.length === 0) return <NoData />;
 
   const UnBookedHomeHeader = () => (
     <>
@@ -119,10 +121,15 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
           className="mx-4"
           style={{ transform: [{ translateY: -65 }], width: width - 28 }}
         >
-          {data.length > 0 && <BookingSchedule activeBooking={data[0]} />}
+          {data && (
+            <BookingSchedule
+              activeBooking={data[0]}
+              isFuture={userStatus !== "review"}
+            />
+          )}
         </View>
       </GradientBackground>
-      
+
       <View
         className="mx-4 rounded-xl bg-white p-4 mt-5"
         style={{ transform: [{ translateY: -50 }], marginBottom: -40 }}
@@ -150,5 +157,5 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     </>
   );
 
-  return data.length > 0 ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
+  return booked ? <BookedHomeHeader /> : <UnBookedHomeHeader />;
 };

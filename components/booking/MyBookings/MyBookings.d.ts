@@ -4,6 +4,7 @@ export interface MyBooking {
   id: string | number;
   class: string;
   time: string;
+  label?: string;
   level: string | number;
   location: string;
   coach: {

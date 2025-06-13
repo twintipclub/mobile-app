@@ -1,5 +1,4 @@
-import React from "react";
-import { Link } from "expo-router";
+// import { Link } from "expo-router";
 import { Text, View } from "react-native";
 import { WhatsappIcon } from "@/constants/icons";
 
@@ -14,7 +13,7 @@ const BookingHeader = () => {
           October 2024
         </Text>
       </View>
-      {/* <Link className={`btn px-4 py-2`} href="/booking/season-pass">
+      {/* <Link className={`btn px-4 py-2`} href="/booking/student-list">
         <Text className="text-center font-roboto-500 font-medium text-white">
           Season Pass
         </Text>

@@ -1,13 +1,19 @@
 export const convertHoursTo12 = (time: string): string => {
-  const [hours, mins] = time.split(":");
+  const parts = time.split(":");
+  const hourString = parts[0];
+  const hour24 = parseInt(hourString, 10);
 
-  let hour = parseInt(hours);
-  const check = hour > 12 ? "am" : "pm";
-
-  let newHour = hour % 12;
-  if (newHour === 0) {
-    newHour = 12;
+  if (isNaN(hour24) || hour24 < 0 || hour24 > 23) {
+    return "Invalid time format";
   }
-  const newTime = `${newHour}${check}`;
-  return newTime;
+
+  const period = hour24 < 12 ? "am" : "pm";
+
+  let hour12 = hour24 % 12;
+
+  if (hour12 === 0) {
+    hour12 = 12;
+  }
+
+  return `${hour12}${period}`;
 };

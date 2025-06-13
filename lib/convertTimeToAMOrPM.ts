@@ -8,6 +8,6 @@ export const convertTimeToAMOrPM = (time: string): string => {
   if (newHour === 0) {
     newHour = 12;
   }
-  const newTime = `${newHour}:${mins}${check}`;
+  const newTime = `${newHour}:${mins} ${check}`;
   return newTime;
 };

@@ -2,20 +2,29 @@ import { FlatList } from "react-native";
 import { MyBooking } from "./MyBookings";
 import MyBookingsItem from "./MyBookingsItem";
 
+type BookingType = "Group" | "Private";
 type MyBookingsListProps = {
   listData: {
     date: string;
     data: MyBooking[];
   }[];
+  bookingsType: BookingType;
 };
 
-function MyBookingsList({ listData }: MyBookingsListProps) {
+function MyBookingsList({ listData, bookingsType }: MyBookingsListProps) {
+  const filteredListData = listData.map((item) => ({
+    ...item,
+    data: item.data.filter(
+      (booking) => booking.class?.toLowerCase() === bookingsType.toLowerCase(),
+    ),
+  }));
+
   return (
     <FlatList
-      data={listData}
+      data={filteredListData}
       renderItem={({ item }) => <MyBookingsItem item={item} />}
-      keyExtractor={(item) => item.date}
-      contentContainerClassName="gap-4"
+      keyExtractor={(item, index) => `${item.date}-${index}`}
+      contentContainerClassName=""
     />
   );
 }
