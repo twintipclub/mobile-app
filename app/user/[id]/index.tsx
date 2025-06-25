@@ -44,7 +44,7 @@ const User = () => {
 
   return (
     <ScrollView>
-      <View className="gap-8 pb-[93px]">
+      <View className="gap-8 pb-[20px]">
         <UserBanner
           title={`${data.firstName} ${data.lastName}`}
           avatar={getAvatarImage(data?.avatar)}

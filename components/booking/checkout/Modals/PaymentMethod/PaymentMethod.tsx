@@ -2,6 +2,7 @@ import React, { RefObject } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import { useQueryClient } from "@tanstack/react-query";
 import Toast from "react-native-root-toast";
 import SheetHeader from "@/components/booking/checkout/Modals/PaymentMethod/SheetHeader";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
@@ -30,6 +31,7 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   const { markSessionsAsPaid } = useBooking();
   const { creditCard } = useUser();
   const { clearSessions } = useBooking();
+  const queryClient = useQueryClient();
 
   const { mutate } = useApiMutation({
     mutationKey: ["active-session"],
@@ -103,6 +105,9 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
                       console.log("Session ID:", sessionId);
                       console.log("data.data.sessionId:", sessionId);
                       clearSessions();
+                      queryClient.invalidateQueries({
+                        queryKey: ["bookable-slots"],
+                      });
                       router.push({
                         pathname: "/PaymentWebView",
                         params: { sessionId },
@@ -123,7 +128,14 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
       try {
         markSessionsAsPaid();
         handleClose();
-        router.replace("/(tabs)/booking/successful");
+        // router.replace("/(tabs)/booking/successful");
+        router.replace({
+          pathname: "/(tabs)/booking/successful",
+          params: {
+            message: "Modification Successful",
+            closePath: "/booking",
+          },
+        });
         resolve();
       } catch (error) {
         reject(error);

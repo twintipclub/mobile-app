@@ -21,18 +21,22 @@ export default function Certifications({ data }: Props) {
           Certifications
         </Text>
 
-        {data.map((certificate) => {
-          return (
-            <Pressable
-              key={certificate.certificationName}
-              onPress={() => Linking.openURL(certificate.certificationUrl)}
-            >
-              <Text className="text-lg font-roboto-400 font-normal tracking-tight text-blue-500 underline">
-                {certificate.certificationName}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {data.length > 0 ? (
+          data.map((certificate) => {
+            return (
+              <Pressable
+                key={certificate.certificationUrl}
+                onPress={() => Linking.openURL(certificate.certificationUrl)}
+              >
+                <Text className="text-lg font-roboto-400 font-normal tracking-tight text-blue-500">
+                  {certificate.certificationName}
+                </Text>
+              </Pressable>
+            );
+          })
+        ) : (
+          <Text>N/A</Text>
+        )}
       </View>
     </View>
   );

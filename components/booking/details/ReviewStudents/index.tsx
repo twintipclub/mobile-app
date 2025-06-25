@@ -70,6 +70,7 @@ export default function ReviewStudents({ studentNum , scheduleStudents }: Props)
               name={item.firstName}
               onNoShow={markStudentAsNoShow(index)}
               onUpdate={markStudentAsUpdated(index)}
+              studentId={item.id}
             />
             {index !== students.length - 1 && <Divider className="mx-4" />}
           </View>

@@ -7,7 +7,7 @@ export async function api<T>(
 ): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const storedToken = await AsyncStorage.getItem("token");
-  const token = storedToken ? JSON.parse(storedToken) : "";
+  const token = storedToken ? JSON.parse(storedToken).replace(/^"|"$/g, "") : "";
 
   const headers: HeadersInit = isFormData
     ? {
@@ -20,12 +20,10 @@ export async function api<T>(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       };
-
   const response = await fetch(`${BACKEND_BASE_URL}${endpoint}`, {
     headers,
     ...options,
   });
-
   if (!response.ok) {
     const errorBody = await response.json();
     throw new Error(errorBody || "An error occurred");

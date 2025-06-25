@@ -11,16 +11,18 @@ import { ArrowDownIcon } from "@/constants/icons";
 type SheetHeaderProps = {
   currentLevel: number;
   handleCurrentLevelIndexChange: (newIndex: number) => void;
+  studentId: number | string;
 };
 const SheetHeader = ({
   currentLevel,
   handleCurrentLevelIndexChange,
+  studentId,
 }: SheetHeaderProps) => {
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   // const { user } = useUser();
   const { data, isLoading, isError } = useApiQuery(
-    ["levels-skills"],
-    getLevelsSkills(2), // FIXME: user?.id as number instead of fixed 2
+    ["levels-skills", studentId.toString()],
+    getLevelsSkills(Number(studentId)), // FIXME: user?.id as number instead of fixed 2
   );
 
   if (isLoading) return <Loading />;
@@ -38,6 +40,9 @@ const SheetHeader = ({
   const selectLevel = (level: number) => {
     handleCurrentLevelIndexChange(level);
     setIsDropdownVisible(false);
+    queryClient.invalidateQueries({
+      queryKey: ["levels-skills"],
+    });
   };
 
   return (

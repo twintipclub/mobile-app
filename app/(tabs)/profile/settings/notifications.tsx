@@ -9,7 +9,7 @@ import Promotions from "@/components/profile/notifications/Promotions";
 import Reminders from "@/components/profile/notifications/Reminders";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
-import NoData from "@/components/ui/NoData";
+// import NoData from "@/components/ui/NoData";
 import { getNotificationsSettings } from "@/services/notifications/settings/getNotificationsSettings";
 import { updateNotificationsSettings } from "@/services/notifications/settings/updateNotificationsSettings";
 import { useApiMutation } from "@/hooks/useApiMutation";
@@ -56,7 +56,24 @@ export default function NotificationsSettingsScreen() {
     <ScrollView>
       <ScreenContainer className="gap-8">
         <TitleHeader title="Notifications" />
-        <Formik initialValues={data} enableReinitialize onSubmit={handleSubmit}>
+        <Formik
+          initialValues={
+            data
+              ? data
+              : {
+                  loginSms: false,
+                  loginEmail: false,
+                  smsReminders: false,
+                  emailReminders: false,
+                  pushNotificationReminders: false,
+                  smsPromotions: false,
+                  emailPromotions: false,
+                  pushNotificationPromotions: false,
+                }
+          }
+          enableReinitialize
+          onSubmit={handleSubmit}
+        >
           <View className="flex gap-8">
             <LoginOTP />
             <Reminders />

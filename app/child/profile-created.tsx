@@ -36,7 +36,7 @@ export default function ProfileCreated() {
     const params = createQueryString({
       token: qrToken,
     });
-    return `${APK_URL}?${params}`;
+    return `${APK_URL}/?${params}`;
   }, [qrToken]);
 
   useEffect(() => {
@@ -52,6 +52,7 @@ export default function ProfileCreated() {
               data.data.token,
             );
             setQrToken(data.data.token);
+            console.log("new token for the child", data.data.token);
           },
           onError: (error) => {
             Toast.show(
@@ -131,19 +132,31 @@ export default function ProfileCreated() {
 
         <View className="rounded-xl bg-[#f5f5f5]">
           <ArrowPressable
-            onPress={handleScanToShare}
+            onPress={
+              qrToken
+                ? () => {
+                    handleScanToShare();
+                  }
+                : () => {}
+            }
             Icon={<ReservationIcon />}
             text="Scan to share"
-            className="bg-[#f5f5f5]"
+            className={`bg-[#f5f5f5] ${!qrToken ? "opacity-50" : ""}`}
           />
 
           <Divider className="mx-4" />
 
           <ArrowPressable
-            onPress={shareAccountLink}
+            onPress={
+              qrToken
+                ? () => {
+                    shareAccountLink();
+                  }
+                : () => {}
+            }
             Icon={<IosShareIcon />}
             text="Share account link"
-            className="bg-[#f5f5f5]"
+            className={`bg-[#f5f5f5] ${!qrToken ? "opacity-50" : ""}`}
           />
         </View>
       </View>

@@ -7,6 +7,9 @@ import Divider from "@/components/common/Divider";
 import QrCodeSheet from "@/components/home/HomeHeader/(parent)/QrCodeSheet";
 import LinkItem from "@/components/home/LinkItem";
 import ReviewInstructor from "../checkout/Modals/ReviewInstructor/ReviewInstructor";
+import { deleteScheduledSlot } from "@/services/booking/deleteScheduledSlot";
+import { useApiMutation } from "@/hooks/useApiMutation";
+import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
 import {
   CalendarIcon,
@@ -14,6 +17,8 @@ import {
   QRCodeIcon,
   StarIcon,
 } from "@/constants/icons";
+import { useQueryClient } from "@tanstack/react-query";
+import Toast from "react-native-root-toast";
 
 type ActionButtonsProps = {
   scheduleId: string;
@@ -30,6 +35,39 @@ function ActionButtons({ scheduleId, isFutureSession }: ActionButtonsProps) {
   const userCheckInLink = Linking.createURL("/booking/[id]", {
     queryParams: { id: scheduleId, scheduleId, userId: `${user?.id}` },
   });
+  const { setIsModifying } = useBooking();
+  const queryClient = useQueryClient();
+  const deleteScheduleMutate = useApiMutation({
+    mutationKey: ["delete-Scheduled-Slot"],
+    mutationFn: deleteScheduledSlot,
+  });
+
+  const deleteScheduleSlot = (scheduleId: string | number) => {
+    console.log("deleted schedule  ", scheduleId);
+
+    deleteScheduleMutate.mutate(
+      {
+        scheduleId: scheduleId,
+      },
+      {
+        onError: (error) => {
+          console.log("some thing went wrong in deleting slot", error);
+        },
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: ["bookable-slots"],
+          });
+          console.log("deleted successfully");
+                    Toast.show("deleted successfully", {
+                      duration: Toast.durations.LONG,
+                      position: Toast.positions.BOTTOM,
+                      backgroundColor: "green",
+                      textColor: "white",
+                    });
+        },
+      },
+    );
+  };
 
   // Function to handle sheet change events
   const handleQrCodeSheetChanges = useCallback((index: number) => {
@@ -110,10 +148,18 @@ function ActionButtons({ scheduleId, isFutureSession }: ActionButtonsProps) {
           <LinkItem
             title="Modify the booking"
             icon={<CalendarIcon />}
-            onPress={openInstructorChangeSheet}
+            onPress={() => {
+              openInstructorChangeSheet();
+              setIsModifying(true);
+              router.push("/booking");
+            }}
           />
           <Divider size={16} />
-          <LinkItem title="Cancel Booking" icon={<CancelBookingIcon />} />
+          <LinkItem
+            title="Cancel Booking"
+            icon={<CancelBookingIcon />}
+            onPress={() => deleteScheduleSlot(scheduleId)}
+          />
           {/* <RepeatBooking
             BottomSheetModalRef={RepeatBookingModalRef}
             handleSheetChanges={handleRepeatBookingSheetChanges}

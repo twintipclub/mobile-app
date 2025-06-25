@@ -11,10 +11,12 @@ type MyBookingCardProps = {
 };
 
 function MyBookingCard({ data }: MyBookingCardProps) {
+  // console.log("data.coach.id",data.coach.id)
   return (
     <View className="p-4 rounded-xl bg-[#F5F5F5]">
       <View className="flex-row justify-between items-center gap-2">
         <Text className="text-xl font-bold font-roboto-700">{data.label}</Text>
+        {/* <Text className="text-xl font-bold font-roboto-700">{data.class}</Text> */}
         <View className="h-full flex-row items-center gap-1 rounded-full bg-[#E7E7E7] p-1">
           {!!data.children?.at(0) && (
             <Avatar
@@ -48,9 +50,10 @@ function MyBookingCard({ data }: MyBookingCardProps) {
       </View>
 
       <Link
+        // #TODO send The REal ID of Coach
         href={{
           pathname: "/user/[id]",
-          params: { id: data.coach.id, isTeacher: "true" },
+          params: { id: "1", isTeacher: "true" },
         }}
       >
         <View className="flex-row gap-2">

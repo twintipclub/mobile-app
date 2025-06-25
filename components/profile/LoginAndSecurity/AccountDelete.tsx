@@ -18,14 +18,14 @@ export default function AccountDelete() {
       {},
       {
         onSuccess: () => {
-          resetUser();
-          router.replace("/");
           Toast.show("Account deleted successfully", {
             duration: Toast.durations.LONG,
             position: Toast.positions.BOTTOM,
             backgroundColor: "green",
             textColor: "white",
           });
+          resetUser();
+          router.replace("/");
         },
         onError: (error) => {
           console.error("Some Thing went Wrong:", error);

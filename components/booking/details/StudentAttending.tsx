@@ -63,9 +63,9 @@ export default function StudentAttending({
     mutationKey: ["athlete-attend"],
     mutationFn: checkInAthlete,
   });
-  const handleAthleteAttend = async (pivotId: number) => {
+  const handleAthleteAttend = async (scheduleId: number, athleteId: number) => {
     mutate(
-      { pivot: pivotId },
+      { scheduleId: Number(id), athleteId: athleteId },
       {
         onSuccess: (data) => {
           Toast.show("Student Checked in Successfully", {
@@ -117,7 +117,7 @@ export default function StudentAttending({
                 <CheckBox
                   checked={student.isAttended}
                   onPress={() => {
-                    handleAthleteAttend(Number(student.pivotId));
+                    handleAthleteAttend(Number(id), student.id);
                   }}
                 />
               }
@@ -135,11 +135,11 @@ export default function StudentAttending({
         )}
       </View>
 
-      <ArrowPressable
+      {/* <ArrowPressable
         text="Add Student"
         Icon={<PlusIcon />}
         onPress={handleAddStudentPress}
-      />
+      /> */}
 
       <StudentsSheet
         BottomSheetModalRef={studentsRef}

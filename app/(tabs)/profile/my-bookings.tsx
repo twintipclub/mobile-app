@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ImageSourcePropType, Text, View } from "react-native";
 import MyBookingFooter from "@/components/booking/MyBookings/MyBookingFooter";
 import MyBookingsList from "@/components/booking/MyBookings/MyBookingsList";
 import ScreenContainer from "@/components/common/ScreenContainer";
@@ -23,23 +24,43 @@ function MyBookings() {
 
   if (!data || isError) return <Error />;
 
-  if (!data.listData || data.listData.length === 0) {
-    return <NoData text="No Bookings Found" />;
-  }
+  // تحقق من وجود listData
+  // const listData = data.listData[0] ? data.listData : [];
 
+  // إذا لم تكن هناك بيانات
+  // if (!listData[0].data || listData[0].data.length === 0) {
+  //   return (
+  //     <ScreenContainer className="bg-white relative">
+  //       <TitleHeader title="My Bookings" className="mb-8" />
+  //       <NoData
+  //         text="No Bookings Yet!"
+  //         goBackText="Book Now"
+  //         hrefBackText="/booking"
+  //       />
+  //       <MyBookingFooter
+  //         bookingsType={bookingsType}
+  //         setBookingsType={setBookingsType}
+  //       />
+  //     </ScreenContainer>
+  //   );
+  // }
+  // console.log("listData", listData[0].data);
 
   return (
     <ScreenContainer className="bg-white relative">
       <TitleHeader title="My Bookings" className="mb-8" />
-      <MyBookingsList listData={data.listData} bookingsType={bookingsType} />
+      <MyBookingsList listData={data.listData ?? []} bookingsType={bookingsType} />
       <MyBookingFooter
         bookingsType={bookingsType}
         setBookingsType={setBookingsType}
       />
     </ScreenContainer>
+
+    // <View>
+    //     <Text>home</Text>
+    // </View>
   );
 }
-
 export default MyBookings;
 
 // const DUMMY_BOOKINGS = [

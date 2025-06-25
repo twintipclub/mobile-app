@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { getAvatarImage } from "@/lib/getAvatarImage";
+import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import Toast from "react-native-root-toast";
 import RemoveSessionButton from "@/components/booking/RemoveSessionButton";
@@ -19,6 +20,7 @@ import Loading from "@/components/ui/Loading";
 import NoData from "@/components/ui/NoData";
 import WhoIsAttending from "./WhoIsAttending";
 import { addSlotToBooking } from "@/services/booking/addSlotToBooking";
+import { deleteScheduledSlot } from "@/services/booking/deleteScheduledSlot";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
@@ -81,6 +83,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     locationsId,
     id,
     schedule,
+    isBooked,
   } = booking;
 
   // Timing options:
@@ -97,7 +100,8 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
       id: locationsId?.[idx]?.toString() ?? "",
     })) || [];
 
-  const isPaid = Boolean(schedule);
+  const isPaid = Boolean(isBooked);
+  const [schaduleID, setSchaduleID] = useState<number>();
 
   const [pendingTiming, setPendingTiming] = useState<{
     timing: "Full Day" | "Morning" | "Afternoon";
@@ -106,6 +110,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
 
   // Which meetup point is selected in local state:
   const [meetupPointId, setMeetupPointId] = useState<string>("");
+  // console.log("scheduleschedulescheduleschedulescheduleschedule", schedule);
 
   // If we are editing an existing (paid) session, prefill:
   useEffect(() => {
@@ -136,6 +141,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   }, [booking.id, isModifying]);
 
   const { user } = useUser();
+  const queryClient = useQueryClient();
   const {
     data: childrenFromApi,
     isError,
@@ -206,8 +212,24 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             );
             console.log("error", error.message);
           },
-          onSuccess: () => {
+          onSuccess: (data) => {
             console.log("Session added to cart successfully");
+            schedule.id = data.data.scheduleId;
+            setSchaduleID(data.data.scheduleId);
+            console.log(
+              "Session added to cart successfully ",
+              data.data.scheduleId,
+            );
+            console.log("schedule.id ", schedule.id);
+
+            queryClient.invalidateQueries({
+              queryKey: ["bookable-slots"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["active-booking"],
+            });
+
+            console.log("active");
           },
         },
       );
@@ -217,6 +239,43 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     selectedChildren.length,
     getSelectedMeetupPoint(booking.id),
   ]);
+
+  const deleteScheduleMutate = useApiMutation({
+    mutationKey: ["delete-Scheduled-Slot"],
+    mutationFn: deleteScheduledSlot,
+  });
+
+  const deleteScheduleSlot = (scheduleId: string | number) => {
+    deleteScheduleMutate.mutate(
+      {
+        scheduleId: schaduleID?.toString() ?? "",
+      },
+      {
+        onError: (error) => {
+          console.log("some thing went wrong in deleting slot", error);
+          Toast.show(
+            "some thing went wrong while removing session from cart.",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
+        },
+        onSuccess: () => {
+          console.log("scheduleId", schaduleID);
+          Toast.show("Removed successfully from cart.", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
+          console.log("deleted successfully from cart.");
+        },
+      },
+    );
+  };
 
   if (isLoading) return <Loading />;
   if (isError) return <Error />;
@@ -250,6 +309,9 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   ) => {
     // If the user presses the same time again → we cancel the selection and clear the meeting point
     if (pendingTiming?.timing === option) {
+      deleteScheduleSlot(schaduleID ?? "");
+      console.log("schedule.id from delete", schedule.id);
+
       setPendingTiming(null);
       setMeetupPointId("");
       addMeetupPointToSession(booking.id, "");
@@ -300,6 +362,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             if (!isPaid) {
               // If the session has not been pushed yet: Remove the session locally and from the context
               removeSession(booking.id);
+              deleteScheduleSlot(schedule.id);
               setPendingTiming(null);
               setMeetupPointId("");
               addMeetupPointToSession(booking.id, "");
@@ -322,7 +385,10 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           }`}
         >
           {isSummary ? (
-            <RemoveSessionButton sessionId={booking.id} />
+            <RemoveSessionButton
+              scheduleId={schedule.id}
+              sessionId={booking.id}
+            />
           ) : (
             getBadgeText() && (
               <Text className="font-medium font-roboto-500 text-black">

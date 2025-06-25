@@ -1,5 +1,6 @@
 import React from "react";
 import { FlatList } from "react-native";
+import { convertTimeToAMOrPM } from "@/lib/convertTimeToAMOrPM";
 import { Dayjs } from "dayjs";
 import { BookingCard as ChildBookingCard } from "@/components/booking/parent&child/BookingCard/(child)/BookingCard";
 import { PrivateBookingCard as ChildPrivateBookingCard } from "@/components/booking/parent&child/BookingCard/(child)/PrivateBookingCard";
@@ -13,9 +14,14 @@ import NoSessions from "../NoSessions";
 import { getBookableSlots } from "@/services/booking/getBookableSlots";
 import { getBookableSlotsBySearch } from "@/services/booking/getBookableSlotsBySearch";
 import { getChildren } from "@/services/child/getChildren";
+import {
+  getMyBookings,
+  getMyBookingsUpdated,
+} from "@/services/profile/getMyBookings";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
+import { convertHoursTo12 } from "@/lib/convertHoursTo12";
 
 const CardComponentMap = {
   user: {
@@ -67,87 +73,68 @@ const BookingList = ({
       }),
   );
 
-  // if (isChildrenLoading) return <Loading />;
-  // if (isChildrenError) return <Error />;
-  // if (!children || children.length === 0)
-  //   return <NoData />;
-
+  const { data: myBookingsData } = useApiQuery(["my-bookings"], () =>
+    getMyBookingsUpdated(),
+  );
+  const fulfilledSlotIds =
+    myBookingsData?.data
+      ?.filter((booking) => booking.attributes.status === "fulfilled")
+      .flatMap((booking) =>
+        booking.relationships.schedules.map(
+          (schedule) => schedule.relationships.slot.id,
+        ),
+      ) || [];
   if (isLoading) return <Loading />;
   if (isError) return <Error />;
   if (!data || data.length === 0)
     return <NoSessions showGoToAvailability={false} />;
-  // get bookable slots by search query
-  // const bookableSlotsBySearch = useApiQuery(
-  //   ["bookable-slots-by-search", selectedDate.toString(), searchQuery ?? ""],
-  //   () =>
-  //     getBookableSlotsBySearch({
-  //       date: selectedDate.format("YYYY-MM-DD"),
-  //       searchParam: searchQuery ?? "",
-  //     }),
-  // );
 
-  // console.log("bookableSlotsBySearch", bookableSlotsBySearch.data);
+  const bookableSlots: Booking[] = data.map((slot) => {
+    const isBooked = fulfilledSlotIds.includes(Number(slot.id));
+    return {
+      id: slot.id as string,
+      title: slot.title as string,
+      timing: `${convertHoursTo12(slot.startTime?.toString() ?? "")} - ${convertHoursTo12(slot.endTime?.toString() ?? "")}`,
+      price: slot.price as number,
+      instructorName: slot.instructorName,
+      instructorLanguages: slot.instructorLanguages,
+      slope: slot.slope as string,
+      level: slot.level as string,
+      instructorImage: slot.instructorAVGRate as AvatarURLs | undefined,
+      locations: slot.locations,
+      locationsId: slot.locationsId,
+      instructorAVGRate: slot.instructorAVGRate,
+      coachId: slot.coachId,
+      numberOfSpots: slot.numberOfSpots,
+      type: slot.type,
+      date: slot.date,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      schedule: slot.schedule,
+      isBooked: isBooked,
+    };
+  });
 
-  // if (bookableSlotsBySearch.isLoading) return <Loading />;
+  console.log("data of original bookable slots", data.length);
+  console.log("fulfilledSlotIds", fulfilledSlotIds.length);
+  console.log("bookableSlots slots length", bookableSlots.length);
+  // console.log("bookableSlots data ", bookableSlots);
 
-  // if (!bookableSlotsBySearch.data || bookableSlotsBySearch.isError)
-  // return <Error />;
+  const AllSlotsToRender = bookableSlots;
 
-  const bookableSlots: Booking[] = data.map((slot) => ({
-    id: slot.id as string,
-    title: slot.title as string,
-    timing: slot.timing,
-    price: slot.price as number,
-    instructorName: slot.instructorName,
-    instructorLanguages: slot.instructorLanguages,
-    slope: slot.slope as string,
-    level: slot.level as string,
-    instructorImage: slot.instructorImage,
-    locations: slot.locations,
-    locationsId: slot.locationsId,
-    instructorAVGRate: slot.instructorAVGRate,
-    coachId: slot.coachId,
-    numberOfSpots: slot.numberOfSpots,
-    type: slot.type,
-    date: slot.date,
-    startTime: slot.startTime,
-    endTime: slot.endTime,
-    schedule: slot.schedule,
-  }));
-
-  // const bookableSlotsFromSearch: Booking[] = bookableSlotsBySearch.data.map(
-  //   (slot) => ({
-  //     id: slot.id as string,
-  //     title: slot.title as string,
-  //     timing: slot.timing,
-  //     price: slot.price as number,
-  //     instructorName: slot.instructorName,
-  //     instructorLanguages: slot.instructorLanguages,
-  //     slope: slot.slope as string,
-  //     level: slot.level as string,
-  //     instructorImage: slot.instructorImage,
-  //     locations: slot.locations,
-  //     locationsId: slot.locationsId,
-  //     instructorAVGRate: slot.instructorAVGRate,
-  //     coachId: slot.coachId,
-  //     numberOfSpots: slot.numberOfSpots,
-  //     type: slot.type,
-  //     date: slot.date,
-  //     startTime: slot.startTime,
-  //     endTime: slot.endTime,
-  //     schedule: slot.schedule,
-  //   }),
-  // );
-
-  // const slotsToRender =
-  //   bookableSlotsFromSearch.length > 0
-  //     ? bookableSlotsFromSearch
-  //     : bookableSlots;
-
-  const slotsToRender = bookableSlots;
-
-  console.log("bookableSlots", bookableSlots);
+  // console.log("bookableSlots", bookableSlots);
   // console.log("bookableSlotsFromSearch", bookableSlotsFromSearch);
+
+  const ChildrenSlotsToRender = bookableSlots.filter(
+    (slot) => slot.isBooked === true,
+  );
+
+  // console.log("preperedData", ChildrenSlotsToRender);
+
+  const slotsToRender =
+    user?.role === "athlete" ? ChildrenSlotsToRender : AllSlotsToRender;
+
+  // console.log("AllSlotsToRender",AllSlotsToRender);
 
   return slotsToRender.length > 0 ? (
     <FlatList

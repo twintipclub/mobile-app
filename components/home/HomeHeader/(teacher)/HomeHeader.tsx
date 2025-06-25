@@ -26,9 +26,13 @@ interface HomeHeaderProps {
 export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
   const { width } = useWindowDimensions();
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const QrCodeModalRef = useRef<BottomSheetModalMethods>(null);
   const { userStatus } = useUser();
   const [scannerVisible, setScannerVisible] = useState(false);
 
+  const openQrCodeSheet = () => {
+    QrCodeModalRef.current?.present();
+  };
   const handleSheetChanges = useCallback((index: number) => {
     console.log("Bottom sheet index changed:", index);
   }, []);
@@ -49,15 +53,26 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
     setScannerVisible(false);
   };
 
-  const { data, isLoading, isError } = useApiQuery(
-    ["active-booking"],
-    getACtiveBooking,
-  );
+  // const { data, isLoading, isError } = useApiQuery(
+  //   ["active-booking"],
+  //   getACtiveBooking,
+  // );
 
-  if (isLoading) return <Loading />;
-  if (isError) return <Error />;
+  // if (isLoading) return <Loading />;
+  // if (isError) return <Error />;
 
   //  if (!data || data.length === 0) return <NoData />;
+
+  const teacherActiveBooking = {
+    id: "1",
+    day: "Tomorrow",
+    startTime: "08:00 AM",
+    endTime: "12:00 PM",
+    meetPoint: "Location",
+    instructor: "VanPersi",
+    type: "Private",
+    numberOfStudents: "5",
+  };
 
   const UnBookedHomeHeader = () => (
     <>
@@ -119,9 +134,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             width: width - 28,
           }}
         >
-          {data && (
+          {teacherActiveBooking && (
             <BookingSchedule
-              activeBooking={data[0]}
+              activeBooking={teacherActiveBooking}
               isFuture={userStatus !== "review"}
             />
           )}
@@ -137,10 +152,17 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ booked }) => {
             icon={<QRCodeIcon />}
             onPress={openScanner}
           /> */}
-          {/* <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} /> */}
+
+          <LinkItem
+            title="Check-in with instructor"
+            icon={<QRCodeIcon />}
+            onPress={openQrCodeSheet}
+          />
+
+          <View className="h-px bg-gray-300" style={{ marginVertical: 12 }} />
           <LinkItem title="Modify Booking" icon={<CalendarIcon />} />
           <QrCodeSheet
-            BottomSheetModalRef={BottomSheetModalRef}
+            BottomSheetModalRef={QrCodeModalRef}
             handleSheetChanges={handleSheetChanges}
             handleClose={closeActionSheet}
           />

@@ -40,7 +40,13 @@ const ConfirmFooter: React.FC = () => {
     setIsModifying(false);
     clearSessions();
     // @ts-ignore
-    router.push("/successful");
+    router.push({
+      pathname: "/(tabs)/booking/successful",
+      params: {
+        message: "Modification Successful",
+        closePath: "/home",
+      },
+    });
   };
 
   return (

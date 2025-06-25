@@ -37,20 +37,22 @@ interface SkillUpdateModalProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   onConfirm: () => void;
+  studentId: number | string;
 }
 
 const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   onConfirm,
+  studentId,
 }) => {
   const { user } = useUser();
   const queryClient = useQueryClient();
   const [currentLevelIndex, setCurrentLevelIndex] = React.useState<number>(0);
 
   const { data, isLoading, isError } = useApiQuery(
-    ["levels-skills", "1"],
-    getLevelsSkills(1), // FIXME: Replace 1 with the actual user id
+    ["levels-skills", studentId.toString()],
+    getLevelsSkills(Number(studentId)), // FIXME: Replace 1 with the actual user id
   );
   const { mutate } = useApiMutation({
     mutationKey: ["update-skill"],
@@ -82,6 +84,15 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
           {
             onSuccess: () => {
               console.log("Skill updated Successfully.");
+              Toast.show("Skill updated Successfully", {
+                duration: Toast.durations.LONG,
+                position: Toast.positions.BOTTOM,
+                backgroundColor: "green",
+                textColor: "white",
+              });
+              queryClient.invalidateQueries({
+                queryKey: ["levels-skills", studentId.toString()],
+              });
             },
             onError: () => {
               console.log("Some thing went wrong when Skill updating.");
@@ -99,32 +110,60 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
         );
       }),
     );
-    MediaMutate.mutate(
-      {
-        files: values.listMedia.files,
-        childId: user?.id as number,
-      },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["gallery"] });
+
+    // MediaMutate.mutate(
+    //   {
+    //     files: values.listMedia.files,
+    //     childId: user?.id as number,
+    //   },
+    //   {
+    //     onSuccess: () => {
+    //       queryClient.invalidateQueries({ queryKey: ["gallery"] });
+    //     },
+    //     onError: (error) => {
+    //       console.error(
+    //         "Error adding image on gallery page react from update skill:",
+    //         error.message,
+    //       );
+    //       Toast.show(
+    //         "Some thing went wrong while uploading image to gallery, please try again later",
+    //         {
+    //           duration: Toast.durations.LONG,
+    //           position: Toast.positions.BOTTOM,
+    //           backgroundColor: "red",
+    //           textColor: "white",
+    //         },
+    //       );
+    //     },
+    //   },
+    // );
+
+    if (values.listMedia.files.length > 0) {
+      MediaMutate.mutate(
+        {
+          files: values.listMedia.files,
+          childId: user?.id as number,
         },
-        onError: (error) => {
-          console.error(
-            "Error adding image on gallery page react :",
-            error.message,
-          );
-          Toast.show(
-            "Some thing went wrong while uploading image to gallery, please try again later",
-            {
-              duration: Toast.durations.LONG,
-              position: Toast.positions.BOTTOM,
-              backgroundColor: "red",
-              textColor: "white",
-            },
-          );
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["gallery"] });
+            onConfirm(); // call confirm after success
+          },
+          onError: (error) => {
+            Toast.show(
+              "Something went wrong while uploading image to gallery, please try again later",
+              {
+                duration: Toast.durations.LONG,
+                position: Toast.positions.BOTTOM,
+                backgroundColor: "red",
+                textColor: "white",
+              },
+            );
+            onConfirm(); // still continue even on error
+          },
         },
-      },
-    );
+      );
+    }
     onConfirm();
   };
 
@@ -150,6 +189,7 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
         <SheetHeader
           currentLevel={currentLevelIndex}
           handleCurrentLevelIndexChange={handleCurrentLevelIndexChange}
+          studentId={studentId}
         />
         {/* Formik to handle skills */}
         <Formik

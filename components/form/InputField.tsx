@@ -26,6 +26,7 @@ interface Props<FormValues> {
   validateOnMount?: boolean;
   readOnly?: boolean;
   onPress?: () => void;
+  formatValue?: (value: unknown) => string;
 }
 
 export default function InputField<FormValues>({
@@ -42,6 +43,7 @@ export default function InputField<FormValues>({
   validateOnMount = false,
   readOnly,
   onPress,
+  formatValue,
 }: Props<FormValues>) {
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -116,7 +118,7 @@ export default function InputField<FormValues>({
       >
         <TextInput
           ref={inputRef}
-          value={`${values[name as keyof FormValues]}`}
+          value={`${formatValue ? formatValue(values[name as keyof FormValues]) : values[name as keyof FormValues]}`}
           onChangeText={handleInputChange}
           className={cn(
             "h-16 border-2 border-none border-transparent bg-transparent text-base font-roboto-500 w-full font-medium text-black outline-none max-w-60",

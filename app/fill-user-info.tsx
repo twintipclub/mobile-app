@@ -103,7 +103,8 @@ export default function FillUserInfo() {
           initialValues={getInitialValues(user, email, phone)}
           onSubmit={handleSubmit}
           validationSchema={user && getValidationSchema(user?.role)}
-          validateOnMount
+          validateOnChange={true}
+          validateOnBlur={true}
         >
           {({ handleSubmit, setFieldValue, isValid, values }) => (
             <View className="gap-8">

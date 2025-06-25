@@ -29,7 +29,7 @@ export const loginWithQRWithToken = async ({ token }: QRLoginWithToken) => {
     const data: loginWithQRCodeResponse = await response.json();
     console.log("response from login with QR", data.data.relationships.token.attributes.token);
 
-    return mapProfileResponseToUserProfile(data);
+    return data;
   } catch (error) {
     console.error("Error in loginWithQRWithToken:", error);
     throw error;

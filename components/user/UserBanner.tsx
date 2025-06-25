@@ -13,7 +13,7 @@ type UserBannerProps = {
 
 const UserBanner = ({ title, avatar }: UserBannerProps) => {
   const handleGoBack = () => {
-    router.push("/profile");
+    router.back();
   };
 
   return (

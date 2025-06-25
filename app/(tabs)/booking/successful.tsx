@@ -1,14 +1,20 @@
 import React from "react";
-import { Link, router } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { ConfirmIcon } from "@/constants/icons";
 
 const Successful = () => {
+  const { message = "Booking Successful", closePath = "/home" } =
+    useLocalSearchParams<{
+      message: string;
+      closePath: string;
+    }>();
+
   return (
     <View className="flex-1 bg-white px-6">
       {/* Close button container */}
       <Pressable
-        onPress={() => router.push("/class-summary")}
+        onPress={() => router.push({ pathname: closePath })}
         className="items-end pt-4"
       >
         <Text className="text-2xl">×</Text>
@@ -23,7 +29,7 @@ const Successful = () => {
 
         {/* Success message */}
         <Text className="text-center text-black text-[32px] font-bold font-['Roboto']">
-          Booking Successful
+          {message}
         </Text>
       </View>
 

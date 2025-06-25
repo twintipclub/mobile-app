@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { Portal } from "react-native-paper";
 import { splitTimeToHoursAndMinutes } from "@/lib/splitTimeToHoursAndMinutes";
+import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { TimePickerModal } from "react-native-paper-dates";
 import Toast from "react-native-root-toast";
@@ -14,6 +16,7 @@ import Chip from "@/components/ui/Chip";
 import Error from "@/components/ui/Error";
 import WhoIsAttending from "./WhoIsAttending";
 import { addSlotToBooking } from "@/services/booking/addSlotToBooking";
+import { deleteScheduledSlot } from "@/services/booking/deleteScheduledSlot";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
@@ -64,10 +67,14 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     endTime,
     startTime,
     schedule,
+    isBooked,
   } = booking;
 
   const locationsId = [1, 2];
   const locations = ["Location static A", "Location static B"];
+  const queryClient = useQueryClient();
+
+  const [schaduleID, setSchaduleID] = useState<number>();
 
   const MINIMUM_DURATION_MINUTES = 30;
 
@@ -100,14 +107,14 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     maxFrom.setHours(endTimeSplit.hours);
     maxFrom.setMinutes(endTimeSplit.minutes - MINIMUM_DURATION_MINUTES);
 
-    if (selected < start) {
-      showToast("Start time can't be before session start");
-      return;
-    }
-    if (selected > maxFrom) {
-      showToast("Start time must be at least 30 mins before session end");
-      return;
-    }
+    // if (selected < start) {
+    //   showToast("Start time can't be before session start");
+    //   return;
+    // }
+    // if (selected > maxFrom) {
+    //   showToast("Start time must be at least 30 mins before session end");
+    //   return;
+    // }
 
     const autoToTime = new Date(selected.getTime());
     autoToTime.setMinutes(autoToTime.getMinutes() + MINIMUM_DURATION_MINUTES);
@@ -133,14 +140,14 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     maxEnd.setHours(endTimeSplit.hours);
     maxEnd.setMinutes(endTimeSplit.minutes);
 
-    if (selected < minToTime) {
-      showToast(`Minimum duration is ${MINIMUM_DURATION_MINUTES} mins`);
-      return;
-    }
-    if (selected > maxEnd) {
-      showToast("End time can't be after the session end");
-      return;
-    }
+    // if (selected < minToTime) {
+    //   showToast(`Minimum duration is ${MINIMUM_DURATION_MINUTES} mins`);
+    //   return;
+    // }
+    // if (selected > maxEnd) {
+    //   showToast("End time can't be after the session end");
+    //   return;
+    // }
 
     setToTime(selected);
     setToVisible(false);
@@ -234,7 +241,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     getChildren,
   );
 
-  const isPaid = schedule ? true : false;
+  const isPaid = isBooked;
 
   const preparedChildren = isPaid
     ? !isModifying
@@ -247,6 +254,43 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     mutationKey: ["add-slot-to-booking"],
     mutationFn: addSlotToBooking,
   });
+
+  const deleteScheduleMutate = useApiMutation({
+    mutationKey: ["delete-Scheduled-Slot"],
+    mutationFn: deleteScheduledSlot,
+  });
+
+  const deleteScheduleSlot = (scheduleId: string | number) => {
+    deleteScheduleMutate.mutate(
+      {
+        scheduleId: schaduleID?.toString() ?? "",
+      },
+      {
+        onError: (error) => {
+          console.log("some thing went wrong in deleting slot", error);
+          Toast.show(
+            "some thing went wrong while removing session from cart.",
+            {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "red",
+              textColor: "white",
+            },
+          );
+        },
+        onSuccess: () => {
+          console.log("scheduleId", schaduleID);
+          Toast.show("Removed successfully from cart.", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
+          });
+          console.log("deleted successfully from cart.");
+        },
+      },
+    );
+  };
 
   useEffect(() => {
     // Only call mutate if both timing and children are selected
@@ -273,8 +317,23 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             );
             console.log("error", error.message);
           },
-          onSuccess: () => {
-            console.log("Successfully added slot to cart");
+          onSuccess: (data) => {
+            console.log("Session added to cart successfully");
+            setSchaduleID(data.data.scheduleId);
+
+            Toast.show("Session added to cart successfully", {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "green",
+              textColor: "white",
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["bookable-slots"],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["active-booking"],
+            });
+            console.log("schaduleID from new session added", schaduleID);
           },
         },
       );
@@ -338,10 +397,30 @@ export const BookingCard: React.FC<BookingCardProps> = ({
           }`}
         >
           {isSummary ? (
-            <RemoveSessionButton sessionId={booking.id} />
+            <RemoveSessionButton
+              scheduleId={schedule.id}
+              sessionId={booking.id}
+            />
           ) : (
             <Text className="font-medium font-roboto-500 text-black">
-              {getBadgeText()}
+              {getBadgeText() === "Added" ? (
+                <Pressable
+                  onPress={() => {
+                    deleteScheduleSlot(schaduleID || "");
+                    removeSession(booking.id);
+                    setFromTime(null);
+                    setToTime(null);
+                    setCalculatedPrice(0);
+                    onSelectTiming(null as any, 0);
+                  }}
+                >
+                  <Text className="font-medium font-roboto-500 text-black">
+                    Added
+                  </Text>
+                </Pressable>
+              ) : (
+                getBadgeText()
+              )}
             </Text>
           )}
         </View>
@@ -419,9 +498,21 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             )}
           </View>
           <View className="flex flex-row gap-2">
+
             <Text
               className="!text-black px-5 py-2 border border-gray-500 rounded-full"
-              onPress={() => setFromVisible(true)}
+              onPress={() => {
+                if (fromTime) {
+                  deleteScheduleSlot(schaduleID || "");
+                  setFromTime(null);
+                  setToTime(null);
+                  setCalculatedPrice(0);
+                  removeSession(booking.id);
+                  onSelectTiming(null as any, 0);
+                  return;
+                }
+                setFromVisible(true);
+              }}
             >
               From:{" "}
               {fromTime
@@ -434,7 +525,10 @@ export const BookingCard: React.FC<BookingCardProps> = ({
 
             <Text
               className="!text-black px-5 py-2 border border-gray-500 rounded-full"
-              onPress={() => setToVisible(true)}
+              onPress={() => {
+           
+                setToVisible(true);
+              }}
             >
               To:{" "}
               {toTime
@@ -446,43 +540,45 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             </Text>
           </View>
 
-          <TimePickerModal
-            visible={fromVisible}
-            onDismiss={onDismissFrom}
-            onConfirm={onConfirmFrom}
-            hours={startTimeSplit.hours}
-            minutes={startTimeSplit.minutes}
-            label="Starting Time"
-            uppercase={false}
-            cancelLabel="Cancel"
-            confirmLabel="Submit"
-            locale="en"
-          />
+          <Portal>
+            <TimePickerModal
+              visible={fromVisible}
+              onDismiss={onDismissFrom}
+              onConfirm={onConfirmFrom}
+              hours={startTimeSplit.hours}
+              minutes={startTimeSplit.minutes}
+              label="Starting Time"
+              uppercase={false}
+              cancelLabel="Cancel"
+              confirmLabel="Submit"
+              locale="en"
+            />
 
-          <TimePickerModal
-            visible={toVisible}
-            onDismiss={onDismissTo}
-            onConfirm={onConfirmTo}
-            hours={
-              fromTime
-                ? new Date(
-                    fromTime.getTime() + MINIMUM_DURATION_MINUTES * 60000,
-                  ).getHours()
-                : endTimeSplit.hours
-            }
-            minutes={
-              fromTime
-                ? new Date(
-                    fromTime.getTime() + MINIMUM_DURATION_MINUTES * 60000,
-                  ).getMinutes()
-                : endTimeSplit.minutes
-            }
-            label="End Time"
-            uppercase={false}
-            cancelLabel="Cancel"
-            confirmLabel="Submit"
-            locale="en"
-          />
+            <TimePickerModal
+              visible={toVisible}
+              onDismiss={onDismissTo}
+              onConfirm={onConfirmTo}
+              hours={
+                fromTime
+                  ? new Date(
+                      fromTime.getTime() + MINIMUM_DURATION_MINUTES * 60000,
+                    ).getHours()
+                  : endTimeSplit.hours
+              }
+              minutes={
+                fromTime
+                  ? new Date(
+                      fromTime.getTime() + MINIMUM_DURATION_MINUTES * 60000,
+                    ).getMinutes()
+                  : endTimeSplit.minutes
+              }
+              label="End Time"
+              uppercase={false}
+              cancelLabel="Cancel"
+              confirmLabel="Submit"
+              locale="en"
+            />
+          </Portal>
         </View>
       )}
 

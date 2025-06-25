@@ -74,6 +74,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
         if (storedToken && storedId) {
           router.replace("/splash-screen");
+          console.log("Stored token:", storedToken, "Stored id:", storedId);
           mutate(
             {},
             {

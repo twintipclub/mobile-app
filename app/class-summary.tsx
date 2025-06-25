@@ -45,7 +45,7 @@ const ClassSummaryScreen = () => {
 
   return (
     <>
-      <ScreenHeader href="/booking" title="Class Summary" />
+      <ScreenHeader href="/profile/my-bookings" title="Class Summary" />
       <ScrollView className="p-4">
         <ActionButtons
           scheduleId={scheduleId}

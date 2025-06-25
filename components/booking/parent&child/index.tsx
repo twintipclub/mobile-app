@@ -48,7 +48,7 @@ const ParentChildBooking = () => {
 
   return (
     <View className={`mb-40 relative h-full `}>
-      <BookingHeader />
+      <BookingHeader date={selectedDate} />
       <BookingCalendar
         selectedDate={selectedDate}
         onSelectDate={handleSelectDate}
