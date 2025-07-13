@@ -13,6 +13,7 @@ import InputField from "@/components/form/InputField";
 import Button from "@/components/ui/Button";
 import { requestPhoneChangeOTP } from "@/services/user/changePhone/requestPhoneChangeOTP";
 import { useApiMutation } from "@/hooks/useApiMutation";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 
 interface FormValues {
   phone: string;
@@ -40,7 +41,7 @@ export default forwardRef(function ChangePhoneNumberFormSheet(
   ) => {
     mutate(
       {
-        newPhone: values.phone,
+        newPhone: preparePhoneNumber(values.phone),
       },
       {
         onSuccess: (data) => {

@@ -36,7 +36,7 @@ export default function ProfileCreated() {
     const params = createQueryString({
       token: qrToken,
     });
-    return `${APK_URL}/?${params}`;
+    return `${APK_URL}?${params}`;
   }, [qrToken]);
 
   useEffect(() => {

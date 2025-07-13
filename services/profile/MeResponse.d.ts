@@ -10,7 +10,7 @@ interface Data {
 }
 
 interface Relationships {
-  avatar: null;
+  avatar: Avatar;
   user: User;
 }
 

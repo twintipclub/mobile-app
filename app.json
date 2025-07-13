@@ -46,8 +46,7 @@
           "data": [
             {
               "scheme": "https",
-              "host": "twintip.softigital.com",
-              "pathPrefix": "/"
+              "host": "twintip.softigital.com"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

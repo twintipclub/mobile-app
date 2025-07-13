@@ -52,6 +52,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     isModifying,
     addChildrenToSession,
     getSelectedChildren,
+    clearChildrenFromSession,
   } = useBooking();
 
   const {
@@ -165,14 +166,14 @@ export const BookingCard: React.FC<BookingCardProps> = ({
   useEffect(() => {
     // A) If either time is missing → remove + reset the “lock.”
     if (!fromTime || !toTime) {
-      removeSession(booking.id);
+      // removeSession(booking.id);
       sessionAddedRef.current = false;
       return;
     }
 
     // B) If no children are selected → remove + reset the “lock.”
     if (selectedChildren.length === 0) {
-      removeSession(booking.id);
+      // removeSession(booking.id);
       sessionAddedRef.current = false;
       return;
     }
@@ -181,7 +182,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
     if (fromTime >= toTime) {
       setCalculatedPrice(0);
       showToast("Start time must be before end time");
-      removeSession(booking.id);
+      // removeSession(booking.id);
       sessionAddedRef.current = false;
       return;
     }
@@ -406,12 +407,13 @@ export const BookingCard: React.FC<BookingCardProps> = ({
               {getBadgeText() === "Added" ? (
                 <Pressable
                   onPress={() => {
-                    deleteScheduleSlot(schaduleID || "");
+                    deleteScheduleSlot(schaduleID ?? "");
                     removeSession(booking.id);
                     setFromTime(null);
                     setToTime(null);
                     setCalculatedPrice(0);
                     onSelectTiming(null as any, 0);
+                    clearChildrenFromSession(booking.id);
                   }}
                 >
                   <Text className="font-medium font-roboto-500 text-black">
@@ -498,7 +500,6 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             )}
           </View>
           <View className="flex flex-row gap-2">
-
             <Text
               className="!text-black px-5 py-2 border border-gray-500 rounded-full"
               onPress={() => {
@@ -509,6 +510,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
                   setCalculatedPrice(0);
                   removeSession(booking.id);
                   onSelectTiming(null as any, 0);
+                  clearChildrenFromSession(booking.id);
                   return;
                 }
                 setFromVisible(true);
@@ -526,7 +528,6 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             <Text
               className="!text-black px-5 py-2 border border-gray-500 rounded-full"
               onPress={() => {
-           
                 setToVisible(true);
               }}
             >
@@ -582,21 +583,21 @@ export const BookingCard: React.FC<BookingCardProps> = ({
         </View>
       )}
 
-      {preparedChildren && preparedChildren.length > 0 && (
-        <>
-          <Divider className="bg-[#85A2B3] my-4" />
-          <WhoIsAttending
-            booking={booking}
-            isPaid={isPaid}
-            isModifying={isModifying}
-            selectedChildren={selectedChildren}
-            price={calculatedPrice}
-            addChildrenToSession={addChildrenToSession}
-            children={preparedChildren}
-            isSummary={isSummary}
-          />
-        </>
-      )}
+      {/* {preparedChildren && preparedChildren.length > 0 && ( */}
+      <>
+        <Divider className="bg-[#85A2B3] my-4" />
+        <WhoIsAttending
+          booking={booking}
+          isPaid={isPaid}
+          isModifying={isModifying}
+          selectedChildren={selectedChildren}
+          price={calculatedPrice}
+          addChildrenToSession={addChildrenToSession}
+          children={preparedChildren || []}
+          isSummary={isSummary}
+        />
+      </>
+      {/* // )} */}
     </Pressable>
   );
 };

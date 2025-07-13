@@ -1,5 +1,6 @@
 import React from "react";
 import { FlatList } from "react-native";
+import { convertHoursTo12 } from "@/lib/convertHoursTo12";
 import { convertTimeToAMOrPM } from "@/lib/convertTimeToAMOrPM";
 import { Dayjs } from "dayjs";
 import { BookingCard as ChildBookingCard } from "@/components/booking/parent&child/BookingCard/(child)/BookingCard";
@@ -21,7 +22,6 @@ import {
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBooking } from "@/store/booking-context";
 import { useUser } from "@/store/user-context";
-import { convertHoursTo12 } from "@/lib/convertHoursTo12";
 
 const CardComponentMap = {
   user: {
@@ -50,6 +50,7 @@ const BookingList = ({
     bookingType,
     bookedSessions,
   } = useBooking();
+  console.log("bookedSessions", bookedSessions);
   const { user } = useUser();
   const {
     data: children,
@@ -152,8 +153,8 @@ const BookingList = ({
             isSelected={isBookingSelected(item.id)}
             selectedTiming={getSelectedTiming(item.id)}
             // @ts-ignore
-            onSelectTiming={(timing, price, selectedChildren) =>
-              addSession(item, timing, price, selectedChildren)
+            onSelectTiming={(timing, price, selectedChildren, meetupPoint) =>
+              addSession(item, timing, price, selectedChildren, meetupPoint)
             }
             children={children || []}
             isSummary={isSummary}

@@ -114,6 +114,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
                     );
                     // }
                     // patchUser(data);
+                    const childId = data.data.relationships.profile.id;
                     await AsyncStorage.setItem("userRole", "athlete");
                     const athleteToken = await AsyncStorage.getItem("token");
                     if (athleteToken) {
@@ -130,7 +131,7 @@ const ChangeAccountSheet: React.FC<ChangeAccountSheetProps> = ({
                             patchUser({
                               role: "athlete",
                               token: athleteToken,
-                              id: data.id,
+                              id: childId,
                               firstName: data.firstName,
                               lastName: data.lastName,
                               avatar: data.avatar,

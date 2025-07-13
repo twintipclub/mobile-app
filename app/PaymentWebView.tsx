@@ -12,7 +12,7 @@ const PaymentWebView = () => {
     return null;
   }
 
-  const paymentUrl = `https://charming-lolly-9aeab4.netlify.app/?sessionId=${sessionId}`;
+  const paymentUrl = `https://genuine-otter-35d9cc.netlify.app/?sessionId=${sessionId}`;
 
   return (
     <View style={{ flex: 1 }}>

@@ -69,7 +69,7 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
   // if (!data || data.length === 0) return <NoData text="No Skills Found!" />;
 
   const handleSubmit = async (values: initialValuesUpdate) => {
-    const originalSkills = data[currentLevelIndex].skills;
+    const originalSkills = data?.[currentLevelIndex]?.skills ?? [];
     const changedSkills = values.listSkills.filter(
       (newSkill, index) =>
         originalSkills[index]?.progress !== newSkill.skillValue,
@@ -168,10 +168,15 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
   };
 
   const initialValues: initialValuesUpdate = {
-    listSkills: data[currentLevelIndex].skills.map((skill) => ({
-      idValue: skill.id,
-      skillValue: skill.progress,
-    })),
+    listSkills:
+      data &&
+      data[currentLevelIndex] &&
+      data[currentLevelIndex].skills
+        ? data[currentLevelIndex].skills.map((skill) => ({
+            idValue: skill.id,
+            skillValue: skill.progress,
+          }))
+        : [],
     listMedia: { files: [] },
   };
 
@@ -199,20 +204,23 @@ const SkillUpdateModal: React.FC<SkillUpdateModalProps> = ({
         >
           {({ values, setFieldValue, handleSubmit, setFieldTouched }) => (
             <>
-              {data[currentLevelIndex].skills.map((skill, index) => (
-                <SkillUpdate
-                  key={skill.id}
-                  title={skill.name}
-                  initialValue={skill.progress}
-                  onChangePercentage={(newPercentage) => {
-                    setFieldValue(
-                      `listSkills[${index}].skillValue`,
-                      newPercentage,
-                    );
-                    setFieldTouched(`listSkills[${index}]`, true);
-                  }}
-                />
-              ))}
+              {data &&
+                data[currentLevelIndex] &&
+                data[currentLevelIndex].skills &&
+                data[currentLevelIndex].skills.map((skill, index) => (
+                  <SkillUpdate
+                    key={skill.id}
+                    title={skill.name}
+                    initialValue={skill.progress}
+                    onChangePercentage={(newPercentage) => {
+                      setFieldValue(
+                        `listSkills[${index}].skillValue`,
+                        newPercentage,
+                      );
+                      setFieldTouched(`listSkills[${index}]`, true);
+                    }}
+                  />
+                ))}
               <Divider size={32} />
               <MediaUpload
                 onMediaUploadChange={(newFiles: ImagePickerAsset[]) => {

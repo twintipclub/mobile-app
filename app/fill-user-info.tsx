@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button";
 import { patchProfile } from "@/services/profile/patchProfile";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 
 export interface FormValues {
   firstName: string;
@@ -64,8 +65,8 @@ export default function FillUserInfo() {
           firstname: values.firstName,
           lastname: values.lastName,
           email: values.email,
-          phone: values.phone,
-          nationality: values.nationality || "",
+          phone: preparePhoneNumber(values.phone) ,
+          nationality: values.nationality || "lebanon",
           district: values.homeDistrict || "",
           city: values.homeCity || "",
           address: values.homeAddress || "",
@@ -76,7 +77,14 @@ export default function FillUserInfo() {
           patchUser(data);
           router.push({
             pathname: userId ? "/user/[id]" : "/profile-created",
-            params: { id: userId },
+            params: { id: userId  },
+          });
+          // router.back();
+                 Toast.show("profile updated successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
           });
         },
         onError: (error) => {

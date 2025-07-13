@@ -5,13 +5,16 @@ import NormalUserInfo from "./NormalUserInfo";
 interface Props {
   isCurrentUser: boolean;
   userData: Partial<User>;
+  childId?: number; // Optional, used in NormalUserInfo
 }
 
-const UserInfo = ({ isCurrentUser, userData }: Props) => {
+const UserInfo = ({ isCurrentUser, userData , childId}: Props) => {
+  console.log("UserInfo rendered with userData:", childId);
+  
   return isCurrentUser ? (
-    <CurrentUserInfo user={userData} />
+    <CurrentUserInfo user={userData} childId={childId}/>
   ) : (
-    <NormalUserInfo user={userData} />
+    <NormalUserInfo user={userData} childId={childId} />
   );
 };
 

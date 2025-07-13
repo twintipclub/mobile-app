@@ -240,7 +240,11 @@ const Profile = () => {
           text="Show Profile"
           Icon={
             <Image
-              source={getAvatarImage(user?.avatar)}
+              source={
+               user?.avatar?.attributes?.avatar && user?.avatar?.attributes?.avatar !== ""
+                  ? { uri: user?.avatar?.attributes?.avatar }
+                  : getAvatarImage(user?.avatar?.attributes?.avatar)
+              }
               className="h-12 w-12 rounded-full aspect-square object-cover"
               alt="Profile Image"
               width={48}

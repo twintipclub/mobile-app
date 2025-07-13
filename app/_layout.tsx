@@ -71,6 +71,9 @@ export default function RootLayout() {
           <Stack.Screen name="child/create-account" />
           <Stack.Screen name="child/assessment/[id]" />
           <Stack.Screen name="child/profile-created" />
+          <Stack.Screen name="user/[id]" />
+          <Stack.Screen name="user/[id]/gallery" />
+          <Stack.Screen name="user/[id]/skills" />
           <Stack.Screen name="user/[id]/reviews" />
           <Stack.Screen name="user/certifications/index" />
           <Stack.Screen name="user/certifications/upload" />

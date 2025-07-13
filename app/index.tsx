@@ -25,6 +25,7 @@ export default function Index() {
   const ref = useRef<ICarouselInstance>(null);
   const [tab, setTab] = useState(0);
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const [childId, setChildId] = useState<string | number>(null);
   const { token } = useLocalSearchParams<{ token: string }>();
   console.log("Token from params:", token);
   const { mutate, isPending } = useApiMutation({
@@ -79,6 +80,7 @@ export default function Index() {
               "token",
               JSON.stringify(data.data.relationships.token.attributes.token),
             );
+            setChildId(data.data.relationships.profile.id);
 
             await AsyncStorage.setItem("userRole", "athlete");
             const athleteToken = await AsyncStorage.getItem("token");
@@ -86,7 +88,7 @@ export default function Index() {
               console.log("enter the get me with token", athleteToken);
 
               await AsyncStorage.setItem("token", athleteToken);
-
+              
               meMutate.mutate(
                 {},
                 {
@@ -96,7 +98,7 @@ export default function Index() {
                     patchUser({
                       role: "athlete",
                       token: athleteToken,
-                      id: data.id,
+                      id: Number(childId),
                       firstName: data.firstName,
                       lastName: data.lastName,
                       avatar: data.avatar,

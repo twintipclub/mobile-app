@@ -18,8 +18,16 @@ export type CoachAttributes = {
 
 export type CoachRelationships = {
   jobPosition: JobPosition;
+  avatar: TeacherAvatar
 };
-
+type TeacherAvatar = {
+  type: "avatar";
+  id: number;
+  attributes: {
+    thumb: string;
+    avatar: string;
+  };
+};
 export type JobPosition = {
   type: string;
   id: number;

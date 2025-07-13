@@ -38,7 +38,7 @@ const ConfirmFooter: React.FC = () => {
 
   const handleConfirm = () => {
     setIsModifying(false);
-    clearSessions();
+     clearSessions();
     // @ts-ignore
     router.push({
       pathname: "/(tabs)/booking/successful",

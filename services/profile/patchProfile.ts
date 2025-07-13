@@ -19,7 +19,8 @@ export const patchProfile = async ({ profile }: { profile: Profile }) => {
     method: "PUT",
     body: JSON.stringify({ data: profile }),
   });
-
+  console.log("Patch Profile Response:", response);
+  
   return mapProfileResponseToUserProfile(response);
 };
 

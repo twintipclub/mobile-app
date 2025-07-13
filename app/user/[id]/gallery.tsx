@@ -20,7 +20,7 @@ const Gallery: React.FC<GalleryProps> = ({ onImageSelect }) => {
   const queryClient = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { pickMultipleMedia } = useMediaPicker();
-  console.log("id", id);
+  console.log("idddddddddddddddddddgggg", id);
 
   const { mutate } = useApiMutation({
     mutationKey: ["upload-gallery-image"],

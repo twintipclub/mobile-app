@@ -17,7 +17,7 @@ import Avatar from "@/components/common/Avatar";
 import Divider from "@/components/common/Divider";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
-import NoData from "@/components/ui/NoData";
+// import NoData from "@/components/ui/NoData";
 import WhoIsAttending from "./WhoIsAttending";
 import { addSlotToBooking } from "@/services/booking/addSlotToBooking";
 import { deleteScheduledSlot } from "@/services/booking/deleteScheduledSlot";
@@ -44,6 +44,7 @@ interface PrivateBookingCardProps {
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
     children?: Partial<ChildUser>[],
+    meetupPoint?: string,
   ) => void;
   children: Partial<ChildUser>[];
   isSummary?: boolean;
@@ -66,6 +67,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     getSelectedChildren,
     addMeetupPointToSession,
     getSelectedMeetupPoint,
+    clearChildrenFromSession,
   } = useBooking();
 
   const [isFavorite, setIsFavorite] = useState(false);
@@ -86,6 +88,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     isBooked,
   } = booking;
 
+  console.log("booking.id", booking.id, getSelectedMeetupPoint(booking.id));
   // Timing options:
   const timingOptions = [
     { label: "Full Day", price: price },
@@ -106,10 +109,12 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   const [pendingTiming, setPendingTiming] = useState<{
     timing: "Full Day" | "Morning" | "Afternoon";
     price: number;
-  } | null>(null);
-
+  } | null>(selectedTiming ? { timing: selectedTiming, price: price } : null);
+  console.log("getSelectedMeetupPoint", getSelectedMeetupPoint(booking.id));
   // Which meetup point is selected in local state:
-  const [meetupPointId, setMeetupPointId] = useState<string>("");
+  const [meetupPointId, setMeetupPointId] = useState<string>(
+    getSelectedMeetupPoint(booking.id) || "",
+  );
   // console.log("scheduleschedulescheduleschedulescheduleschedule", schedule);
 
   // If we are editing an existing (paid) session, prefill:
@@ -177,14 +182,19 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     const key = makeSessionKey();
 
     if (key === null) {
-      removeSession(booking.id);
+      // removeSession(booking.id);
       lastSessionKey.current = null;
       return;
     }
 
     if (key !== lastSessionKey.current) {
       const priceToUse = pendingTiming!.price;
-      onSelectTiming(pendingTiming!.timing, priceToUse, selectedChildren);
+      onSelectTiming(
+        pendingTiming!.timing,
+        priceToUse,
+        selectedChildren,
+        meetupPointId,
+      );
       lastSessionKey.current = key;
     }
   }, [pendingTiming, selectedChildren.length, meetupPointId, booking.id]);
@@ -214,13 +224,19 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
           },
           onSuccess: (data) => {
             console.log("Session added to cart successfully");
-            schedule.id = data.data.scheduleId;
+            // schedule.id = data.data.scheduleId;
             setSchaduleID(data.data.scheduleId);
+            Toast.show("Session added to cart successfully.", {
+              duration: Toast.durations.LONG,
+              position: Toast.positions.BOTTOM,
+              backgroundColor: "green",
+              textColor: "white",
+            });
             console.log(
               "Session added to cart successfully ",
               data.data.scheduleId,
             );
-            console.log("schedule.id ", schedule.id);
+            // console.log("schedule.id ", schedule.id);
 
             queryClient.invalidateQueries({
               queryKey: ["bookable-slots"],
@@ -310,11 +326,11 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     // If the user presses the same time again → we cancel the selection and clear the meeting point
     if (pendingTiming?.timing === option) {
       deleteScheduleSlot(schaduleID ?? "");
-      console.log("schedule.id from delete", schedule.id);
-
+      // console.log("schedule.id from delete", schedule.id);
       setPendingTiming(null);
       setMeetupPointId("");
       addMeetupPointToSession(booking.id, "");
+      clearChildrenFromSession(booking.id);
       return;
     }
 
@@ -325,7 +341,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
 
   const handleMeetupPointSelect = (loc: { name: string; id: string }) => {
     setMeetupPointId(loc.id);
-    addMeetupPointToSession(booking.id, loc.name);
+    addMeetupPointToSession(booking.id, loc.id);
   };
 
   const handleShowProfile = () => {
@@ -362,10 +378,11 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
             if (!isPaid) {
               // If the session has not been pushed yet: Remove the session locally and from the context
               removeSession(booking.id);
-              deleteScheduleSlot(schedule.id);
+              deleteScheduleSlot(schaduleID ?? "");
               setPendingTiming(null);
               setMeetupPointId("");
               addMeetupPointToSession(booking.id, "");
+              clearChildrenFromSession(booking.id);
             }
             if (isPaid && !isModifying) {
               router.push({
@@ -538,8 +555,9 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
         </>
       )}
 
-      {preparedChildren &&
-        preparedChildren.length > 0 &&
+      {
+        // preparedChildren &&
+        // preparedChildren.length > 0 &&
         (!isPaid || isModifying) && (
           <>
             <Divider className="bg-[#85A2B3] my-4" />
@@ -550,11 +568,13 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
               selectedChildren={selectedChildren}
               price={pendingTiming?.price || price}
               addChildrenToSession={addChildrenToSession}
-              children={preparedChildren}
+              children={preparedChildren ?? []}
               isSummary={isSummary}
+              meetupPoint={meetupPointId}
             />
           </>
-        )}
+        )
+      }
     </View>
   );
 };

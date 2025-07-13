@@ -20,7 +20,7 @@ function RemoveSessionButton({
     mutationFn: deleteScheduledSlot,
   });
   const handleRemoveSession = () => {
-    removeSession(sessionId);
+    // removeSession(sessionId);
     mutate(
       {
         scheduleId: scheduleId,

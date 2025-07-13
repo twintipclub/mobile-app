@@ -21,6 +21,7 @@ interface BookingContextType {
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
     children?: Partial<ChildUser>[],
+    meetupPoint?: string,
   ) => void;
   removeSession: (sessionId: string) => void;
   clearSessions: () => void;
@@ -41,10 +42,12 @@ interface BookingContextType {
     booking: Booking,
     child: Partial<ChildUser>,
     price: number,
+    meetupPoint?: string,
   ) => void;
   getSelectedChildren: (bookingId: string) => Partial<ChildUser>[];
   addMeetupPointToSession: (sessionId: string, meetupPoint: string) => void;
   getSelectedMeetupPoint: (bookingId: string) => string | undefined;
+  clearChildrenFromSession: (bookingId: string) => void;
 }
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
@@ -66,6 +69,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
     timing: "Full Day" | "Morning" | "Afternoon",
     price: number,
     children?: Partial<ChildUser>[],
+    meetupPoint?: string,
   ) => {
     const sessionPrice = price;
 
@@ -89,6 +93,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
           children,
           paid: false,
           isPending: false,
+          meetupPoint,
         },
       ];
     });
@@ -98,6 +103,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
     booking: Booking,
     child: Partial<ChildUser>,
     price: number,
+    meetupPoint?: string,
   ) => {
     setBookedSessions((prev) => {
       if (!prev.some((session) => session.bookingId === booking.id)) {
@@ -113,6 +119,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
             isPending: true,
             children: [child],
             price,
+            meetupPoint,
           },
         ];
       }
@@ -209,6 +216,15 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const addMeetupPointToSession = (bookingId: string, meetupPoint: string) => {
+    console.log(
+      "addMeetupPointToSession",
+      bookingId,
+      meetupPoint,
+      bookedSessions,
+      bookedSessions.map((session) =>
+        session.bookingId === bookingId ? { ...session, meetupPoint } : session,
+      ),
+    );
     setBookedSessions((prev) =>
       prev.map((session) =>
         session.bookingId === bookingId ? { ...session, meetupPoint } : session,
@@ -221,9 +237,19 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
       (session) => session.bookingId === bookingId,
     );
 
-    console.log(session);
+    console.log("getSelectedMeetupPoint", session, bookingId);
 
     return session ? session.meetupPoint : undefined;
+  };
+
+  const clearChildrenFromSession = (bookingId: string) => {
+    setBookedSessions((prev) =>
+      prev.map((session) =>
+        session.bookingId === bookingId
+          ? { ...session, children: [] }
+          : session,
+      ),
+    );
   };
 
   return (
@@ -249,6 +275,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({
         getSelectedChildren,
         addMeetupPointToSession,
         getSelectedMeetupPoint,
+        clearChildrenFromSession,
       }}
     >
       {children}

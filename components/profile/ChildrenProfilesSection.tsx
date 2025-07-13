@@ -18,6 +18,12 @@ export default function ChildrenProfilesSection() {
 
   if (isLoading) return <Loading />;
   if (isError) return <Error />;
+
+  console.log(
+    "dataaaaaaaaaaaaaaaaadatadatadatadatadata",
+    data && data[0].avatar?.original,
+  );
+
   // if (!data || data.length === 0) return <NoData text="No children found" />;
 
   return (
@@ -29,7 +35,11 @@ export default function ChildrenProfilesSection() {
             text={`Level ${child.statistics?.currentLevel}`}
             Icon={
               <Image
-                source={getAvatarImage(child.avatar)}
+                source={
+                  child.avatar?.original !== ""
+                    ? { uri: child.avatar?.original }
+                    : getAvatarImage(child.avatar)
+                }
                 className="h-12 w-12 rounded-full aspect-square object-cover"
                 alt="Child Profile Image"
                 width={48}
@@ -39,7 +49,10 @@ export default function ChildrenProfilesSection() {
             onPress={() => {
               router.push({
                 pathname: "/user/[id]",
-                params: { id: child.id as number },
+                params: {
+                  id: child.id as number,
+                  childAvatar: child.avatar?.original,
+                },
               });
             }}
           />

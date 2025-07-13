@@ -11,6 +11,8 @@ import Divider from "@/components/common/Divider";
 import LinkItem from "@/components/home/LinkItem";
 import { checkoutBooking } from "@/services/booking/checkoutBooking";
 import { getActiveBookingCart } from "@/services/booking/getActiveBookingCart";
+import { UpdateBookingNote } from "@/services/booking/updateBookingNote";
+import { updateBookingsNote } from "@/services/booking/updateBookingsNote";
 import { updatePaymentMethode } from "@/services/booking/updatePaymentMethode";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useBooking } from "@/store/booking-context";
@@ -21,12 +23,16 @@ interface PaymentMethodSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   handleClose: () => void;
+  bookingId?: number;
+  instructorNote?: string;
 }
 
 const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
+  bookingId,
+  instructorNote,
 }) => {
   const { markSessionsAsPaid } = useBooking();
   const { creditCard } = useUser();
@@ -46,6 +52,11 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   const checkoutMutate = useApiMutation({
     mutationKey: ["booking-checkout"],
     mutationFn: checkoutBooking,
+  });
+
+  const noteMutate = useApiMutation({
+    mutationKey: ["update-booking-note"],
+    mutationFn: UpdateBookingNote,
   });
 
   const handleNewPayment = () => {
@@ -85,6 +96,13 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
                 );
               },
               onSuccess: () => {
+                noteMutate.mutate(
+                  { notes: instructorNote ?? "" },
+                  {
+                    onSuccess: () => {},
+                    onError: () => {},
+                  },
+                );
                 checkoutMutate.mutate(
                   { id: data.data.id },
                   {

@@ -42,17 +42,25 @@ const User = () => {
     return <NoData text="No user data found" />;
   }
 
+  console.log("id from index and isTeacher ", id, isTeacherBoolean);
+
+
   return (
     <ScrollView>
       <View className="gap-8 pb-[20px]">
         <UserBanner
           title={`${data.firstName} ${data.lastName}`}
-          avatar={getAvatarImage(data?.avatar)}
+          avatar={
+            isTeacherBoolean
+              ? data.avatar
+              : (data?.avatar?.attributes?.avatar ?? "")
+          }
         />
         <UserStats statistics={data} />
         <UserInfo
           isCurrentUser={isCurrentUser}
           userData={isCurrentUser ? user : data}
+          childId={Number(id)}
         />
       </View>
     </ScrollView>

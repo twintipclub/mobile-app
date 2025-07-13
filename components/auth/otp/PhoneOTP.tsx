@@ -5,6 +5,7 @@ import {
   router,
   useLocalSearchParams,
 } from "expo-router";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OTP from "@/components/auth/otp/ui";
 import { useApiMutation } from "@/hooks/useApiMutation";
@@ -40,7 +41,7 @@ export default function PhoneOTP({
   const validateOtp = useCallback(
     (otp: string) => {
       mutate(
-        { otp, phone },
+        { otp, phone: preparePhoneNumber(phone) },
         {
           onSuccess: async (data) => {
             console.log(data);
