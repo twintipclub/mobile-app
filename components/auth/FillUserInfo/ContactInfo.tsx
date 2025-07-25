@@ -30,7 +30,7 @@ export default function ContactInfo({
         name="phone"
         Icon={<MaterialIcons name="local-phone" size={24} color="#C4C4C4" />}
         type="phone"
-        inputMode="numeric"
+        inputMode="tel"
         validateOnMount={validatePhoneOnMount}
         readOnly={!isPhoneInitiallyEmpty} // Disable if phone has a value
       />

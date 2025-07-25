@@ -2,7 +2,7 @@ import { getEmailValidationSchema } from "@/lib/validation-schemas/getEmailValid
 import { getPhoneValidationSchema } from "@/lib/validation-schemas/getPhoneNumberValidationSchema";
 import * as Yup from "yup";
 
-export const getValidationSchema = (userRole: UserRole) =>
+export const getValidationSchema = (userRoles: UserRole[]) =>
   Yup.object().shape({
     firstName: Yup.string().trim().required("Required"),
     lastName: Yup.string().trim().required("Required"),
@@ -11,7 +11,7 @@ export const getValidationSchema = (userRole: UserRole) =>
     homeDistrict: Yup.string().trim().min(3, "Too Short").optional(),
     homeCity: Yup.string().trim().min(3, "Too Short").optional(),
     homeAddress: Yup.string().trim().min(3, "Too Short").optional(),
-    ...(userRole === "coach"
+    ...(userRoles.includes("coach")
       ? {
           gender: Yup.string().trim().required("Required"),
           spokenLangs: Yup.string().trim().required("Required"),
@@ -54,7 +54,7 @@ export const getValidationSchema = (userRole: UserRole) =>
             .min(3, "Too Short"),
         }
       : {}),
-    ...(userRole === "user"
+    ...(userRoles.includes("user")
       ? { nationality: Yup.string().trim().required("Required") }
       : {}),
   });

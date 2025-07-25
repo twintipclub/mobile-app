@@ -1,15 +1,14 @@
 import { loginWithQRCodeResponse } from "@/services/profile/ProfileResponse";
 
-
-
-              // role: "user",
-              // token: JSON.parse(data.data.relationships.token.attributes.token),
-              // id: data.data.relationships.profile.id,
-              // firstName: data.data.relationships.profile.attributes.firstname,
-              // lastName: data.data.relationships.profile.attributes.firstname,
-              // avatar: data.data.relationships.profile.relationships.avatar,
+// role: "user",
+// token: JSON.parse(data.data.relationships.token.attributes.token),
+// id: data.data.relationships.profile.id,
+// firstName: data.data.relationships.profile.attributes.firstname,
+// lastName: data.data.relationships.profile.attributes.firstname,
+// avatar: data.data.relationships.profile.relationships.avatar,
 export const mapProfileResponseToUserProfile = (
-  profileResponse: loginWithQRCodeResponse ) => {
+  profileResponse: loginWithQRCodeResponse,
+) => {
   try {
     const mappedData = {
       phone: profileResponse.data.attributes.phoneNumber,

@@ -137,7 +137,7 @@ const UserBanner = ({ title, avatar }: UserBannerProps) => {
             <PlusIcon />
           </Pressable>
         ) : null}
-        {currentImage !== "" || childAvatar !== "" ? (
+        {currentImage || childAvatar  ? (
           <Avatar
             uri={childAvatar ? childAvatar : currentImage}
             size={128}
@@ -145,10 +145,7 @@ const UserBanner = ({ title, avatar }: UserBannerProps) => {
           />
         ) : (
           <Avatar
-            source={getAvatarImage({
-              avatar: currentImage as string,
-              thumb: currentImage as string,
-            })}
+            source={getAvatarImage(user?.avatar)}
             size={128}
             style={{ borderColor: "white", borderWidth: 4 }}
           />

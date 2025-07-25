@@ -19,10 +19,6 @@ export default function ChildrenProfilesSection() {
   if (isLoading) return <Loading />;
   if (isError) return <Error />;
 
-  console.log(
-    "dataaaaaaaaaaaaaaaaadatadatadatadatadata",
-    data && data[0].avatar?.original,
-  );
 
   // if (!data || data.length === 0) return <NoData text="No children found" />;
 
@@ -36,7 +32,7 @@ export default function ChildrenProfilesSection() {
             Icon={
               <Image
                 source={
-                  child.avatar?.original !== ""
+                 child.avatar !== null && child.avatar?.original !== ""
                     ? { uri: child.avatar?.original }
                     : getAvatarImage(child.avatar)
                 }

@@ -69,7 +69,7 @@ export default function InputField<FormValues>({
   };
 
   const handleInputChange = (value: string) => {
-    if (type === "text") return handleChange(name)(value);
+    if (type === "text" || type === "phone") return handleChange(name)(value);
 
     if (
       !isNaN(Number(value)) &&

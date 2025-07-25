@@ -3,7 +3,7 @@ import { Avatar } from "./Avatar";
 
 export interface ChangeVerifyOTPResponse {
   data: {
-    type: "user" | "athlete" | "coach"; // TODO: add user type
+    type: UserRole;
     id: number;
     attributes: {
       phoneNumber: string;
@@ -31,6 +31,7 @@ export interface ChangeVerifyOTPResponse {
             sessionsAttended: number;
             avgSessionDuration: string;
           };
+          roles: UserRole[];
         };
         relationships: {
           avatar: Avatar | null;
@@ -70,6 +71,7 @@ export interface VerifyOTPResponse {
             sessionsAttended: number;
             avgSessionDuration: string;
           };
+          roles: UserRole[];
         };
         relationships: {
           avatar: Avatar | null;

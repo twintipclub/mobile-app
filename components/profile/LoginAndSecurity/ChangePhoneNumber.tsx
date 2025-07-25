@@ -31,6 +31,7 @@ export default function ChangePhoneNumber({}: Props) {
           type="phone"
           className="border-black"
           codeClassName="border-black"
+          inputMode="tel"
           readOnly
         />
         <ArrowPressable

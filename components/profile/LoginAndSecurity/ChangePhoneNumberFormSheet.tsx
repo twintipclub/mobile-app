@@ -1,6 +1,7 @@
 import { ForwardedRef, forwardRef } from "react";
 import { router } from "expo-router";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 import { getPhoneValidationSchema } from "@/lib/validation-schemas/getPhoneNumberValidationSchema";
 import { MaterialIcons } from "@expo/vector-icons";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
@@ -13,7 +14,6 @@ import InputField from "@/components/form/InputField";
 import Button from "@/components/ui/Button";
 import { requestPhoneChangeOTP } from "@/services/user/changePhone/requestPhoneChangeOTP";
 import { useApiMutation } from "@/hooks/useApiMutation";
-import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 
 interface FormValues {
   phone: string;
@@ -101,7 +101,7 @@ export default forwardRef(function ChangePhoneNumberFormSheet(
                     name="phone"
                     type="phone"
                     label="Phone Number"
-                    inputMode="numeric"
+                    inputMode="tel"
                   />
                   <Text className="text-sm leading-[16.4px] font-roboto-400">
                     We will send you an OTP to confirm your number

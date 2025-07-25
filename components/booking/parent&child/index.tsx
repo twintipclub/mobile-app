@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { GestureResponderEvent, View } from "react-native";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import BookingCalendar from "@/components/booking/BookingCalendar/BookingCalendar";
 import BookingFooter from "@/components/booking/parent&child/BookingFooter";
 import BookingHeader from "@/components/booking/parent&child/BookingHeader";
@@ -15,6 +16,31 @@ const ParentChildBooking = () => {
   const days = useCalendarDays();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(days[1].date);
   const touchStartRef = useRef<number>(0);
+
+  const {
+    modifyScheduleId,
+    modifyDate,
+    modifySlotId,
+    modifyType,
+    modifyStartTime,
+    modifyEndTime,
+  } = useLocalSearchParams<{
+    modifyScheduleId: string;
+    modifyDate: string;
+    modifySlotId: string;
+    modifyType: string;
+    modifyStartTime: string;
+    modifyEndTime: string;
+  }>();
+  // const parsedStudents = JSON.parse(modifyStudents);
+
+  console.log(
+    "slotttttttttttttttttttttttttttttttttttid",
+    modifySlotId,
+    modifyDate,
+    modifyScheduleId,
+    // parsedStudents,
+  );
 
   const handleSelectDate = (date: Dayjs) => {
     setSelectedDate(date);
@@ -48,13 +74,15 @@ const ParentChildBooking = () => {
 
   return (
     <View className={`mb-40 relative h-full `}>
-      <BookingHeader date={selectedDate} />
+      <BookingHeader date={modifyDate ? dayjs(modifyDate) : selectedDate} />
       <BookingCalendar
-        selectedDate={selectedDate}
+        selectedDate={modifyDate ? dayjs(modifyDate) : selectedDate}
         onSelectDate={handleSelectDate}
         days={days}
       />
-      {bookingType === "Private" && (
+      {(modifyType
+        ? modifyType.charAt(0).toUpperCase() + modifyType.slice(1)
+        : bookingType) === "Private" && (
         <View className="p-4 bg-white">
           <SearchBar
             searchQuery={querySearch}
@@ -67,7 +95,10 @@ const ParentChildBooking = () => {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <BookingList searchQuery={querySearch} selectedDate={selectedDate} />
+        <BookingList
+          searchQuery={querySearch}
+          selectedDate={modifyDate ? dayjs(modifyDate) : selectedDate}
+        />
       </View>
       <BookingFooter />
     </View>

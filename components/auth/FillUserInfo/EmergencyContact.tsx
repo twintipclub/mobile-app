@@ -27,8 +27,8 @@ export default function EmergencyContact() {
             name="emergencyPhone"
             className="rounded-none rounded-br-xl grow"
             inputClassName="w-[98px]"
-            inputMode="numeric"
-            type="number"
+            inputMode="tel"
+            type="phone"
             Icon={
               <MaterialIcons name="local-phone" size={24} color="#C4C4C4" />
             }

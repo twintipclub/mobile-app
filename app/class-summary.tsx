@@ -1,6 +1,6 @@
 // ActionButtons.js
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import dayjs from "dayjs";
 import ActionButtons from "@/components/booking/class-summary/ActionButtons";
 import ClassDetails from "@/components/booking/class-summary/ClassDetails";

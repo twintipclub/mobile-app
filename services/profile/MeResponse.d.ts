@@ -57,7 +57,7 @@ interface Attributes {
   city: null;
   address: null;
   statistics: Statistics;
-  roles: any[];
+  roles: UserRole[];
 }
 
 interface Statistics {

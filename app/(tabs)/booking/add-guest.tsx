@@ -94,7 +94,7 @@ export default function CreateAccount() {
                       />
                     }
                     type="phone"
-                    inputMode="numeric"
+                    inputMode="tel"
                   />
                   <InputField<FormValues>
                     label="Email Address"

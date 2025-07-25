@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { getAvatarImage } from "@/lib/getAvatarImage";
 import { TeacherStatsProps } from "@/lib/mappers/teacher/mapTeacherProfileResponseToTeacherProfile";
+import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import QRSheet from "@/components/child/QRSheet";
+import ShareLoginLink from "@/components/child/ShareLoginLink";
 import Error from "@/components/ui/Error";
 import Loading from "@/components/ui/Loading";
 import NoData from "@/components/ui/NoData";
@@ -13,6 +16,7 @@ import { getMe } from "@/services/profile/getMe";
 import { getProfile } from "@/services/profile/getProfile";
 import { getTeacherProfile } from "@/services/teacher/getTeacherProfile";
 import { useApiQuery } from "@/hooks/useApiQuery";
+import { useChildLogin } from "@/hooks/useChildLogin";
 import { useUser } from "@/store/user-context";
 
 const User = () => {
@@ -29,6 +33,16 @@ const User = () => {
     isTeacherBoolean ? ["teacher", id] : ["user", id],
     isTeacherBoolean ? getTeacherProfile.bind(null, { id }) : getMe,
   );
+  console.log("user profile", data);
+
+  const { loginUrl, shareAccountLink, qrToken } = useChildLogin(
+    id,
+    data?.firstName,
+  );
+  const qrCodeRef = useRef<BottomSheetModalMethods>(null);
+  const handleScanToShare = () => {
+    qrCodeRef.current?.present();
+  };
 
   if (isLoading) {
     return <Loading />;
@@ -43,7 +57,6 @@ const User = () => {
   }
 
   console.log("id from index and isTeacher ", id, isTeacherBoolean);
-
 
   return (
     <ScrollView>
@@ -62,6 +75,21 @@ const User = () => {
           userData={isCurrentUser ? user : data}
           childId={Number(id)}
         />
+        {/* {user?.role === "user" && data.role === "athlete" && ( */}
+        <View>
+          <ShareLoginLink
+            qrToken={qrToken}
+            handleScanToShare={handleScanToShare}
+            shareAccountLink={shareAccountLink}
+          />
+
+          <QRSheet
+            link={loginUrl}
+            ref={qrCodeRef}
+            firstName={data?.firstName || ""}
+          />
+        </View>
+        {/* )} */}
       </View>
     </ScrollView>
   );

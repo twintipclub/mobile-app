@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import {
   Pressable,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { getAvatarImage } from "@/lib/getAvatarImage";
+import { getTimingFromTimeRange } from "@/lib/getTimingFromTimeRange";
 import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import Toast from "react-native-root-toast";
@@ -21,6 +22,7 @@ import Loading from "@/components/ui/Loading";
 import WhoIsAttending from "./WhoIsAttending";
 import { addSlotToBooking } from "@/services/booking/addSlotToBooking";
 import { deleteScheduledSlot } from "@/services/booking/deleteScheduledSlot";
+import { getSessionById } from "@/services/booking/getSessionById";
 import { getChildren } from "@/services/child/getChildren";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useApiQuery } from "@/hooks/useApiQuery";
@@ -88,7 +90,16 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     isBooked,
   } = booking;
 
-  console.log("booking.id", booking.id, getSelectedMeetupPoint(booking.id));
+  const { modifyScheduleId, modifySlotId } = useLocalSearchParams<{
+    modifyScheduleId: string;
+    modifySlotId: string;
+  }>();
+  const { data: modifyBooking } = useApiQuery(
+    ["get-session-by-id", modifyScheduleId],
+    getSessionById(modifyScheduleId),
+  );
+  const sessionWillModify =
+    isModifying && modifySlotId === booking.id.toString();
   // Timing options:
   const timingOptions = [
     { label: "Full Day", price: price },
@@ -106,24 +117,42 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   const isPaid = Boolean(isBooked);
   const [schaduleID, setSchaduleID] = useState<number>();
 
+  const existingTiming = getTimingFromTimeRange(
+    modifyBooking?.startTime ?? "",
+    modifyBooking?.endTime ?? "",
+  );
   const [pendingTiming, setPendingTiming] = useState<{
     timing: "Full Day" | "Morning" | "Afternoon";
     price: number;
-  } | null>(selectedTiming ? { timing: selectedTiming, price: price } : null);
-  console.log("getSelectedMeetupPoint", getSelectedMeetupPoint(booking.id));
+  } | null>(
+    existingTiming && sessionWillModify
+      ? existingTiming
+      : selectedTiming
+        ? { timing: selectedTiming, price: price }
+        : null,
+  );
+  
   // Which meetup point is selected in local state:
   const [meetupPointId, setMeetupPointId] = useState<string>(
-    getSelectedMeetupPoint(booking.id) || "",
+    modifyBooking?.locationId
+      ? modifyBooking?.locationId.toString()
+      : getSelectedMeetupPoint(booking.id) || "",
   );
-  // console.log("scheduleschedulescheduleschedulescheduleschedule", schedule);
 
   // If we are editing an existing (paid) session, prefill:
   useEffect(() => {
-    if (isModifying) {
+    if (isModifying && modifySlotId === booking.id.toString()) {
       const paidSession = paidSessions.find(
         (session) => session.bookingId === booking.id,
       );
       if (!paidSession) return;
+
+      const existingTiming = getTimingFromTimeRange(
+        modifyBooking?.startTime ?? "",
+        modifyBooking?.endTime ?? "",
+      );
+
+      console.log("existingTiming", existingTiming);
 
       // Restore timing + price + children in context:
       onSelectTiming(
@@ -159,7 +188,12 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   });
 
   // Who is currently selected (from context):
-  const selectedChildren = getSelectedChildren(booking.id);
+  const selectedChildren =
+    isModifying &&
+    modifySlotId === booking.id.toString() &&
+    modifyBooking?.students
+      ? modifyBooking?.students
+      : getSelectedChildren(booking.id);
 
   // -------------------
   const lastSessionKey = useRef<string | null>(null);
@@ -200,7 +234,17 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   }, [pendingTiming, selectedChildren.length, meetupPointId, booking.id]);
 
   useEffect(() => {
-    if (selectedTiming && selectedChildren.length > 0 && meetupPointId) {
+    if (isModifying && sessionWillModify) {
+      console.log("modified");
+      console.log("meetupPointId", meetupPointId);
+      console.log("selectedTiming", selectedTiming);
+      console.log("selectedChildren", selectedChildren);
+    } else if (
+      selectedTiming &&
+      selectedChildren.length > 0 &&
+      meetupPointId &&
+      isModifying === false
+    ) {
       mutate(
         {
           slotId: id,
@@ -308,7 +352,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     : false;
 
   const getBadgeText = () => {
-    if (isModifying) return "Current";
+    if (isModifying && modifySlotId === booking.id.toString()) return "Current";
     if (isPaid) return "Booked";
     if (isOverlapping) return "Overlap";
     // Show “Added” only if context has timing + meetupPoint + ≥1 child
@@ -326,7 +370,6 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
     // If the user presses the same time again → we cancel the selection and clear the meeting point
     if (pendingTiming?.timing === option) {
       deleteScheduleSlot(schaduleID ?? "");
-      // console.log("schedule.id from delete", schedule.id);
       setPendingTiming(null);
       setMeetupPointId("");
       addMeetupPointToSession(booking.id, "");
@@ -369,7 +412,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
                 selectedChildren.length > 0
               ? "bg-[#a5d4ef]"
               : "bg-white"
-      } ${isModifying && isPaid ? "border-black" : "border-transparent"}`}
+      } ${isModifying && isPaid && modifySlotId === booking.id.toString() ? "border-black" : "border-transparent"}`}
     >
       {/* Badge / Favorite */}
       {isSelected || isOverlapping || isPaid ? (
@@ -473,7 +516,7 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
         </View>
       </View>
 
-      {(!isPaid || isModifying) && (
+      {(!isPaid || (isModifying && modifySlotId === booking.id.toString())) && (
         <>
           {/* Divider */}
           <View className="my-6 h-[1px] bg-gray-200" />
