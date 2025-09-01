@@ -5,10 +5,16 @@ import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/typ
 import PaymentMethod from "@/components/booking/checkout/Modals/PaymentMethod/PaymentMethod";
 
 interface SummaryFooterProps {
-  total?: number; // Total amount to display on the button
+  total?: number;
+  bookingId?: number;
+  instructorNote?: string; // Total amount to display on the button
 }
 
-const SummaryFooter: React.FC<SummaryFooterProps> = ({ total = 300 }) => {
+const SummaryFooter: React.FC<SummaryFooterProps> = ({
+  total = 300,
+  bookingId,
+  instructorNote,
+}) => {
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
 
   // Function to handle sheet change events
@@ -54,6 +60,8 @@ const SummaryFooter: React.FC<SummaryFooterProps> = ({ total = 300 }) => {
         BottomSheetModalRef={BottomSheetModalRef}
         handleSheetChanges={handleSheetChanges}
         handleClose={closeActionSheet}
+        bookingId={bookingId}
+        instructorNote={instructorNote}
       />
     </View>
   );

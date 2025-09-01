@@ -73,7 +73,7 @@ export interface loginWithQRCodeResponse {
           roles: any[]; // Replace 'any' with a more specific role type if available
         };
         relationships: {
-          avatar: any | null; // Replace 'any' with an avatar type if available
+          avatar: Avatar | null; // Replace 'any' with an avatar type if available
         };
       };
       token: {

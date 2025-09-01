@@ -20,6 +20,7 @@ export interface Booking {
   locationsId?: string[] | number[];
   coachId?: string | number;
   schedule: null | string | any;
+  isBooked: boolean;
 }
 
 export interface BookedSession {

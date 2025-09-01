@@ -8,11 +8,13 @@ interface NoDataProps {
   containerClassName?: string;
   textClassName?: string;
   goBackClassName?: string;
+  hrefBackText?: string;
 }
 
 export default function NoData({
   text = "No Data Found",
   goBackText = "Go Back",
+  hrefBackText = "..",
   containerClassName,
   textClassName,
   goBackClassName,
@@ -30,7 +32,10 @@ export default function NoData({
         {text}
       </Text>
       {!!goBackText && (
-        <Link href=".." className={cn("text-xl underline", goBackClassName)}>
+        <Link
+          href={hrefBackText as any}
+          className={cn("text-xl underline", goBackClassName)}
+        >
           {goBackText}
         </Link>
       )}

@@ -1,11 +1,20 @@
+import { loginWithQRCodeResponse } from "@/services/profile/ProfileResponse";
+
+// role: "user",
+// token: JSON.parse(data.data.relationships.token.attributes.token),
+// id: data.data.relationships.profile.id,
+// firstName: data.data.relationships.profile.attributes.firstname,
+// lastName: data.data.relationships.profile.attributes.firstname,
+// avatar: data.data.relationships.profile.relationships.avatar,
 export const mapProfileResponseToUserProfile = (
-  profileResponse: MeResponse,
-): Partial<User> => {
+  profileResponse: loginWithQRCodeResponse,
+) => {
   try {
     const mappedData = {
       phone: profileResponse.data.attributes.phoneNumber,
       email: profileResponse.data.attributes.email,
       id: profileResponse.data.id,
+      // role: profileResponse.data.relationships.profile.attributes.roles[0],
       role: "user",
       firstName: profileResponse.data.attributes.firstname || "",
       lastName: profileResponse.data.attributes.lastname || "",

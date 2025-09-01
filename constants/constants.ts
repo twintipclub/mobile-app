@@ -14,3 +14,5 @@ export const colors = {
     500: "#00CD00",
   },
 };
+
+export const lebanonPhoneCode = "+961";

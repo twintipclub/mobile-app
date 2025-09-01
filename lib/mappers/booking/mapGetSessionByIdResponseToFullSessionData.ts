@@ -16,9 +16,11 @@ export const mapGetSessionByIdResponseToFullSessionData = (
 
     return {
       id,
+      slotId:slot.id,
       date: slot?.attributes?.date,
       startTime: slot?.attributes?.startTime,
       endTime: slot?.attributes?.endTime,
+      locationId: location?.id,
       location: location?.attributes?.name,
       numberOfStudents: athletes?.length || 0,
       note: booking?.attributes?.notes,

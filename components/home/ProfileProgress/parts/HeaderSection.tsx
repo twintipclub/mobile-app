@@ -30,7 +30,16 @@ const HeaderSection: React.FC<{
   };
   return (
     <View className="mb-2 flex flex-row items-center justify-start gap-2">
-      <Avatar source={profileImage} size={50} />
+      {user?.avatar ? (
+        user?.avatar.attributes.avatar &&
+        user?.avatar.attributes.avatar !== "" ? (
+          <Avatar uri={user?.avatar.attributes.avatar} size={50} />
+        ) : (
+          <Avatar source={profileImage} size={50} />
+        )
+      ) : (
+        <Avatar source={profileImage} size={50} />
+      )}
       <View className="flex-row items-center gap-4">
         <Text
           className="mr-1 text-3xl font-roboto-700 font-bold"

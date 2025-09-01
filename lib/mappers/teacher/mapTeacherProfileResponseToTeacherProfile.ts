@@ -47,7 +47,7 @@ export const mapTeacherProfileResponseToTeacherProfile = (
             .position || "-",
         classGiven: teacherProfileResponse.data.attributes.sessionsGiven || 0,
       },
-      avatar: "",
+      avatar: teacherProfileResponse.data.relationships.avatar.attributes.avatar || "",
       certifications: fullCertificates,
     };
     return mappedData;

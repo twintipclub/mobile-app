@@ -8,7 +8,6 @@ export const updateSkill = async ({
   skillId: string;
   newProgressPercentage: string;
 }) => {
-  // Call the API to verify the OTP
   const response = await api<GetLevelsSkillsResponse>(
     `/level-skills/${skillId}`,
     {

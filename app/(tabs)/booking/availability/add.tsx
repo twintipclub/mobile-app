@@ -1,9 +1,11 @@
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import isoWeek from "dayjs/plugin/isoWeek";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import DateSection from "@/components/booking/availability/add/DateSection";
 import DaysSection from "@/components/booking/availability/add/DaysSection";
 import { FormValues } from "@/components/booking/availability/add/FormTypes";
@@ -11,10 +13,26 @@ import TimingsSection from "@/components/booking/availability/add/TimingsSection
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
 import Button from "@/components/ui/Button";
+import Error from "@/components/ui/Error";
+import Loading from "@/components/ui/Loading";
 import { addAvailabilities } from "@/services/teacher/addAvailabilities";
+import {
+  getAvailabilities,
+  getAvailabilitiesResponse,
+} from "@/services/teacher/getAvailabilities";
 import { useApiMutation } from "@/hooks/useApiMutation";
+import { useApiQuery } from "@/hooks/useApiQuery";
 import { useUser } from "@/store/user-context";
-import Toast from "react-native-root-toast";
+
+type AvailabilityItem = {
+  id: number;
+  type: "availability";
+  attributes: {
+    date: string;
+    startTime: string;
+    endTime: string;
+  };
+};
 
 dayjs.extend(isoWeek);
 dayjs.extend(isSameOrBefore);
@@ -46,6 +64,25 @@ export default function Add() {
     mutationKey: ["add-availability"],
     mutationFn: addAvailabilities,
   });
+  const queryClient = useQueryClient();
+  //FIXME: Update initial values to use empty arrays for dates and days
+  const { data, isError, isLoading } = useApiQuery(
+    ["availabilities", String(user?.id ?? 1)],
+    () => getAvailabilities({ id: user?.id as number }),
+  );
+
+  if (isLoading) return <Loading />;
+  if (isError) {
+    Toast.show("Failed to load availabilities", {
+      duration: Toast.durations.LONG,
+      position: Toast.positions.BOTTOM,
+      backgroundColor: "red",
+      textColor: "white",
+    });
+    return <Error />;
+  }
+
+  console.log("data of availabilitir ", data);
 
   const handleSubmit = (values: FormValues) => {
     // Generate list of dates
@@ -112,7 +149,10 @@ export default function Add() {
             textColor: "white",
           });
           console.log("Data", data);
-          // router.back();
+          queryClient.invalidateQueries({
+            queryKey: ["availabilities"],
+          });
+          router.back();
         },
         onError: (error) => {
           Toast.show("Something went wrong, please try again later", {
@@ -137,18 +177,29 @@ export default function Add() {
         <TitleHeader title="Manage Schedule" className="mb-9" />
 
         <Formik
+          // initialValues={
+          //   {
+          //     fromDate: dayjs().add(1, "day").startOf("day"),
+          //     toDate: dayjs().add(15, "day").startOf("day"),
+          //     dates: [
+          //       dayjs(),
+          //       dayjs().add(1, "day"),
+          //       dayjs().add(3, "day"),
+          //       dayjs().add(5, "day"),
+          //     ],
+          //     isRange: false,
+          //     days: ["saturday", "sunday"],
+          //     timings: "full-day",
+          //   } as FormValues
+          // }
+          enableReinitialize
           initialValues={
             {
               fromDate: dayjs().add(1, "day").startOf("day"),
               toDate: dayjs().add(15, "day").startOf("day"),
-              dates: [
-                dayjs(),
-                dayjs().add(1, "day"),
-                dayjs().add(3, "day"),
-                dayjs().add(5, "day"),
-              ],
+              dates: data?.data.map((item) => dayjs(item.attributes.date)),
               isRange: false,
-              days: ["saturday", "sunday"],
+              days: [],
               timings: "full-day",
             } as FormValues
           }

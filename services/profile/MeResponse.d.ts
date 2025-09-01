@@ -10,7 +10,7 @@ interface Data {
 }
 
 interface Relationships {
-  avatar: null;
+  avatar: Avatar;
   user: User;
 }
 
@@ -57,7 +57,7 @@ interface Attributes {
   city: null;
   address: null;
   statistics: Statistics;
-  roles: any[];
+  roles: UserRole[];
 }
 
 interface Statistics {

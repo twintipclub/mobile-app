@@ -2,6 +2,7 @@ import React, { RefObject } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
+import { useQueryClient } from "@tanstack/react-query";
 import Toast from "react-native-root-toast";
 import SheetHeader from "@/components/booking/checkout/Modals/PaymentMethod/SheetHeader";
 import ActionSheet from "@/components/common/BottomSheet/ActionSheet";
@@ -10,6 +11,8 @@ import Divider from "@/components/common/Divider";
 import LinkItem from "@/components/home/LinkItem";
 import { checkoutBooking } from "@/services/booking/checkoutBooking";
 import { getActiveBookingCart } from "@/services/booking/getActiveBookingCart";
+import { UpdateBookingNote } from "@/services/booking/updateBookingNote";
+import { updateBookingsNote } from "@/services/booking/updateBookingsNote";
 import { updatePaymentMethode } from "@/services/booking/updatePaymentMethode";
 import { useApiMutation } from "@/hooks/useApiMutation";
 import { useBooking } from "@/store/booking-context";
@@ -20,16 +23,21 @@ interface PaymentMethodSheetProps {
   BottomSheetModalRef: RefObject<BottomSheetModalMethods>;
   handleSheetChanges: (index: number) => void;
   handleClose: () => void;
+  bookingId?: number;
+  instructorNote?: string;
 }
 
 const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   BottomSheetModalRef,
   handleSheetChanges,
   handleClose,
+  bookingId,
+  instructorNote,
 }) => {
   const { markSessionsAsPaid } = useBooking();
   const { creditCard } = useUser();
   const { clearSessions } = useBooking();
+  const queryClient = useQueryClient();
 
   const { mutate } = useApiMutation({
     mutationKey: ["active-session"],
@@ -44,6 +52,11 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
   const checkoutMutate = useApiMutation({
     mutationKey: ["booking-checkout"],
     mutationFn: checkoutBooking,
+  });
+
+  const noteMutate = useApiMutation({
+    mutationKey: ["update-booking-note"],
+    mutationFn: UpdateBookingNote,
   });
 
   const handleNewPayment = () => {
@@ -83,6 +96,13 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
                 );
               },
               onSuccess: () => {
+                noteMutate.mutate(
+                  { notes: instructorNote ?? "" },
+                  {
+                    onSuccess: () => {},
+                    onError: () => {},
+                  },
+                );
                 checkoutMutate.mutate(
                   { id: data.data.id },
                   {
@@ -103,6 +123,9 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
                       console.log("Session ID:", sessionId);
                       console.log("data.data.sessionId:", sessionId);
                       clearSessions();
+                      queryClient.invalidateQueries({
+                        queryKey: ["bookable-slots"],
+                      });
                       router.push({
                         pathname: "/PaymentWebView",
                         params: { sessionId },
@@ -123,7 +146,14 @@ const PaymentMethod: React.FC<PaymentMethodSheetProps> = ({
       try {
         markSessionsAsPaid();
         handleClose();
-        router.replace("/(tabs)/booking/successful");
+        // router.replace("/(tabs)/booking/successful");
+        router.replace({
+          pathname: "/(tabs)/booking/successful",
+          params: {
+            message: "Modification Successful",
+            closePath: "/booking",
+          },
+        });
         resolve();
       } catch (error) {
         reject(error);

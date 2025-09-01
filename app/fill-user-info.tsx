@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Checkbox } from "react-native-paper";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 import { Formik } from "formik";
 import Toast from "react-native-root-toast";
 import Address from "@/components/auth/FillUserInfo/Address";
@@ -55,7 +56,7 @@ export default function FillUserInfo() {
   });
   const { patchUser, user } = useUser();
 
-  if (user?.role === "athlete") return null;
+  if (user?.roles.includes("athlete")) return null;
 
   const handleSubmit = (values: FormValues) => {
     mutate(
@@ -64,8 +65,8 @@ export default function FillUserInfo() {
           firstname: values.firstName,
           lastname: values.lastName,
           email: values.email,
-          phone: values.phone,
-          nationality: values.nationality || "",
+          phone: preparePhoneNumber(values.phone),
+          nationality: values.nationality || "lebanon",
           district: values.homeDistrict || "",
           city: values.homeCity || "",
           address: values.homeAddress || "",
@@ -77,6 +78,13 @@ export default function FillUserInfo() {
           router.push({
             pathname: userId ? "/user/[id]" : "/profile-created",
             params: { id: userId },
+          });
+          // router.back();
+          Toast.show("profile updated successfully", {
+            duration: Toast.durations.LONG,
+            position: Toast.positions.BOTTOM,
+            backgroundColor: "green",
+            textColor: "white",
           });
         },
         onError: (error) => {
@@ -102,8 +110,9 @@ export default function FillUserInfo() {
         <Formik
           initialValues={getInitialValues(user, email, phone)}
           onSubmit={handleSubmit}
-          validationSchema={user && getValidationSchema(user?.role)}
-          validateOnMount
+          validationSchema={user && getValidationSchema(user?.roles)}
+          validateOnChange={true}
+          validateOnBlur={true}
         >
           {({ handleSubmit, setFieldValue, isValid, values }) => (
             <View className="gap-8">
@@ -112,8 +121,8 @@ export default function FillUserInfo() {
                 validateEmailOnMount={!!email || !!userId}
                 validatePhoneOnMount={!!phone || !!userId}
               />
-              {user?.role === "user" && <Address />}
-              {user?.role === "coach" && (
+              {user?.roles.includes("user") && <Address />}
+              {user?.roles.includes("coach") && (
                 <>
                   <EmergencyContact />
                   <HomeAddress />
@@ -125,7 +134,7 @@ export default function FillUserInfo() {
               <View className="gap-4">
                 <View className="-mx-4 h-px w-[calc(100%+32px)] bg-[#C4C4C4]" />
                 <View className="gap-2">
-                  {user?.role === "coach" && (
+                  {user?.roles.includes("coach") && (
                     <View className="flex-row justify-between items-center p-4">
                       <Text className="text-sm font-roboto-500 tracking-wide leading-[16.4px] font-medium">
                         Agree to{" "}
@@ -178,7 +187,7 @@ const getInitialValues = (
   homeDistrict: user?.homeDistrict || "",
   homeCity: user?.homeCity || "",
   homeAddress: user?.homeAddress || "",
-  ...(user?.role === "coach"
+  ...(user?.roles.includes("coach")
     ? {
         gender: user?.gender || "",
         spokenLangs: user?.spokenLangs || "",
@@ -198,7 +207,9 @@ const getInitialValues = (
         bankAccountNumber: user?.bankAccountNumber || "",
       }
     : {}),
-  ...(user?.role === "user" ? { nationality: user?.nationality || "" } : {}),
+  ...(user?.roles.includes("user")
+    ? { nationality: user?.nationality || "" }
+    : {}),
   termsAgreement: true,
   isValidationTriggered: false,
 });

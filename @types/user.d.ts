@@ -3,6 +3,7 @@ type UserRole = "user" | "athlete" | "coach";
 
 interface CommonUserFields {
   id: number;
+  roles: UserRole[];
   email: string;
   phone: string;
   token: string;
@@ -48,8 +49,9 @@ interface TeacherUser extends CommonUserFields {
 }
 
 interface ChildUser {
-  role: "athlete";
   id: number;
+  role: "athlete";
+  roles: UserRole[];
   token?: string;
   firstName: string;
   lastName: string;

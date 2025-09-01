@@ -12,7 +12,8 @@ export const mapVerifyOTPResponseToUserProfile = (
       email:
         verifyOTPResponse.data.relationships.profile.attributes.email || "",
       id: verifyOTPResponse.data.relationships.profile.id,
-      role: "user",
+      role: verifyOTPResponse.data.type,
+      roles: verifyOTPResponse.data.relationships.profile.attributes.roles,
       firstName:
         verifyOTPResponse.data.relationships.profile.attributes.firstname || "",
       lastName:
@@ -27,12 +28,14 @@ export const mapVerifyOTPResponseToUserProfile = (
       homeAddress:
         verifyOTPResponse.data.relationships.profile.attributes.address || "",
       avatar: {
-        original:
-          verifyOTPResponse.data.relationships.profile.relationships.avatar
-            ?.attributes.avatar || "",
-        thumbnail:
-          verifyOTPResponse.data.relationships.profile.relationships.avatar
-            ?.attributes.thumb || "",
+        attributes: {
+          avatar:
+            verifyOTPResponse.data.relationships.profile.relationships.avatar
+              ?.attributes.avatar || "",
+          thumbnail:
+            verifyOTPResponse.data.relationships.profile.relationships.avatar
+              ?.attributes.thumb || "",
+        },
       },
       statistics: {
         currentLevel:
@@ -54,7 +57,7 @@ export const mapVerifyOTPResponseToUserProfile = (
       phone: "",
       email: "",
       id: undefined,
-      role: undefined,
+      roles: [],
       firstName: "",
       lastName: "",
       nationality: "",

@@ -40,13 +40,14 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking }) => {
   return (
     <Pressable onPress={handleShowClassSummary}>
       <View className={`relative mb-4 rounded-3xl p-4 bg-white`}>
-        <View
+        <Pressable
+          onPress={handleShowClassSummary}
           className={`absolute right-4 top-4 rounded-full px-4 py-2 bg-[#a5d4ef]`}
         >
           <Text className={`font-medium font-roboto-500 text-black`}>
             Booked
           </Text>
-        </View>
+        </Pressable>
 
         {/* Title and Timing */}
         <View className="space-y-1">

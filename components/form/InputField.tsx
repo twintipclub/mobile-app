@@ -26,6 +26,8 @@ interface Props<FormValues> {
   validateOnMount?: boolean;
   readOnly?: boolean;
   onPress?: () => void;
+  formatValue?: (value: unknown) => string;
+  onChangeText?: (text: string) => void;
 }
 
 export default function InputField<FormValues>({
@@ -42,6 +44,8 @@ export default function InputField<FormValues>({
   validateOnMount = false,
   readOnly,
   onPress,
+  formatValue,
+  onChangeText,
 }: Props<FormValues>) {
   const inputRef = useRef<TextInput>(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -65,7 +69,7 @@ export default function InputField<FormValues>({
   };
 
   const handleInputChange = (value: string) => {
-    if (type === "text") return handleChange(name)(value);
+    if (type === "text" || type === "phone") return handleChange(name)(value);
 
     if (
       !isNaN(Number(value)) &&
@@ -116,8 +120,11 @@ export default function InputField<FormValues>({
       >
         <TextInput
           ref={inputRef}
-          value={`${values[name as keyof FormValues]}`}
-          onChangeText={handleInputChange}
+          value={`${formatValue ? formatValue(values[name as keyof FormValues]) : values[name as keyof FormValues]}`}
+          onChangeText={(text) => {
+            handleInputChange(text);
+            onChangeText?.(text); // ✅ تنفيذ البروب الإضافي لو موجود
+          }}
           className={cn(
             "h-16 border-2 border-none border-transparent bg-transparent text-base font-roboto-500 w-full font-medium text-black outline-none max-w-60",
             type === "phone" ? "max-w-32" : "",

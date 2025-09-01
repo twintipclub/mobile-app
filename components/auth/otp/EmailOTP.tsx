@@ -17,12 +17,14 @@ interface EmailOTPProps {
     email: string;
   }) => Promise<Partial<User>>;
   isAuth?: boolean;
+  sendNewOtpMutationFn: (email: string) => Promise<any>;
 }
 
 export default function EmailOTP({
   isAuth,
   mutationKey,
   mutationFn,
+  sendNewOtpMutationFn,
 }: EmailOTPProps) {
   const { email, successPath } = useLocalSearchParams<{
     email: string;
@@ -31,11 +33,15 @@ export default function EmailOTP({
   const [showProceedButton, setShowProceedButton] = useState(false);
   const [isValid, setIsValid] = useState(false);
   const [isInValid, setIsInValid] = useState(false);
+  const { patchUser, user } = useUser();
   const { mutate } = useApiMutation({
     mutationKey,
     mutationFn,
   });
-  const { patchUser, user } = useUser();
+  const { mutate: sendNewOtpMutate } = useApiMutation({
+    mutationKey: ["send-new-otp"],
+    mutationFn: sendNewOtpMutationFn,
+  });
 
   const validateOtp = useCallback(
     (otp: string) => {
@@ -64,7 +70,9 @@ export default function EmailOTP({
     [mutate, patchUser, email],
   );
 
-  const handleSendNewOtp = useCallback(() => {}, []);
+  const handleSendNewOtp = useCallback(() => {
+    sendNewOtpMutate(email);
+  }, [sendNewOtpMutate, email]);
 
   const handleProceed = () => {
     if (isAuth && user?.firstName) router.replace("/home");

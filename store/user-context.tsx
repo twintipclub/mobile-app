@@ -35,15 +35,15 @@ const UserContext = createContext<UserContextProps | null>(null);
 
 // Add these type guard functions at the top level
 function isParentUser(user: User): user is ParentUser {
-  return user.role === "user";
+  return user.roles.includes("user");
 }
 
 function isTeacherUser(user: User): user is TeacherUser {
-  return user.role === "coach";
+  return user.roles.includes("coach");
 }
 
 function isChildUser(user: User): user is ChildUser {
-  return user.role === "athlete";
+  return user.roles.includes("athlete");
 }
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
@@ -74,6 +74,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
         if (storedToken && storedId) {
           router.replace("/splash-screen");
+          console.log("Stored token:", storedToken, "Stored id:", storedId);
           mutate(
             {},
             {
@@ -84,9 +85,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                   token: JSON.parse(storedToken),
                   firstName: data.firstName,
                   lastName: data.lastName,
-                  email: data.email,
-                  phone: data.phone,
-                  role: data.role as UserRole,
+                  email: data.email || "",
+                  phone: data.phone || "",
+                  roles: data.roles as UserRole[],
                   avatar: data.avatar,
                   nationality: data.nationality,
                   homeDistrict: data.homeDistrict,

@@ -12,9 +12,10 @@ import {
 
 interface Props {
   user: Partial<User>;
+  childId?: number | string;
 }
 
-export default function NormalUserInfo({ user }: Props) {
+export default function NormalUserInfo({ user, childId }: Props) {
   const handleGoToLevelProgress = () => {
     router.push({
       pathname: "/user/[id]/skills",
@@ -25,7 +26,7 @@ export default function NormalUserInfo({ user }: Props) {
   const handleGoToVideoGallery = () => {
     router.push({
       pathname: "/user/[id]/gallery",
-      params: { id: user?.id },
+      params: { id: (childId ?? user?.id ?? "").toString() },
     });
   };
 

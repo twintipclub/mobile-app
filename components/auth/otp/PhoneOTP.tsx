@@ -5,6 +5,7 @@ import {
   router,
   useLocalSearchParams,
 } from "expo-router";
+import { preparePhoneNumber } from "@/lib/preparePhoneNumber";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OTP from "@/components/auth/otp/ui";
 import { useApiMutation } from "@/hooks/useApiMutation";
@@ -17,12 +18,14 @@ interface phoneOTPProps {
     phone: string;
   }) => Promise<Partial<User>>;
   isAuth?: boolean;
+  sendNewOtpMutationFn: (phone: string) => Promise<any>;
 }
 
 export default function PhoneOTP({
   mutationKey,
   mutationFn,
   isAuth,
+  sendNewOtpMutationFn,
 }: phoneOTPProps) {
   const { phone, successPath } = useLocalSearchParams<{
     phone: string;
@@ -35,12 +38,16 @@ export default function PhoneOTP({
     mutationKey,
     mutationFn,
   });
+  const { mutate: sendNewOtpMutate } = useApiMutation({
+    mutationKey: ["send-new-otp"],
+    mutationFn: sendNewOtpMutationFn,
+  });
   const { patchUser, user } = useUser();
 
   const validateOtp = useCallback(
     (otp: string) => {
       mutate(
-        { otp, phone },
+        { otp, phone: preparePhoneNumber(phone) },
         {
           onSuccess: async (data) => {
             console.log(data);
@@ -51,6 +58,7 @@ export default function PhoneOTP({
               );
               await AsyncStorage.setItem("token", JSON.stringify(data.token));
             }
+            console.log("data", data);
             patchUser(data);
             setShowProceedButton(true);
             setIsValid(true);
@@ -64,7 +72,9 @@ export default function PhoneOTP({
     [mutate, patchUser, phone],
   );
 
-  const handleSendNewOtp = useCallback(() => {}, []);
+  const handleSendNewOtp = useCallback(() => {
+    sendNewOtpMutate(phone);
+  }, [sendNewOtpMutate, phone]);
 
   const handleProceed = () => {
     if (isAuth && user?.firstName) router.replace("/home");

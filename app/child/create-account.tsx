@@ -51,7 +51,10 @@ export default function CreateAccount() {
 
   if (user?.role !== "user") return null;
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = (
+    values: FormValues,
+    { setSubmitting }: { setSubmitting: (val: boolean) => void }
+  ) => {
     mutate(
       {
         child: {
@@ -64,7 +67,6 @@ export default function CreateAccount() {
       },
       {
         onSuccess: (data) => {
-          console.log(data);
           router.push({
             pathname: "/child/assessment/[id]",
             params: {
@@ -84,6 +86,9 @@ export default function CreateAccount() {
             },
           );
           console.log(error);
+        },
+        onSettled: () => {
+          setSubmitting(false); // لازم تفك الإرسال بعد انتهاء العملية
         },
       },
     );
@@ -112,7 +117,13 @@ export default function CreateAccount() {
           validationSchema={validationSchema}
           isInitialValid={false}
         >
-          {({ handleSubmit, setFieldValue, values, isValid }) => (
+          {({
+            handleSubmit,
+            setFieldValue,
+            values,
+            isValid,
+            isSubmitting,
+          }) => (
             <View className="grow justify-between">
               <View className="gap-8">
                 <PersonalInfo />
@@ -129,7 +140,7 @@ export default function CreateAccount() {
                       handleSubmit();
                       setFieldValue("isValidationTriggered", true);
                     }}
-                    disabled={!isValid}
+                    disabled={!isValid || isSubmitting}
                   >
                     Proceed
                   </Button>

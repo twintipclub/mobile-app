@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { router } from "expo-router";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { BottomSheetModalMethods } from "@gorhom/bottom-sheet/lib/typescript/types";
 import { useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import * as DocumentPicker from "expo-document-picker";
 import { Formik } from "formik";
+import Toast from "react-native-root-toast";
 import * as Yup from "yup";
+import DateCalenderActionSheet from "@/components/common/DateCalenderActionSheet";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import TitleHeader from "@/components/common/TitleHeader";
 import InputField from "@/components/form/InputField";
@@ -15,13 +19,11 @@ import { useApiMutation } from "@/hooks/useApiMutation";
 import { useUser } from "@/store/user-context";
 import { UploadIcon } from "@/constants/icons";
 
-import Toast from "react-native-root-toast";
-
 interface FormValues {
   certificate: DocumentPicker.DocumentPickerAsset | null;
   certificateName: string;
   certificateIssuer: string;
-  certificateIssueDate: string;
+  certificateIssueDate: dayjs.Dayjs;
   CertificateFileName: string;
 }
 
@@ -34,12 +36,9 @@ const validationSchema = Yup.object().shape({
     .trim()
     .min(3, "Too short")
     .required("Required"),
-  certificateIssueDate: Yup.string()
-    .required("Required")
-    .matches(
-      /^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2}-\d{4})$/,
-      "Date must be in the format yyyy-mm-dd",
-    ),
+  certificateIssueDate: Yup.date()
+    .required("Certificate issue date is required")
+    .typeError("Invalid date format"),
 });
 
 const handleFileUpload = async (setFieldValue: any) => {
@@ -50,6 +49,7 @@ const handleFileUpload = async (setFieldValue: any) => {
     if (!result.canceled && result.assets.length > 0) {
       setFieldValue("certificate", result.assets[0]);
       setFieldValue("CertificateFileName", result.assets[0].name);
+      // setFieldTouched("certificate", true);
     }
   } catch (error) {
     console.error("Error in choosing file:", error);
@@ -59,6 +59,7 @@ const handleFileUpload = async (setFieldValue: any) => {
 export default function Upload() {
   const [loading, setLoading] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false); // Keep for certificate file error
+  const calendarRef = useRef<BottomSheetModalMethods>(null);
   const { user } = useUser();
   const queryClient = useQueryClient();
   const { mutate } = useApiMutation({
@@ -69,7 +70,11 @@ export default function Upload() {
   const handleGoBack = () => {
     router.back();
   };
-  console.log(user?.id, "user id from upload certificate ");
+
+  const handleOpenCalendar = () => {
+    console.log("Opening calendar");
+    calendarRef.current?.present();
+  };
 
   const handleSubmit = async (values: FormValues) => {
     setHasSubmitted(true); // For certificate file error on submit
@@ -81,7 +86,7 @@ export default function Upload() {
         name: values.certificateName,
         issuer: values.certificateIssuer,
         token: user?.token ?? "",
-        issued_at: values.certificateIssueDate,
+        issued_at: values.certificateIssueDate.format("YYYY-MM-DD"),
       },
       {
         onSuccess: () => {
@@ -141,7 +146,7 @@ export default function Upload() {
                 certificate: null,
                 certificateName: "",
                 certificateIssuer: "",
-                certificateIssueDate: "",
+                certificateIssueDate: dayjs(),
                 CertificateFileName: "",
               }}
               onSubmit={handleSubmit}
@@ -152,7 +157,7 @@ export default function Upload() {
             >
               {({ handleSubmit, setFieldValue, errors, values, touched }) => (
                 <>
-                  {!values.certificate ? (
+                  {/* {!values.certificate ? (
                     <TouchableOpacity
                       onPress={() => handleFileUpload(setFieldValue)}
                       className={`border ${
@@ -181,6 +186,41 @@ export default function Upload() {
                         </Text>
                       </View>
                     </TouchableOpacity>
+                  )} */}
+
+                  {!values.certificate ? (
+                    <View>
+                      <TouchableOpacity
+                        onPress={() => handleFileUpload(setFieldValue)}
+                        className={`border ${
+                          (hasSubmitted || touched.certificate) &&
+                          errors.certificate
+                            ? "border-error-500"
+                            : "border-primary-500"
+                        } p-8 items-center justify-center transition-colors gap-2 rounded-xl`}
+                      >
+                        <UploadIcon width={48} height={48} />
+                        <Text className="text-center font-roboto-400 text-base leading-normal">
+                          Tap to upload certificate
+                        </Text>
+                      </TouchableOpacity>
+                      {(hasSubmitted || touched.certificate) &&
+                        errors.certificate && (
+                          <Text className="text-red-500 mt-2 ml-2">
+                            {errors.certificate}
+                          </Text>
+                        )}
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => handleFileUpload(setFieldValue)}
+                    >
+                      <View className="border m-0 border-primary-500 w-[340px] h-[140px] p-8 items-center justify-center transition-colors rounded-xl">
+                        <Text className="text-center text-[18px] font-roboto-400 text-base leading-normal font-bold">
+                          {values.CertificateFileName}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
                   )}
                   <View>
                     <Text className="text-lg font-bold font-roboto-700 leading-normal mb-4">
@@ -195,11 +235,11 @@ export default function Upload() {
                           : ""
                       }`}
                     />
-                    {touched.certificateName && errors.certificateName && (
+                    {/* {touched.certificateName && errors.certificateName && (
                       <Text className="text-red-500">
                         {errors.certificateName}
                       </Text>
-                    )}
+                    )} */}
 
                     <InputField<FormValues>
                       label="Certificate issuer"
@@ -210,14 +250,15 @@ export default function Upload() {
                           : ""
                       }`}
                     />
-                    {touched.certificateIssuer && errors.certificateIssuer && (
+                    {/* {touched.certificateIssuer && errors.certificateIssuer && (
                       <Text className="text-red-500">
                         {errors.certificateIssuer}
                       </Text>
-                    )}
+                    )} */}
 
                     <InputField<FormValues>
-                      label="Certificate issue date  yyyy-mm-dd"
+                      readOnly
+                      label="Certificate issue date"
                       name="certificateIssueDate"
                       className={`rounded-t-none ${
                         touched.certificateIssueDate &&
@@ -226,13 +267,33 @@ export default function Upload() {
                           : ""
                       }`}
                       labelClassName="w-80"
+                      onPress={handleOpenCalendar}
+                      formatValue={(value) =>
+                        value
+                          ? (value as dayjs.Dayjs).format("YYYY-MM-DD")
+                          : "Select date"
+                      }
                     />
-                    {touched.certificateIssueDate &&
+                    <DateCalenderActionSheet
+                      ref={calendarRef}
+                      title="Dates"
+                      pickerProps={{
+                        mode: "single",
+                        date: values.certificateIssueDate,
+                        onChange: ({ date }) => {
+                          console.log("date", date);
+                          if (!date) return;
+                          setFieldValue("certificateIssueDate", date);
+                        },
+                        maxDate: dayjs(),
+                      }}
+                    />
+                    {/* {touched.certificateIssueDate &&
                       errors.certificateIssueDate && (
                         <Text className="text-red-500">
                           {errors.certificateIssueDate}
                         </Text>
-                      )}
+                      )} */}
                   </View>
 
                   <View className="mt-8">

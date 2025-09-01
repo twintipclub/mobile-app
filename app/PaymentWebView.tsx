@@ -12,7 +12,7 @@ const PaymentWebView = () => {
     return null;
   }
 
-  const paymentUrl = `https://charming-lolly-9aeab4.netlify.app/?sessionId=${sessionId}`;
+  const paymentUrl = `https://genuine-otter-35d9cc.netlify.app/?sessionId=${sessionId}`;
 
   return (
     <View style={{ flex: 1 }}>
@@ -27,7 +27,12 @@ const PaymentWebView = () => {
           const status = event.nativeEvent.data;
           console.log("WebView message:", status);
           if (status === "completed") {
-            router.push({ pathname: "/(tabs)/booking/successful" });
+            router.push({
+              pathname: "/(tabs)/booking/successful",
+              params: {
+                closePath: "/class-summary",
+              },
+            });
           } else if (status === "error") {
             router.push({ pathname: "/(tabs)/booking/error-payment" });
           } else if (status === "cancelled") {

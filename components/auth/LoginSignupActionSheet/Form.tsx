@@ -116,7 +116,7 @@ export default function Form({ closeActionSheet }: Props) {
               name="phone"
               type="phone"
               label="Phone Number"
-              inputMode="numeric"
+              inputMode="tel"
             />
           )}
 

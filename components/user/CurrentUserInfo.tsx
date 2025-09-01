@@ -11,9 +11,10 @@ import {
 
 type CurrentUserInfoProps = {
   user: Partial<User>;
+  childId? : string | number;
 };
 
-export default function CurrentUserInfo({ user }: CurrentUserInfoProps) {
+export default function CurrentUserInfo({ user , childId }: CurrentUserInfoProps) {
   const handleGoToEditInfo = () => {
     router.push({
       pathname: "/fill-user-info",
@@ -29,9 +30,11 @@ export default function CurrentUserInfo({ user }: CurrentUserInfoProps) {
   };
 
   const handleGoToVideoGallery = () => {
+    // console.log("Go to video gallery clickedclickedclickedclickedclickedclickedclicked" , id);
+    
     router.push({
       pathname: "/user/[id]/gallery",
-      params: { id: user?.id },
+      params: { id: ((childId ?? user?.id) ?? '').toString() },
     });
   };
 

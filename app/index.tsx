@@ -16,6 +16,7 @@ import BookYourSessions from "@/assets/images/book-your-session.jpg";
 import Logo from "@/assets/images/logo.png";
 import StayOnTrack from "@/assets/images/stay-on-track.jpg";
 import TrackYourProgress from "@/assets/images/track-your-progress.jpg";
+import { getMe } from "@/services/profile/getMe";
 
 const width = Dimensions.get("window").width;
 const height = Dimensions.get("window").height;
@@ -24,11 +25,18 @@ export default function Index() {
   const ref = useRef<ICarouselInstance>(null);
   const [tab, setTab] = useState(0);
   const BottomSheetModalRef = useRef<BottomSheetModalMethods>(null);
+  const [childId, setChildId] = useState<string | number>(null);
   const { token } = useLocalSearchParams<{ token: string }>();
+  console.log("Token from params:", token);
   const { mutate, isPending } = useApiMutation({
     mutationFn: loginWithQRWithToken,
   });
   const { patchUser } = useUser();
+
+    const meMutate = useApiMutation({
+      mutationKey: ["get-me"],
+      mutationFn: getMe,
+    });
 
   useEffect(() => {
     if (token) {
@@ -36,23 +44,99 @@ export default function Index() {
         { token: token },
         {
           onSuccess: async (data) => {
-            if (data.token) {
-              const stringifiedUserToken = JSON.stringify(data.token);
-              await AsyncStorage.setItem("userToken", data.token);
-              await AsyncStorage.setItem("token", data.token);
+            // if (data.data.relationships.token.attributes.token) {
+            //   const stringifiedUserToken = JSON.stringify(data.data.relationships.token.attributes.token);
+            //   await AsyncStorage.setItem("userToken", data.data.relationships.token.attributes.token);
+            //   await AsyncStorage.setItem("token", data.data.relationships.token.attributes.token);
+            //   // if (data.data.relationships.token.attributes.token) {
+            //   //   // const stringifiedUserToken = JSON.stringify(data.token);
+            //   //   await AsyncStorage.setItem(
+            //   //     "userToken",
+            //   //     data.data.relationships.token.attributes.token,
+            //   //   );
+            //   //   await AsyncStorage.setItem(
+            //   //     "token",
+            //   //     data.data.relationships.token.attributes.token,
+            //   //   );
+            // }
+            // patchUser(data);
+            // console.log();
+            // console.log("data", data.data.type);
+            // patchUser({
+            //   role: "athlete",
+            //   token: JSON.parse(data.data.relationships.token.attributes.token),
+            //   id: data.data.relationships.profile.id,
+            //   firstName: data.data.relationships.profile.attributes.firstname,
+            //   lastName: data.data.relationships.profile.attributes.firstname,
+            //   avatar: data.data.relationships.profile.relationships.avatar,
+            // });
+
+            await AsyncStorage.setItem(
+              "userToken",
+              JSON.stringify(data.data.relationships.token.attributes.token),
+            );
+
+            await AsyncStorage.setItem(
+              "token",
+              JSON.stringify(data.data.relationships.token.attributes.token),
+            );
+            setChildId(data.data.relationships.profile.id);
+
+            await AsyncStorage.setItem("userRole", "athlete");
+            const athleteToken = await AsyncStorage.getItem("token");
+            if (athleteToken) {
+              console.log("enter the get me with token", athleteToken);
+
+              await AsyncStorage.setItem("token", athleteToken);
+              
+              meMutate.mutate(
+                {},
+                {
+                  onSuccess: (data) => {
+                    console.log("data after switching to child ", data);
+
+                    patchUser({
+                      role: "athlete",
+                      token: athleteToken,
+                      id: Number(childId),
+                      firstName: data.firstName,
+                      lastName: data.lastName,
+                      avatar: data.avatar,
+                    });
+
+                  },
+                  onError: (error) => {
+                    Toast.show(
+                      "Something went wrong while switching back to user, please try again later",
+                      {
+                        duration: Toast.durations.LONG,
+                        position: Toast.positions.BOTTOM,
+                        backgroundColor: "red",
+                        textColor: "white",
+                      },
+                    );
+                    console.log(
+                      "some thing went wrong in switching to athlete.",
+                      error,
+                    );
+                  },
+                },
+              );
+            } else {
+              console.warn(" No original user token found.");
             }
-            patchUser(data);
+
             router.push("/(tabs)/home");
           },
           onError: (error) => {
-            console.log("token" , token);
+            console.log("token", token);
             console.error("Login failed:", error);
-            Toast.show(`Invalid login link. ${error}`, {
-              duration: Toast.durations.LONG,
-              position: Toast.positions.BOTTOM,
-              backgroundColor: "red",
-              textColor: "white",
-            });
+            // Toast.show(`Invalid login link. ${error}`, {
+            //   duration: Toast.durations.LONG,
+            //   position: Toast.positions.BOTTOM,
+            //   backgroundColor: "red",
+            //   textColor: "white",
+            // });
           },
         },
       );

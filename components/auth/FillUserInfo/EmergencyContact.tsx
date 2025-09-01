@@ -18,7 +18,7 @@ export default function EmergencyContact() {
           <InputField<FormValues>
             label="Country Code"
             name="emergencyCountryCode"
-            className="rounded-none rounded-bl-xl w-5/12 -mr-0.5"
+            className="rounded-none rounded-bl-xl w-4/12 -mr-0.5"
             inputMode="numeric"
             type="number"
           />
@@ -26,9 +26,9 @@ export default function EmergencyContact() {
             label="Phone Number"
             name="emergencyPhone"
             className="rounded-none rounded-br-xl grow"
-            inputClassName="w-[68px]"
-            inputMode="numeric"
-            type="number"
+            inputClassName="w-[98px]"
+            inputMode="tel"
+            type="phone"
             Icon={
               <MaterialIcons name="local-phone" size={24} color="#C4C4C4" />
             }

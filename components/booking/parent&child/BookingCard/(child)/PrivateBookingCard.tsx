@@ -20,7 +20,16 @@ interface PrivateBookingCardProps {
 export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   booking,
 }) => {
-  const { instructorName, instructorLanguages, price , numberOfSpots , level , instructorAVGRate , schedule} = booking;
+  const {
+    instructorName,
+    instructorLanguages,
+    price,
+    numberOfSpots,
+    level,
+    instructorAVGRate,
+    schedule,
+    id,
+  } = booking;
 
   const handleShowProfile = () => {
     router.push({
@@ -30,20 +39,26 @@ export const PrivateBookingCard: React.FC<PrivateBookingCardProps> = ({
   };
 
   const handleShowClassSummary = () => {
-    router.push("/booking/class-summary");
+    router.push({
+      pathname: "/class-summary",
+      params: { scheduleId: schedule.id },
+    });
   };
 
   return (
     <Pressable onPress={handleShowClassSummary}>
       <View className={`relative mb-4 rounded-3xl p-4 bg-white`}>
         {/* Badge */}
-        <View
-          className={`absolute right-4 top-4 rounded-full px-4 py-2 bg-[#a5d4ef]`}
+        <Pressable
+          onPress={handleShowClassSummary}
+          className={`absolute right-4 top-4 rounded-full px-4 py-2 bg-[#a5d4ef] z-[10]`}
         >
-          <Text className={`font-medium font-roboto-500 text-black`}>
-            Booked
-          </Text>
-        </View>
+          <Pressable onPress={handleShowClassSummary}>
+            <Text className={`font-medium font-roboto-500 text-black`}>
+              Booked
+            </Text>
+          </Pressable>
+        </Pressable>
 
         {/* Instructor Info */}
         <Pressable onPress={handleShowProfile}>

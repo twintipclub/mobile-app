@@ -54,7 +54,7 @@ export default function TeacherBooking() {
   return (
     <>
       <View className="gap-4 p-4 bg-white">
-        <Header />
+        <Header date={selectedDate} />
         <BookingCalendar
           selectedDate={selectedDate}
           onSelectDate={handleSelectDate}

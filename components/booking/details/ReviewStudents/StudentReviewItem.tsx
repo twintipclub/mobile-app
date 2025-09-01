@@ -21,6 +21,7 @@ interface Props {
   isNoShow: boolean;
   onUpdate: () => void;
   onNoShow: () => void;
+  studentId: number | string;
 }
 
 export default function StudentReviewItem({
@@ -31,6 +32,7 @@ export default function StudentReviewItem({
   isNoShow,
   onUpdate,
   onNoShow,
+  studentId
 }: Props) {
   const studentSkillsRef = useRef<BottomSheetModalMethods>(null);
 
@@ -107,6 +109,7 @@ export default function StudentReviewItem({
         BottomSheetModalRef={studentSkillsRef}
         handleSheetChanges={() => {}}
         onConfirm={handleStudentsSkillsSheetClose}
+        studentId={studentId}
       />
     </>
   );
