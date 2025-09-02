@@ -23,7 +23,9 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "associatedDomains": ["applinks:twintip.softigital.com"]
+      "associatedDomains": [
+        "applinks:twintip.softigital.com"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -49,7 +51,10 @@
               "host": "twintip.softigital.com"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -67,7 +72,8 @@
           "photosPermission": "The app accesses your photos to let you share them with your friends."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
